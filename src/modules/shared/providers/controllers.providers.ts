@@ -15,6 +15,8 @@ import { OpinionAnswerModule } from "src/controllers/opinionAnswer/opinionAnswer
 import { PartnerModule } from "src/controllers/partner/partner.module";
 import { ResourceModule } from "src/controllers/resource/resource.module";
 import { ResourceCategoryModule } from "src/controllers/resourceCategory/resourceCategory.module";
+import { RewardsRequestsModule } from "src/controllers/rewards-requests/rewards-requests.module";
+import { RewardsModule } from "src/controllers/rewards/rewards.module";
 import { RoleModule } from "src/controllers/role/role.module";
 import { SubjectModule } from "src/controllers/subject/subject.module";
 import { SubjectCategoryModule } from "src/controllers/subjectCategory/subjectCategory.module";
@@ -22,6 +24,7 @@ import { TagModule } from "src/controllers/tag/tag.module";
 import { UserModule } from "src/controllers/user/user.module";
 import { UserSubjectModule } from "src/controllers/userSubject/userSubject.module";
 import { SuggestionModule } from "src/controllers/suggestion/suggestion.module";
+import { OpinionPointsModule } from "src/controllers/opinion-points/opinion-points.module";
 
 export const controllers = [
   AuthModule,
@@ -48,4 +51,7 @@ export const controllers = [
   ConfigModule,
   GeneralNotificationModule,
   SuggestionModule,
+  RewardsModule,
+  RewardsRequestsModule,
+  OpinionPointsModule
 ];

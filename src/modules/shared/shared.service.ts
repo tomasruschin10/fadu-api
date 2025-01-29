@@ -1,5 +1,6 @@
 import { HttpException, HttpService, HttpStatus, Injectable } from "@nestjs/common"
 import { UserRepository } from "../database/repositories/userRepository.service"
+import { PaginationResponseDto } from "./dto/response-pagination.dto"
 
 @Injectable()
 export class SharedService {
@@ -57,6 +58,42 @@ export class SharedService {
         await this.httpService.post(`https://exp.host/--/api/v2/push/send`, body, requestConfig).toPromise().then(async (v) => console.log(true)).catch((err) => console.log(false))
         return true
     }
+
+  async formatPagination(
+    page: string,
+    per_page: string,
+    data: any[],
+    repository: any,
+    filters: {
+      filtersQueries: string[],
+      filtersValues: object
+    } = { filtersQueries: [], filtersValues: {} }
+  ): Promise<PaginationResponseDto> {
+
+    let pPage = parseInt(page);
+    let pPerPage = parseInt(per_page);
+
+    const total_elements = await repository
+      .createQueryBuilder('t')
+      .where( filters.filtersQueries.join(' AND '), filters.filtersValues )
+      .getCount();
+
+    const total_pages = Math.ceil(total_elements / pPerPage);
+    const next_page = pPage < total_pages ? pPage + 1 : null;
+    const previous_page = pPage > 1 ? pPage - 1 : null;
+
+    return {
+      data: data,
+      meta: {
+        current_page: pPage,
+        per_page: pPerPage,
+        total_pages: total_pages,
+        total_elements: total_elements,
+        next_page: next_page,
+        previous_page: previous_page
+      }
+    };
+  }
 
 }
 

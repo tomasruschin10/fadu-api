@@ -26,6 +26,8 @@ import { ExtraScoreRepository } from 'src/modules/database/repositories/extraSco
 import { ConfigRepository } from 'src/modules/database/repositories/configRepository.service';
 import { GeneralNotificationRepository } from 'src/modules/database/repositories/generalNotificationRepository.service';
 import { SubjectParentRepository } from 'src/modules/database/repositories/subjectParentRepository.service';
+import { RewardRepository } from 'src/modules/database/repositories/rewardRepository.service';
+import { RewardsRequestsRepository } from 'src/modules/database/repositories/rewardsRequestsRepository.service';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -54,5 +56,7 @@ export const repositories = [
     LostObjectRepository,
     ConfigRepository,
     GeneralNotificationRepository,
-    SubjectParentRepository
+    SubjectParentRepository,
+    RewardRepository,
+    RewardsRequestsRepository
 ]

@@ -1,0 +1,201 @@
+import { Injectable, Inject, HttpException, HttpStatus } from '@nestjs/common';
+import { Repository } from "typeorm";
+import { Reward } from '../../../models/rewards.entity';
+import { SharedService } from 'src/modules/shared/shared.service';
+import { RewardRequest } from 'src/models/rewards-requests.entity';
+import { createDto } from 'src/controllers/rewards-requests/dto/createRewardRequest.dto';
+import { RewardsService } from 'src/controllers/rewards/rewards.service';
+import { UserService } from 'src/controllers/user/user.service';
+import { RewardRepository } from './rewardRepository.service';
+import { UserRepository } from './userRepository.service';
+import { RewardsRequestStatus } from 'src/controllers/rewards-requests/enum/status.enum';
+import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
+import { RewardRequestResponseDto } from 'src/controllers/rewards-requests/dto/reward-request-response.dto';
+import { plainToClass } from 'class-transformer';
+
+@Injectable()
+export class RewardsRequestsRepository {
+    constructor(
+        @Inject('REWARD_REQUEST_REPOSITORY')
+        private rewardRequestRepository: Repository<RewardRequest>,
+        private sharedService: SharedService,
+        private rewardRepository: RewardRepository,
+        private userRepository: UserRepository
+    ) { }
+
+  async getAll(
+    page: string,
+    per_page: string,
+    status?: string,
+  ): Promise<PaginationResponseDto> {
+    const offset = (parseInt(page) - 1) * parseInt(per_page);
+     const query = this.rewardRequestRepository.createQueryBuilder('t')
+        .leftJoinAndSelect('t.user', 'user')
+        .leftJoinAndSelect('t.reward', 'reward')
+        .orderBy('t.id', 'DESC')
+        .skip(offset)
+        .take(parseInt(per_page));
+
+      let filtersQueries: string[] = [];
+      let filtersValues: object = {};
+
+      if (status) {
+        filtersQueries.push('t.status = :status')
+        filtersValues['status'] = status ;
+
+        query.where(filtersQueries.join(' AND '), filtersValues)
+      }
+
+      const queryResult = await query.getMany()
+      const data = plainToClass(RewardRequestResponseDto, queryResult, { excludeExtraneousValues: true });
+
+      const filters = {filtersQueries, filtersValues}
+      return await this.sharedService.formatPagination(page, per_page, data, this.rewardRequestRepository, filters)
+  }
+
+  async findByUser(
+    id: number,
+    page: string,
+    per_page: string,
+    status?: string
+  ): Promise<PaginationResponseDto> {
+    const offset = (parseInt(page) - 1) * parseInt(per_page);
+
+    const rewardRequest = await this.rewardRequestRepository.createQueryBuilder('t')
+      .leftJoinAndSelect('t.user', 'user')
+      .leftJoinAndSelect('t.reward', 'reward')
+      .where(`user.id = ${id}`)
+      .skip(offset)
+      .take(parseInt(per_page))
+      .getMany()
+
+    const data = plainToClass(RewardRequestResponseDto, rewardRequest, { excludeExtraneousValues: true });
+    return await this.sharedService.formatPagination(page, per_page, data, this.rewardRequestRepository)
+  }
+
+  async findByStatus(status: string): Promise<RewardRequest[]> {
+    const rewardRequests = await this.rewardRequestRepository.createQueryBuilder('t')
+        .leftJoinAndSelect('t.user', 'user')
+        .leftJoinAndSelect('t.reward', 'reward')
+        .where('t.status = :status', { status })
+        .orderBy('t.id', 'DESC')
+        .getMany();
+
+    return rewardRequests;
+}
+
+  async getById(id: number): Promise<RewardRequest | string> {
+    const rewardRequest = await this.rewardRequestRepository.createQueryBuilder('t')
+      .leftJoinAndSelect('t.user', 'user')
+      .leftJoinAndSelect('t.reward', 'reward')
+      .where(`t.id = ${id}`)
+      .getOne()
+    if (!rewardRequest) {
+      throw new HttpException('No encontrado', HttpStatus.NOT_FOUND);
+    }
+    return rewardRequest;
+  }
+
+    async create(request: createDto): Promise<any> {
+
+      const reward = await this.rewardRepository.getById(request.reward_id)
+      const user = await this.userRepository.findById(request.user_id)
+
+      const rewardRequest = this.rewardRequestRepository.create()
+
+      rewardRequest.reward = reward as Reward
+      rewardRequest.user = user
+
+      await this.rewardRequestRepository.save(rewardRequest)
+
+      return rewardRequest
+    }
+
+  //   // async create(request): Promise<any> {
+  //   //     //save reward
+  //   //     const reward = await this.rewardsRepository.create(request)
+  //   //     await this.rewardsRepository.save(reward)
+
+  //   //     //return
+  //   //     return reward
+  //   // }
+
+  //   async findReward(reward: string): Promise<Reward> {
+  //       return this.rewardRepository.createQueryBuilder('t')
+  //           .where(`t.name = '${reward}' OR t.id = '${reward}'`)
+  //           .getOne();
+  //   }
+
+  //   // async getAll(): Promise<reward[] | string> {
+  //   //     return await this.rewardsRepository.createQueryBuilder('t')
+  //   //         .orderBy('t.id', 'DESC')
+  //   //         .getMany()
+  //   // }
+
+
+  //   // async getById(id): Promise<reward | string> {
+  //   //     const reward = await this.rewardsRepository.createQueryBuilder('t')
+  //   //         .where(`t.id = ${id}`)
+  //   //         .getOne()
+  //   //     if (!reward) {
+  //   //         throw new HttpException('error! record not found', HttpStatus.NOT_FOUND);
+  //   //     }
+  //   //     return reward;
+  //   // }
+
+
+
+  //   async update(id: number, request): Promise<any> {
+  //     let reward = await this.rewardRepository.findOne(id);
+  //     if (!reward)
+  //       throw new HttpException('No encontrado', HttpStatus.NOT_FOUND);
+
+  //     reward = await this.sharedService.updateObject(reward, request)
+
+  //     await this.rewardRepository.save(reward);
+
+  //     return reward;
+  //   }
+
+
+    async updateStatus(id: number, status: string): Promise<any> {
+      let rewardRequest = await this.rewardRequestRepository.findOne(id);
+
+      if (!rewardRequest)
+        throw new HttpException('No encontrado', HttpStatus.NOT_FOUND);
+
+      const isAlreadyApproved = rewardRequest.status === RewardsRequestStatus.APPROVED;
+      if (isAlreadyApproved)
+        throw new HttpException('Solicitud ya fue aprovada', HttpStatus.BAD_REQUEST)
+
+      const isAlreadyRejected = rewardRequest.status === RewardsRequestStatus.REJECTED;
+      if (isAlreadyRejected)
+        throw new HttpException('Solicitud ya fue rechazada', HttpStatus.BAD_REQUEST)
+
+      rewardRequest = await this.sharedService.updateObject(rewardRequest, {status})
+
+      await this.rewardRequestRepository.save(rewardRequest);
+
+      return {statusCode: 200, message: 'Actualizado'};
+    }
+
+    async delete(id): Promise<any> {
+      const rewardRequest = await this.rewardRequestRepository.findOne(id);
+
+      if (!rewardRequest)
+        throw new HttpException('No encontrado', HttpStatus.NOT_FOUND);
+
+      const isAlreadyApproved = rewardRequest.status === RewardsRequestStatus.APPROVED;
+      if (isAlreadyApproved)
+        throw new HttpException('Solicitud ya fue aprovada', HttpStatus.BAD_REQUEST)
+
+      const isAlreadyRejected = rewardRequest.status === RewardsRequestStatus.REJECTED;
+      if (isAlreadyRejected)
+        throw new HttpException('Solicitud ya fue rechazada', HttpStatus.BAD_REQUEST)
+
+      await this.rewardRequestRepository.delete(rewardRequest.id);
+
+      return {statusCode: 200, message: 'Eliminado'};
+    }
+
+}

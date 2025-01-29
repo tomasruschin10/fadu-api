@@ -12,6 +12,8 @@ import {
 import { Career } from "./career.entity";
 import { Image } from "./image.entity";
 import { UserRole } from "./userRole.entity";
+import { Opinion } from './opinion.entity';
+import { RewardRequest } from './rewards-requests.entity';
 
 @Entity({ name: "users" })
 export class User {
@@ -112,4 +114,27 @@ export class User {
 
   @Column({ type: 'timestamp', nullable: true })
   emailConfirmationCodeGeneratedAt: Date;
+
+  @OneToMany(() => Opinion, opinion => opinion.student, { cascade: true })
+  @JoinColumn({
+      name: 'id',
+      referencedColumnName: 'student_id'
+  })
+  opinions: Opinion[];
+
+  @OneToMany(() => RewardRequest, rewardRequest => rewardRequest.user, { cascade: true })
+  @JoinColumn({
+      name: 'id',
+      referencedColumnName: 'user_id'
+  })
+  rewardRequests: RewardRequest[];
+
+  // Custom attribute
+  get opinionCount(): number {
+    return this.opinions ? this.opinions.length : 0;
+  }
+
+  get rewardRequestsCount(): number {
+    return this.rewardRequests ? this.rewardRequests.length : 0;
+  }
 }
