@@ -8,6 +8,7 @@ import {
 import { Repository } from "typeorm";
 import { User } from "../../../models/user.entity";
 import * as bcrypt from "bcrypt";
+import { RewardsRequestStatus } from "src/controllers/rewards-requests/enum/status.enum";
 @Injectable()
 export class UserRepository {
   constructor(
@@ -225,5 +226,25 @@ export class UserRepository {
       .createQueryBuilder("user")
       .where("user.device_token IS NOT NULL")
       .getMany();
+  }
+
+  async getOpinionPoints(id: number) :  Promise<number> {
+    const user = await this.usersRepository.createQueryBuilder('user')
+      .leftJoinAndSelect('user.opinions', 'opinion')
+      .leftJoinAndSelect('user.rewardRequests', 'rewardRequest', 'rewardRequest.status <> :status', { status: RewardsRequestStatus.REJECTED })
+      .where('user.id = :id', { id })
+      .getOne();
+
+    if(!user) throw new HttpException('error! record not found',HttpStatus.NOT_FOUND);
+
+    const opinoinCount = user ? user.opinionCount : 0;
+    const rewardRequestsCount = user ? user.rewardRequestsCount : 0; 
+
+    const opinionsToPoints = opinoinCount * 20 
+    const pointsToBeDeducted = rewardRequestsCount * 20;
+
+    const total = opinionsToPoints - pointsToBeDeducted;
+
+    return total;
   }
 }

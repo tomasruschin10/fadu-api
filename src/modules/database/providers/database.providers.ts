@@ -28,6 +28,8 @@ import { ExtraScore } from 'src/models/extraScore.entity';
 import { Config } from 'src/models/config.entity';
 import { GeneralNotification } from 'src/models/generalNotification.entity';
 import { SubjectParent } from 'src/models/subjectParent.entity';
+import { Reward } from 'src/models/rewards.entity';
+import { RewardRequest } from 'src/models/rewards-requests.entity';
 
 export const databaseProviders = [ 
   {
@@ -168,6 +170,16 @@ export const databaseProviders = [
   {
     provide: 'SUBJECT_PARENT_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(SubjectParent),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'REWARD_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(Reward),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'REWARD_REQUEST_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(RewardRequest),
     inject: ['DbConnectionToken'],
   }
 ];
