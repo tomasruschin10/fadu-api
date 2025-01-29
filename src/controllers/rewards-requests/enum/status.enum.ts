@@ -1,0 +1,6 @@
+
+export enum RewardsRequestStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+}
