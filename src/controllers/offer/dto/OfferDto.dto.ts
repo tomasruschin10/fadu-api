@@ -33,10 +33,18 @@ export class offerCreateDto {
 
     @ApiProperty()
     name?:string;
+
     @ApiProperty()
     company?: string;
+
     @ApiProperty()
     phone?: string;
+
+    @ApiProperty()
+    start_date?: string;
+
+    @ApiProperty()
+    end_date?: string;
 }
 
 export class offerUpdateDto {
