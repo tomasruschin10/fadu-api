@@ -20,7 +20,7 @@ export class OfferRepository {
         return offer
     }
 
-    async getAll(career: number, search: string): Promise<Offer[] | string> {
+    async getAll(career: number, search: string, search_dates: {start_date: string | null, end_date: string | null}): Promise<Offer[] | string> {
       const queryBuilder = this.offersRepository.createQueryBuilder('o')
         .innerJoinAndSelect('o.offerCategory', 'oo')
         .leftJoinAndSelect('o.image', 'oi')
@@ -38,6 +38,14 @@ export class OfferRepository {
         if (searchQuery.length > 0) {
           queryBuilder.andWhere('(o.description LIKE :search OR o.title LIKE :search)', { search: `%${searchQuery}%` });
         }
+      }
+
+      if (search_dates.start_date) {
+        queryBuilder.andWhere('o.start_date >= :start_date', { start_date: search_dates.start_date });
+      }
+
+      if (search_dates.end_date) {
+        queryBuilder.andWhere('o.end_date <= :end_date', { end_date: search_dates.end_date });
       }
     
       const offers = await queryBuilder

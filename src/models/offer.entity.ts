@@ -53,6 +53,12 @@ export class Offer {
     @Column({nullable: true})
     email?: string
 
+    @Column({nullable: true})
+    start_date?: string
+
+    @Column({nullable: true})
+    end_date?: string
+
     @CreateDateColumn({ type: "timestamp" })
     created_at: Moment
 
