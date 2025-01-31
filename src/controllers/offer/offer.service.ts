@@ -46,13 +46,28 @@ export class OfferService {
     if (request?.phone) {
       data.phone = request.phone;
     }
+
+    const both_dates_present = request?.start_date && request?.end_date;
+    if (both_dates_present) {
+      const start_date_is_valid = this.isValidDate(request.start_date);
+      const end_date_is_valid = this.isValidDate(request.end_date);
+
+      if (start_date_is_valid && end_date_is_valid) {
+        data.start_date = request.start_date;
+        data.end_date = request.end_date;
+      } else {
+       throw new HttpException('Formato de fechas invalido', HttpStatus.BAD_REQUEST)
+      }
+
+    }
+
     const offer = await this.offerRepository.create(data);
     if (!offer) throw new BadRequestException(["incorrect data"]);
     return await this.getById(offer.id);
   }
   
-  async getAll(career, search) {
-    const offers = await this.offerRepository.getAll(career, search);
+  async getAll(career, search, search_dates: {start_date: string | null, end_date: string | null}) {
+    const offers = await this.offerRepository.getAll(career, search, search_dates);
     return offers;
   }
 
@@ -113,5 +128,15 @@ export class OfferService {
 
     image ? await this.firestorageService.remove(image.name) : null;
     return true;
+  }
+
+
+  private isValidDate(dateString: string): boolean {
+    const regex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateString.match(regex)) return false;
+    const date = new Date(dateString);
+    const timestamp = date.getTime();
+    if (typeof timestamp !== 'number' || Number.isNaN(timestamp)) return false;
+    return date.toISOString().startsWith(dateString);
   }
 }

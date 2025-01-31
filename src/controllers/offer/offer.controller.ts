@@ -40,9 +40,18 @@ export class OfferController {
     @Get('all')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: offerDto})
-    async getAll(@Headers() header, @Query() query: {search: string}) {
+    async getAll(
+      @Headers() header,
+      @Query() query: {search: string},
+      @Query('start_date') start_date: string = null,
+      @Query('end_date') end_date: string = null,
+    ) {
       const data : any = jwt.decode(header.authorization.replace('Bearer ', ''));      
-      return await this.offerService.getAll(data.userData.career_id, query.search);
+      const search_dates = {
+        start_date,
+        end_date
+      }
+      return await this.offerService.getAll(data.userData.career_id, query.search, search_dates);
     }
 
     //@UseGuards(JwtAuthGuard)
