@@ -43,15 +43,11 @@ export class OfferController {
     async getAll(
       @Headers() header,
       @Query() query: {search: string},
-      @Query('start_date') start_date: string = null,
-      @Query('end_date') end_date: string = null,
+      @Query('onlyAvailable') onlyAvailable: string = 'false',
     ) {
       const data : any = jwt.decode(header.authorization.replace('Bearer ', ''));      
-      const search_dates = {
-        start_date,
-        end_date
-      }
-      return await this.offerService.getAll(data.userData.career_id, query.search, search_dates);
+      const onlyAvailableBool = onlyAvailable === 'true' ? true : false;
+      return await this.offerService.getAll(data.userData.career_id, query.search, onlyAvailableBool);
     }
 
     //@UseGuards(JwtAuthGuard)
