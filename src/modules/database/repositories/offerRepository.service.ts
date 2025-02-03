@@ -92,7 +92,7 @@ export class OfferRepository {
 
     }
 
-    async getWorkOffers(career: string, search: string): Promise<Offer[] | string> {
+    async getWorkOffers(career: string, search: string, onlyAvailable: boolean): Promise<Offer[] | string> {
         const queryBuilder = this.offersRepository.createQueryBuilder('o')
           .innerJoinAndSelect('o.offerCategory', 'oo')
           .leftJoinAndSelect('o.image', 'oi')
@@ -107,6 +107,14 @@ export class OfferRepository {
       
         if (search) {
           queryBuilder.andWhere('(o.description LIKE :search OR o.title LIKE :search)', { search: `%${search}%` });
+        }
+
+        if (onlyAvailable) {
+          const currentDate = new Date();
+          queryBuilder.andWhere(
+            '(o.start_date <= :currentDate AND o.end_date >= :currentDate) OR (o.start_date IS NULL AND o.end_date IS NULL)', 
+            { currentDate }
+          );
         }
       
         const offers = await queryBuilder
