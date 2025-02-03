@@ -66,8 +66,8 @@ export class OfferService {
     return await this.getById(offer.id);
   }
   
-  async getAll(career, search, search_dates: {start_date: string | null, end_date: string | null}) {
-    const offers = await this.offerRepository.getAll(career, search, search_dates);
+  async getAll(career, search, onlyAvailable: boolean) {
+    const offers = await this.offerRepository.getAll(career, search, onlyAvailable);
     return offers;
   }
 
