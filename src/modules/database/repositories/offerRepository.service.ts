@@ -43,7 +43,7 @@ export class OfferRepository {
       if (onlyAvailable) {
         const currentDate = new Date();
         queryBuilder.andWhere(
-          '(o.start_date <= :currentDate AND o.end_date >= :currentDate) OR (o.start_date IS NULL AND o.end_date IS NULL)', 
+          '( (o.start_date <= :currentDate AND o.end_date >= :currentDate) OR (o.start_date IS NULL AND o.end_date IS NULL) )', 
           { currentDate }
         );
       }
@@ -112,7 +112,7 @@ export class OfferRepository {
         if (onlyAvailable) {
           const currentDate = new Date();
           queryBuilder.andWhere(
-            '(o.start_date <= :currentDate AND o.end_date >= :currentDate) OR (o.start_date IS NULL AND o.end_date IS NULL)', 
+            '( (o.start_date <= :currentDate AND o.end_date >= :currentDate) OR (o.start_date IS NULL AND o.end_date IS NULL) )', 
             { currentDate }
           );
         }
