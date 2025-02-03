@@ -102,8 +102,8 @@ export class OfferService {
     return { statusCode: 200, message: "removed" };
   }
 
-  async getWorkOffers(career, search) {
-    const offers = await this.offerRepository.getWorkOffers(career, search);
+  async getWorkOffers(career, search, onlyAvailable: boolean) {
+    const offers = await this.offerRepository.getWorkOffers(career, search, onlyAvailable);
     return offers;
   }
 

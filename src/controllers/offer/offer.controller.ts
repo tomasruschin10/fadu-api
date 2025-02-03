@@ -88,9 +88,14 @@ export class OfferController {
     @Get('all/work')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: offerDto})
-    async getWorkOffers(@Headers() header, @Query() query: {search: string}) {
+      async getWorkOffers(
+      @Headers() header,
+      @Query() query: {search: string},
+      @Query('onlyAvailable') onlyAvailable: string = 'false',
+    ) {
       const data : any = jwt.decode(header.authorization.replace('Bearer ', ''));
-      return await this.offerService.getWorkOffers(data.userData.career_id, query.search);
+      const onlyAvailableBool = onlyAvailable === 'true' ? true : false;
+      return await this.offerService.getWorkOffers(data.userData.career_id, query.search, onlyAvailableBool);
     }
 
     @UseGuards(JwtAuthGuard)
