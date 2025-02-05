@@ -12,16 +12,13 @@ import { createScheduleDto } from './dto/createScheduleDto.dto';
 @Controller('push-notifications')
 export class PushNotificationsController {
 
-    constructor() {}
+    constructor(private pushNotificationsService: PushNotificationsService) {}
 
     @Post('scheduled')
     // @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     // @ApiResponse({status: 404, description: 'Record not found'})
     // @ApiResponse({status: 200, description: 'Correct', type: rewardCreateDto})
     async postPushNotification(@Body() body: createScheduleDto) {
-      return body;
-
-      // const reward =  await this.rewardsService.getById(id)
-      // return plainToClass(RewardResponseDto, reward, { excludeExtraneousValues: true });
+      return await this.pushNotificationsService.scheduled(body);
     }
 }

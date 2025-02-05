@@ -28,6 +28,7 @@ import { GeneralNotificationRepository } from 'src/modules/database/repositories
 import { SubjectParentRepository } from 'src/modules/database/repositories/subjectParentRepository.service';
 import { RewardRepository } from 'src/modules/database/repositories/rewardRepository.service';
 import { RewardsRequestsRepository } from 'src/modules/database/repositories/rewardsRequestsRepository.service';
+import { ScheduledPushNotificationRepository } from 'src/modules/database/repositories/pushNotificationsRepository.service';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -58,5 +59,6 @@ export const repositories = [
     GeneralNotificationRepository,
     SubjectParentRepository,
     RewardRepository,
-    RewardsRequestsRepository
+    RewardsRequestsRepository,
+    ScheduledPushNotificationRepository
 ]

@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import * as OneSignal from '@onesignal/node-onesignal';
 import * as config from "config";
+import { ScheduledPushNotificationRepository } from 'src/modules/database/repositories/pushNotificationsRepository.service';
+import { createScheduleDto } from './dto/createScheduleDto.dto';
 import { oneSignalContentType } from './types/onesignalContentType';
 
 @Injectable()
@@ -9,7 +11,7 @@ export class PushNotificationsService {
   private restApiKey: string;
   private appId: string;
 
-  constructor(  ) {
+  constructor(private scheduledPushNotificationRepository: ScheduledPushNotificationRepository) {
     this.restApiKey = config.get("oneSignal.restApiKey");
     this.appId = config.get("oneSignal.appId");
     this.client = this.getClient();
@@ -17,7 +19,7 @@ export class PushNotificationsService {
 
   private getClient(): any {
     const configuration = OneSignal.createConfiguration({
-        restApiKey: this.restApiKey
+      restApiKey: this.restApiKey
     });
     const client = new OneSignal.DefaultApi(configuration);
 
@@ -33,7 +35,8 @@ export class PushNotificationsService {
     const notification = new OneSignal.Notification();
     notification.app_id = this.appId
 
-    notification.included_segments = segments.concat(['Subscribed Users', 'Total Subscriptions'])
+    notification.included_segments = segments;
+    // notification.included_segments = segments.concat(['Subscribed Users', 'Total Subscriptions'])
 
     notification.name = name;
     notification.contents = contents;
@@ -47,4 +50,14 @@ export class PushNotificationsService {
     return response;
   }
 
+  async scheduled(data: createScheduleDto) {
+
+    if (!data.date) {
+      await this.sendMessage(data.title, {en: data.description}, {en: data.title}, ['Total Subscriptions']);
+      data.date = new Date().toISOString();
+      data.sent = true;
+    }
+
+    return await this.scheduledPushNotificationRepository.create(data);
+  }
 }
