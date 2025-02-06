@@ -14,6 +14,14 @@ export class PushNotificationsController {
 
     constructor(private pushNotificationsService: PushNotificationsService) {}
 
+    @Get('')
+    async get(
+      @Query('page') page: string = "1",
+      @Query('per_page') per_page: string = "10",
+    ) {
+      return await this.pushNotificationsService.getAll(page, per_page);
+    }
+
     @Post('scheduled')
     // @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     // @ApiResponse({status: 404, description: 'Record not found'})

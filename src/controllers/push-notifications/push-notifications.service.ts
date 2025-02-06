@@ -26,6 +26,10 @@ export class PushNotificationsService {
     return client;
   }
 
+  async getAll( page: string, per_page: string ) {
+    return await this.scheduledPushNotificationRepository.getAll(page, per_page);
+  }
+
   async sendMessage(
     name: string,
     contents: oneSignalContentType,
@@ -60,4 +64,5 @@ export class PushNotificationsService {
 
     return await this.scheduledPushNotificationRepository.create(data);
   }
+
 }
