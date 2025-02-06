@@ -30,6 +30,7 @@ import { GeneralNotification } from 'src/models/generalNotification.entity';
 import { SubjectParent } from 'src/models/subjectParent.entity';
 import { Reward } from 'src/models/rewards.entity';
 import { RewardRequest } from 'src/models/rewards-requests.entity';
+import { ScheduledPushNotification } from 'src/models/scheduled_push_notification.entity';
 
 export const databaseProviders = [ 
   {
@@ -180,6 +181,11 @@ export const databaseProviders = [
   {
     provide: 'REWARD_REQUEST_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(RewardRequest),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'SCHEDULED_PUSH_NOTIFICATION_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(ScheduledPushNotification),
     inject: ['DbConnectionToken'],
   }
 ];
