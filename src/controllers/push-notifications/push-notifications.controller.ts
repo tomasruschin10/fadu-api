@@ -29,4 +29,9 @@ export class PushNotificationsController {
     async postPushNotification(@Body() body: createScheduleDto) {
       return await this.pushNotificationsService.scheduled(body);
     }
+
+    @Delete(':id')
+    async delete(@Param('id') id: string) {
+      return await this.pushNotificationsService.delete(+id);
+    }
 }

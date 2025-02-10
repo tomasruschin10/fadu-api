@@ -77,4 +77,8 @@ export class PushNotificationsService {
     await Promise.all(promises);
   }
 
+  async delete(id: number) {
+    return await this.scheduledPushNotificationRepository.delete(id);
+  }
+
 }
