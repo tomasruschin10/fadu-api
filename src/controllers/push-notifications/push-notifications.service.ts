@@ -65,4 +65,20 @@ export class PushNotificationsService {
     return await this.scheduledPushNotificationRepository.create(data);
   }
 
+  async sendAllPendingNotification() {
+    const pendingNotifications = await this.scheduledPushNotificationRepository.getAllPending();
+
+    const promises = pendingNotifications.map(async (notification) => {
+      await this.sendMessage(notification.title, {en: notification.description}, {en: notification.title}, ['Total Subscriptions']);
+      notification.sent = true;
+      await this.scheduledPushNotificationRepository.updateNotification(notification.id, notification);
+    })
+
+    await Promise.all(promises);
+  }
+
+  async delete(id: number) {
+    return await this.scheduledPushNotificationRepository.delete(id);
+  }
+
 }

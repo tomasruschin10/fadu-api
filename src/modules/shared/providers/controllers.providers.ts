@@ -26,6 +26,7 @@ import { UserSubjectModule } from "src/controllers/userSubject/userSubject.modul
 import { SuggestionModule } from "src/controllers/suggestion/suggestion.module";
 import { OpinionPointsModule } from "src/controllers/opinion-points/opinion-points.module";
 import { PushNotificationsModule } from "src/controllers/push-notifications/push-notifications.module";
+import { TaskModule } from "src/controllers/task/task.module";
 
 export const controllers = [
   AuthModule,
@@ -55,5 +56,6 @@ export const controllers = [
   RewardsModule,
   RewardsRequestsModule,
   OpinionPointsModule,
-  PushNotificationsModule
+  PushNotificationsModule,
+  TaskModule
 ];

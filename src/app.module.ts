@@ -11,6 +11,7 @@ import { DatabaseConnection } from './modules/database/database.providers';
 import { controllers } from './modules/shared/providers/controllers.providers';
 import { APP_GUARD } from '@nestjs/core';
 import { FirestorageModule } from './controllers/firestorage/firestorage.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { FirestorageModule } from './controllers/firestorage/firestorage.module'
     }),
       ...controllers,
       FirestorageModule,
+      ScheduleModule.forRoot()
   ],
   controllers: [AppController],
   providers: [AppService]
