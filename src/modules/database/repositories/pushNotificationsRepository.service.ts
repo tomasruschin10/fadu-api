@@ -1,5 +1,5 @@
 
-import { Injectable, Inject, NotFoundException } from "@nestjs/common";
+import { Injectable, Inject, NotFoundException, NotAcceptableException } from "@nestjs/common";
 import { plainToClass } from "class-transformer";
 import { createScheduleDto } from "src/controllers/push-notifications/dto/createScheduleDto.dto";
 import { responsePushNotificationDto } from "src/controllers/push-notifications/dto/responsePushNotificationDto.dto";
@@ -68,6 +68,10 @@ export class ScheduledPushNotificationRepository {
     const notification = await this.scheduledPushNotificationRepository.findOne(id);
     if (!notification) {
       throw new NotFoundException('Notification not found');
+    }
+
+    if (notification.sent) {
+      throw new NotAcceptableException('Notification already sent');
     }
 
     await this.scheduledPushNotificationRepository.delete(id);
