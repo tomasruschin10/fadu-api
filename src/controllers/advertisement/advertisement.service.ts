@@ -14,6 +14,8 @@ export class AdvertisementService {
     async create(request: any, file){
       request.image_id = (await this.imageRepository.create(file)).id
 
+      request.career_id = request.career_id == 'null' ?  null : request.career_id
+
       const advertisement = await this.advertisementRepository.create(request)
       if (!advertisement) throw new BadRequestException(['incorrect data'])     
 

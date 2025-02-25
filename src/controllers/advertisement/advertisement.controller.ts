@@ -14,7 +14,6 @@ export class AdvertisementController {
   
     constructor(private advertisementService: AdvertisementService, private firestorageService: FirestorageService) {}
 
-    
     @UseGuards(JwtAuthGuard)
     @Post('create')
     @ApiResponse ({status: 500, description: 'Server Error'})

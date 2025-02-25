@@ -10,7 +10,7 @@ export class Advertisement {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({nullable: true})
   career_id: number;
 
   @Column()
