@@ -26,6 +26,7 @@ export class OpinionRepository {
         let query = this.makeQuery(data)
         let sql = await this.opinionRepository.createQueryBuilder('o')
             .leftJoinAndSelect('o.opinionTags', 'ot')
+            .innerJoinAndSelect('o.student', 's')
             .select(['o.id'])
             .where(query)
             .distinct(true)
@@ -33,7 +34,8 @@ export class OpinionRepository {
             .limit(data.limit)
             .offset(data.offset)
             .getMany()
-        // return sql
+
+
         if (sql.length > 0) {
 
             const ids = sql.map(a => a.id).join(',')
@@ -81,6 +83,11 @@ export class OpinionRepository {
             if (query != "") query += ' AND '
             query += `(o.description LIKE '%${data.search}%' OR o.title LIKE '%${data.search}%')`
         }
+        if (data.career_id && data.career_id.trim() !== '') {
+            if (query != "") query += ' AND '
+            query += ` s.career_id = ${data.career_id}`
+        }
+
         return query
     }
 
