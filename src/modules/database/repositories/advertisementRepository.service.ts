@@ -36,7 +36,7 @@ export class AdvertisementRepository {
         return await this.advertisementsRepository.createQueryBuilder('a')
             .innerJoinAndSelect('a.image', 'ai')
             .innerJoinAndSelect('a.partner', 'ap')
-            .innerJoinAndSelect('a.career', 'ac')
+            .leftJoinAndSelect('a.career', 'ac')
             .where(`a.date_start <= '${date}' && a.date_end >= '${date}' && a.key = '${key}'`)
             .orderBy('a.id', 'DESC')
             .getMany()
@@ -47,7 +47,7 @@ export class AdvertisementRepository {
         const advertisement = await this.advertisementsRepository.createQueryBuilder('a')
             .innerJoinAndSelect('a.image', 'ai')
             .innerJoinAndSelect('a.partner', 'ap')
-            .innerJoinAndSelect('a.career', 'ac')
+            .leftJoinAndSelect('a.career', 'ac')
             .where(`a.id = ${id}`)
             .getOne()
         if (!advertisement) {

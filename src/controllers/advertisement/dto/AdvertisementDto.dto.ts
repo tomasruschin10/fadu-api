@@ -15,7 +15,7 @@ export class advertisementCreateDto {
 
     @ApiProperty()
     @IsNotEmpty()
-    career_id: number
+    career_id: number | string
 
     @ApiProperty()
     @IsNotEmpty()
