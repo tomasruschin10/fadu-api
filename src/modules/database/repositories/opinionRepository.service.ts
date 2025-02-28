@@ -39,7 +39,7 @@ export class OpinionRepository {
             const ids = sql.map(a => a.id).join(',')
             query = `o.id IN (${ids})`
       
-            if (data.career_id) {
+            if (data.career_id && data.career_id.trim() !== '') {
               query += ` AND s.career_id = ${data.career_id}`
             }
 
