@@ -35,10 +35,13 @@ export class OpinionRepository {
             .getMany()
         // return sql
         if (sql.length > 0) {
-            // if (query != "") query += ' AND '
-            // query = `o.id between ${sql[sql.length - 1].id} AND ${sql[0].id}`
-            query = ''
-            sql.map(a => { query += query ? ` OR o.id = ${a.id}`: `o.id = ${a.id}`})
+
+            const ids = sql.map(a => a.id).join(',')
+            query = `o.id IN (${ids})`
+      
+            if (data.career_id) {
+              query += ` AND s.career_id = ${data.career_id}`
+            }
 
             return await this.opinionRepository.createQueryBuilder('o')
                 .leftJoinAndSelect('o.opinionTags', 'ot')
