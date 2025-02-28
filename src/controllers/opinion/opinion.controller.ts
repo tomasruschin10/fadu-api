@@ -32,8 +32,8 @@ export class OpinionController {
   @ApiResponse({ status: 200, description: 'Correct', type: opinionDto })
   async getAll(@Query() query: {
      tags: any, student_id: number, subject_id: number,
-     limit: number, offset: number, search: string
-    }) {    
+     limit: number, offset: number, search: string, career_id: number | null
+  }) {    
     return await this.opinionService.getAll(query);
   }
 
