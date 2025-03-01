@@ -37,8 +37,9 @@ export class AdvertisementService {
       return advertisement;
    }
 
-   async update(id:number, request: any, file){
+   async update(id:number, request: any, file) {
 
+      request.career_id = request.career_id == 'null' ?  null : request.career_id
       const advertisement = await this.advertisementRepository.update(id, request)
 
       if (file) {
