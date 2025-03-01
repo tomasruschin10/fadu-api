@@ -25,7 +25,7 @@ export class AdvertisementRepository {
         return await this.advertisementsRepository.createQueryBuilder('a')
             .innerJoinAndSelect('a.image', 'ai')
             .innerJoinAndSelect('a.partner', 'ap')
-            .innerJoinAndSelect('a.career', 'ac')
+            .leftJoinAndSelect('a.career', 'ac')
             .where(active && active == 'active' ? `a.date_start <= '${date}' && a.date_end >= '${date}'`:'')
             .orderBy('a.id', 'DESC')
             .getMany()
@@ -68,6 +68,7 @@ export class AdvertisementRepository {
             throw new HttpException('error! record not found',HttpStatus.NOT_FOUND); 
         
         advertisement = await this.sharedService.updateObject(advertisement, request)
+        advertisement.career_id = request.career_id == null ?  null : advertisement.career_id
 
         await this.advertisementsRepository.save(advertisement);
 
