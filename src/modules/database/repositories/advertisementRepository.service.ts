@@ -31,15 +31,20 @@ export class AdvertisementRepository {
             .getMany()
     }
 
-    async getByKey(key): Promise<Advertisement[] | string> {
+    async getByKey(key, career_id): Promise<Advertisement[] | string> {
         let date = new Date(Date.now()).toISOString()
-        return await this.advertisementsRepository.createQueryBuilder('a')
+        const query = this.advertisementsRepository.createQueryBuilder('a')
             .innerJoinAndSelect('a.image', 'ai')
             .innerJoinAndSelect('a.partner', 'ap')
             .leftJoinAndSelect('a.career', 'ac')
             .where(`a.date_start <= '${date}' && a.date_end >= '${date}' && a.key = '${key}'`)
             .orderBy('a.id', 'DESC')
-            .getMany()
+
+        if (career_id) {
+          query.andWhere(`a.career_id = ${career_id}`)
+        }
+
+        return await query.getMany()
     }
 
 

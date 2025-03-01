@@ -27,9 +27,9 @@ export class AdvertisementService {
       return advertisements;
    }
 
-   async getByKey(key){
-      const advertisements = await this.advertisementRepository.getByKey(key)
-      return advertisements;
+  async getByKey(key, career_id) {
+    const advertisements = await this.advertisementRepository.getByKey(key, career_id)
+    return advertisements;
    }
 
    async getById(id:number){

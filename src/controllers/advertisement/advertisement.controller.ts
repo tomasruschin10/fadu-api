@@ -31,8 +31,8 @@ export class AdvertisementController {
     @Get('all/:active?')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: advertisementDto})
-    async getAll(@Param('active') active: string, @Query('key') key: string) {
-      if (key) return await this.advertisementService.getByKey(key);
+    async getAll(@Param('active') active: string, @Query('key') key: string, @Query('career_id') career_id: string) {
+      if (key) return await this.advertisementService.getByKey(key, career_id);
       return await this.advertisementService.getAll(active);
     }
 
