@@ -41,8 +41,8 @@ export class AdvertisementRepository {
             .orderBy('a.id', 'DESC')
 
         if (career_id) {
-          query.andWhere(`a.career_id = ${career_id}`)
-        }
+          query.andWhere(`a.career_id = ${career_id} OR a.career_id IS NULL`)
+        } 
 
         return await query.getMany()
     }
