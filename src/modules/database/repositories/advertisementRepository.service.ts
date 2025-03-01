@@ -68,6 +68,7 @@ export class AdvertisementRepository {
             throw new HttpException('error! record not found',HttpStatus.NOT_FOUND); 
         
         advertisement = await this.sharedService.updateObject(advertisement, request)
+        advertisement.career_id = request.career_id == null ?  null : advertisement.career_id
 
         await this.advertisementsRepository.save(advertisement);
 
