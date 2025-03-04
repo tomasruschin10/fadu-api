@@ -26,7 +26,7 @@ export class Offer {
     @Column({ nullable: true })
     url: string;
 
-    @Column()
+    @Column({nullable: true})
     career_id: number;
 
     @Column({nullable: true})
