@@ -29,6 +29,16 @@ export class UserController {
       return await this.userService.findById(id);
     }
 
+    @Get('token/:id')
+    @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
+    @ApiResponse({status: 500, description: 'Server Error'})
+    @ApiResponse({status: 404, description: 'Record not found'})
+    @ApiResponse({status: 200, description: 'Correct', type: userDto})
+    async getReferralToken(@Param('id', ParseIntPipe) id: number) {
+      const token = await this.userService.getUserReferralToken(id);
+      return { token }
+    }
+
     // @UseGuards(JwtAuthGuard)
     @Delete(':id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})

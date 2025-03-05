@@ -5,7 +5,7 @@ export class UserService {
     // private readonly logger = new WinstonLogger(AuthService.name);
 
     constructor(
-        private readonly userRepository: UserRepository
+      private readonly userRepository: UserRepository
     ) {}
 
      async getAll(id){
@@ -23,4 +23,8 @@ export class UserService {
       return user;
    }
 
+   async getUserReferralToken(id: number): Promise<string> {
+    const token = await this.userRepository.getReferralToken(id)
+    return token;
+   }
 }

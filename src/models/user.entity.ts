@@ -115,6 +115,9 @@ export class User {
   @Column({ type: 'timestamp', nullable: true })
   emailConfirmationCodeGeneratedAt: Date;
 
+  @Column({ nullable: true })
+  referral_token: string;
+
   @OneToMany(() => Opinion, opinion => opinion.student, { cascade: true })
   @JoinColumn({
       name: 'id',
