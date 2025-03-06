@@ -31,6 +31,9 @@ export class Advertisement {
   @Column({type: 'datetime'})
   date_end: Date;
 
+  @Column({default: 0})
+  order: number;
+
   @CreateDateColumn({type: "timestamp"})
   created_at: Moment
 

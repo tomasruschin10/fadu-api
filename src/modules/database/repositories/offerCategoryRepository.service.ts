@@ -39,8 +39,9 @@ export class OfferCategoryRepository {
     
       // Filtrar por career_id si se proporciona
       if (career_id) {
-        queryBuilder.andWhere("oo.career_id = :career_id", { career_id });
+        queryBuilder.andWhere("(oo.career_id = :career_id OR oo.career_id IS NULL)", { career_id });
       }
+
     
       // Filtrar por término de búsqueda si se proporciona
       if (search) {

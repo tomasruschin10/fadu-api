@@ -24,7 +24,7 @@ export class OfferService {
       title: request.title,
       offer_category_id: request.offer_category_id,
       image_id: request.image_id,
-      career_id: parseInt(request.career_id),
+      career_id: !isNaN(parseInt(request.career_id)) ? parseInt(request.career_id) : null ,
       user_id: request.userId,
       url: request.url,
     };
