@@ -67,16 +67,18 @@ export class SharedService {
     filters: {
       filtersQueries: string[],
       filtersValues: object
-    } = { filtersQueries: [], filtersValues: {} }
+    } = { filtersQueries: [], filtersValues: {} },
+    substract_from_total: number = 0
   ): Promise<PaginationResponseDto> {
 
     let pPage = parseInt(page);
     let pPerPage = parseInt(per_page);
 
-    const total_elements = await repository
+    const total_elements_query = await repository
       .createQueryBuilder('t')
       .where( filters.filtersQueries.join(' AND '), filters.filtersValues )
       .getCount();
+    const total_elements = total_elements_query - substract_from_total;
 
     const total_pages = Math.ceil(total_elements / pPerPage);
     const next_page = pPage < total_pages ? pPage + 1 : null;
