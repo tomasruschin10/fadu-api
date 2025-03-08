@@ -286,9 +286,4 @@ export class UserRepository {
     return uuid;
 
   }
-
-
-  async saveReferral(token: string, phoneId: string): Promise<string> {
-
-  }
 }
