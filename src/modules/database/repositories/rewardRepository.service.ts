@@ -43,7 +43,7 @@ export class RewardRepository {
 
     const addParameter = query.map(reward => ({ ...reward, amount_available: reward.amount_available }));
     const rewardsUnavailable = addParameter.filter(reward => reward.amount_available == 0).length;
-    const filteredRewards = addParameter.filter(reward => { console.log(reward.amount_available, reward ); return reward.amount_available > 0 });
+    const filteredRewards = addParameter.filter(reward =>  reward.amount_available > 0);
     const data = plainToClass(RewardResponseDto, filteredRewards, { excludeExtraneousValues: true });
     const response = await this.sharedService.formatPagination(page, per_page, data, this.rewardRepository, { filtersQueries: [], filtersValues: {} }, rewardsUnavailable)
     return response;
