@@ -17,4 +17,12 @@ export class RewardResponseDto {
   @ApiProperty()
   @Expose()
   points_to_be_claimed: number;
+
+  @ApiProperty()
+  @Expose()
+  amount: number;
+
+  @ApiProperty()
+  @Expose()
+  amount_available: number;
 }

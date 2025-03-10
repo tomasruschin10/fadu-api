@@ -2,6 +2,8 @@ import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateCol
 import { Moment } from 'moment';
 import { Offer } from './offer.entity';
 import { Advertisement } from './advertisement.entity';
+import { RewardRequest } from './rewards-requests.entity';
+import { RewardsRequestStatus } from 'src/controllers/rewards-requests/enum/status.enum';
 
 @Entity({ name: 'rewards' })
 export class Reward {
@@ -18,10 +20,27 @@ export class Reward {
     @Column()
     points_to_be_claimed: number
 
+    @Column({ nullable: true, default: null })
+    amount: number
+
     @CreateDateColumn({ type: "timestamp" })
     created_at: Moment
 
     @UpdateDateColumn({ type: "timestamp", nullable: true })
     updated_at: Moment
 
+    @OneToMany(() => RewardRequest, rewardRequest => rewardRequest.reward, { cascade: true })
+    @JoinColumn({
+        name: 'id',
+        referencedColumnName: 'reward_id'
+    })
+    rewardRequests: RewardRequest[];
+
+    get amount_available(): number | string {
+      if(!this.rewardRequests) return 'error'
+    
+      let notApprovedRequestsAmount = this.rewardRequests.filter(rewardRequest => rewardRequest.status !== RewardsRequestStatus.REJECTED);
+
+      return this.amount - notApprovedRequestsAmount.length;
+    }
 }

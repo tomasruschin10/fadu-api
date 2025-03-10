@@ -33,6 +33,7 @@ export class RewardRepository {
 
     const offset = (parseInt(page) - 1) * parseInt(per_page);
     const query = await this.rewardRepository.createQueryBuilder('t')
+        .leftJoinAndSelect('t.rewardRequests', 'rewardRequests')
         .where('t.name LIKE :searchTerm', { searchTerm: `%${search}%` })
         .orWhere('t.description LIKE :searchTerm', { searchTerm: `%${search}%` })
         .orderBy(`t.${order_by}`, order_direction)
@@ -40,8 +41,11 @@ export class RewardRepository {
         .take(parseInt(per_page))
         .getMany()
 
-    const data = plainToClass(RewardResponseDto, query, { excludeExtraneousValues: true });
-    const response = await this.sharedService.formatPagination(page, per_page, data, this.rewardRepository)
+    const addParameter = query.map(reward => ({ ...reward, amount_available: reward.amount_available }));
+    const rewardsUnavailable = addParameter.filter(reward => reward.amount_available == 0).length;
+    const filteredRewards = addParameter.filter(reward =>  reward.amount_available > 0);
+    const data = plainToClass(RewardResponseDto, filteredRewards, { excludeExtraneousValues: true });
+    const response = await this.sharedService.formatPagination(page, per_page, data, this.rewardRepository, { filtersQueries: [], filtersValues: {} }, rewardsUnavailable)
     return response;
   }
 

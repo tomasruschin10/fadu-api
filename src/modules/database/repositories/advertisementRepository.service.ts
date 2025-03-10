@@ -27,7 +27,7 @@ export class AdvertisementRepository {
             .innerJoinAndSelect('a.partner', 'ap')
             .leftJoinAndSelect('a.career', 'ac')
             .where(active && active == 'active' ? `a.date_start <= '${date}' && a.date_end >= '${date}'`:'')
-            .orderBy('a.id', 'DESC')
+            .orderBy('a.order', 'ASC')
             .getMany()
     }
 
@@ -38,7 +38,7 @@ export class AdvertisementRepository {
             .innerJoinAndSelect('a.partner', 'ap')
             .leftJoinAndSelect('a.career', 'ac')
             .where(`a.date_start <= '${date}' && a.date_end >= '${date}' && a.key = '${key}'`)
-            .orderBy('a.id', 'DESC')
+            .orderBy('a.order', 'ASC')
 
         if (career_id) {
           query.andWhere(`a.career_id = ${career_id} OR a.career_id IS NULL`)
