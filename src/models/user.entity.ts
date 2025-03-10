@@ -8,12 +8,14 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
+  Index,
 } from "typeorm";
 import { Career } from "./career.entity";
 import { Image } from "./image.entity";
 import { UserRole } from "./userRole.entity";
 import { Opinion } from './opinion.entity';
 import { RewardRequest } from './rewards-requests.entity';
+import { ReferralHistory } from "./referralHistory.entity";
 
 @Entity({ name: "users" })
 export class User {
@@ -116,6 +118,7 @@ export class User {
   emailConfirmationCodeGeneratedAt: Date;
 
   @Column({ nullable: true })
+  @Index() // Añadir índice a la columna referral_token
   referral_token: string;
 
   @OneToMany(() => Opinion, opinion => opinion.student, { cascade: true })
@@ -131,6 +134,13 @@ export class User {
       referencedColumnName: 'user_id'
   })
   rewardRequests: RewardRequest[];
+
+  @OneToMany(() => ReferralHistory, referralHistory => referralHistory.user, { cascade: true })
+  @JoinColumn({
+      name: 'referral_token',
+      referencedColumnName: 'token'
+  })
+  referralHistory: ReferralHistory[];
 
   // Custom attribute
   get opinionCount(): number {

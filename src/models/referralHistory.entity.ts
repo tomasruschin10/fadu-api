@@ -1,5 +1,6 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm"
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm"
 import { Moment } from 'moment';
+import { User } from "./user.entity";
 
 @Entity({ name: 'referral_history' })
 export class ReferralHistory {
@@ -17,4 +18,11 @@ export class ReferralHistory {
 
   @UpdateDateColumn({ type: "timestamp", nullable: true })
   updated_at: Moment
+
+  @ManyToOne(() => User, user => user.referralHistory)
+  @JoinColumn({
+      name: 'token',
+      referencedColumnName: 'referral_token'
+  })
+  user: User;
 }

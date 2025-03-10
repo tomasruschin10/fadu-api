@@ -10,6 +10,7 @@ import { User } from "../../../models/user.entity";
 import * as bcrypt from "bcrypt";
 import { RewardsRequestStatus } from "src/controllers/rewards-requests/enum/status.enum";
 import { v4 as uuidv4 } from 'uuid';
+import { UsersPoints } from "src/controllers/user/enums/UsersPoints.enum";
 
 @Injectable()
 export class UserRepository {
@@ -234,6 +235,7 @@ export class UserRepository {
     const user = await this.usersRepository.createQueryBuilder('user')
       .leftJoinAndSelect('user.opinions', 'opinion')
       .leftJoinAndSelect('user.rewardRequests', 'rewardRequest', 'rewardRequest.status <> :status', { status: RewardsRequestStatus.REJECTED })
+      .leftJoinAndSelect('user.referralHistory', 'referralHistory')
       .where('user.id = :id', { id })
       .getOne();
 
@@ -242,8 +244,10 @@ export class UserRepository {
     const opinoinCount = user ? user.opinionCount : 0;
     const rewardRequestsCount = user ? user.rewardRequestsCount : 0; 
 
-    const opinionsToPoints = opinoinCount * 20 
-    const pointsToBeDeducted = rewardRequestsCount * 20;
+    const opinionsToPoints = opinoinCount * UsersPoints.DEFAULT; 
+    const pointsToBeDeducted = rewardRequestsCount * UsersPoints.DEFAULT;;
+
+    // const  /:
 
     const total = opinionsToPoints - pointsToBeDeducted;
 
