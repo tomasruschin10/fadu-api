@@ -107,10 +107,13 @@ export class AuthService {
     try {
       await transporter.sendMail(mailOptions);
     } catch (error) {
-      throw new BadRequestException(
-        "Error al enviar el correo electrónico. Por favor, inténtalo de nuevo.",
-        error
-      );
+      console.error("Error al enviar el correo electrónico")
+      console.log(error)
+
+      // throw new BadRequestException(
+      //   "Error al enviar el correo electrónico. Por favor, inténtalo de nuevo.",
+      //   error
+      // );
     }
 
     return { message: "Código de confirmación enviado" };
@@ -169,10 +172,13 @@ export class AuthService {
     try {
       await transporter.sendMail(mailOptions);
     } catch (error) {
-      throw new BadRequestException(
-        "Error al enviar el correo electrónico. Por favor, inténtalo de nuevo.",
-        error
-      );
+      console.error("Error al enviar el correo electrónico")
+      console.error(error)
+
+      // throw new BadRequestException(
+      //   "Error al enviar el correo electrónico. Por favor, inténtalo de nuevo.",
+      //   error
+      // );
     }
     const updatedUser = await this.userRepository.findById(userId);
 
