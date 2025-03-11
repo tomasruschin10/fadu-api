@@ -62,9 +62,9 @@ export class AuthService {
       throw new Error('Usuario no encontrado');
     }
 
-    if (user.isConfirm) {
-      return { message: "El correo electrónico ya está confirmado" };
-    }
+    // if (user.isConfirm) {
+    //   return { message: "El correo electrónico ya está confirmado" };
+    // }
 
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     await this.userRepository.update(userId, {
