@@ -255,11 +255,12 @@ export class AuthController {
     try {
       await transporter.sendMail(mailOptions);
     } catch (error) {
+      console.log(`Mail to: ${email}`);
       console.error("Error al enviar el correo electrónico:", error);
-      throw new BadRequestException(
-        "Error al enviar el correo electrónico. Por favor, inténtalo de nuevo.",
-        error
-      );
+      // throw new BadRequestException(
+      //   "Error al enviar el correo electrónico. Por favor, inténtalo de nuevo.",
+      //   error
+      // );
     }
   }
 
