@@ -93,6 +93,7 @@ export class UserRepository {
       career_id: request.career_id ? request.career_id : null,
       image_id: request.image_id,
       google_user: request.google_user ? request.google_user : false,
+      apple_user: request.apple_user ? request.apple_user : false,
       device_token: request.device_token ? request.device_token : null,
       isConfirm: request.isConfirm ? request.isConfirm : false,
       emailConfirmationCode: request.emailConfirmationCode ? request.emailConfirmationCode : null,
