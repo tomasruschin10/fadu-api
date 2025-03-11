@@ -94,7 +94,10 @@ export class UserRepository {
       image_id: request.image_id,
       google_user: request.google_user ? request.google_user : false,
       device_token: request.device_token ? request.device_token : null,
+      isConfirm: request.isConfirm ? request.isConfirm : false,
+      emailConfirmationCode: request.emailConfirmationCode ? request.emailConfirmationCode : null,
     });
+
     await this.usersRepository.save(user);
     return user;
   }

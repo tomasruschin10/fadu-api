@@ -62,9 +62,9 @@ export class AuthService {
       throw new Error('Usuario no encontrado');
     }
 
-    if (user.isConfirm) {
-      return { message: "El correo electrónico ya está confirmado" };
-    }
+    // if (user.isConfirm) {
+    //   return { message: "El correo electrónico ya está confirmado" };
+    // }
 
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     await this.userRepository.update(userId, {
@@ -200,6 +200,9 @@ export class AuthService {
       registerData.image_id = image
         ? (await this.imageRepository.create(image)).id
         : 1;
+
+      registerData.isConfirm = true; // Google Users are always confirmed
+
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
 
@@ -223,6 +226,9 @@ export class AuthService {
       registerData.image_id = image
         ? (await this.imageRepository.create(image)).id
         : 1;
+
+      registerData.isConfirm = true; // Apple Users are always confirmed
+
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
 
@@ -250,6 +256,10 @@ export class AuthService {
       registerData.image_id = image
         ? (await this.imageRepository.create(image)).id
         : 1;
+      
+      registerData.isConfirm = true // --> TEMPORAL
+      registerData.emailConfirmationCode = 'TEMPORAL'  // --> TEMPORAL
+
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
 
