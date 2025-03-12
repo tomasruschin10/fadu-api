@@ -9,4 +9,5 @@ export interface offerBody {
     phone?: string;
     url?: string;
     image: Express.Multer.File
+    order?: number;
 } 
