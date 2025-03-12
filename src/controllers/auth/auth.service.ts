@@ -200,6 +200,9 @@ export class AuthService {
       registerData.image_id = image
         ? (await this.imageRepository.create(image)).id
         : 1;
+
+      registerData.isConfirm = true; // Google Users are always confirmed
+
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
 
@@ -223,6 +226,9 @@ export class AuthService {
       registerData.image_id = image
         ? (await this.imageRepository.create(image)).id
         : 1;
+
+      registerData.isConfirm = true; // Apple Users are always confirmed
+
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
 
@@ -250,6 +256,10 @@ export class AuthService {
       registerData.image_id = image
         ? (await this.imageRepository.create(image)).id
         : 1;
+      
+      registerData.isConfirm = true // --> TEMPORAL
+      registerData.emailConfirmationCode = 'TEMPORAL'  // --> TEMPORAL
+
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
 
