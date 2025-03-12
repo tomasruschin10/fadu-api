@@ -249,11 +249,11 @@ export class UserRepository {
     const rewardRequestsCount = user ? user.rewardRequestsCount : 0; 
 
     const opinionsToPoints = opinoinCount * UsersPoints.DEFAULT; 
-    const pointsToBeDeducted = rewardRequestsCount * UsersPoints.DEFAULT;;
+    const pointsToBeDeducted = rewardRequestsCount * UsersPoints.DEFAULT;
 
-    // const  /:
+    const pointsFromReferrals = user.referralHistory ? user.referralHistory.length * UsersPoints.DEFAULT : 0;
 
-    const total = opinionsToPoints - pointsToBeDeducted;
+    const total = ( pointsFromReferrals + opinionsToPoints ) - pointsToBeDeducted;
 
     return total;
   }
