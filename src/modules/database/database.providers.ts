@@ -31,6 +31,7 @@ import { SubjectParent } from 'src/models/subjectParent.entity';
 import { Reward } from 'src/models/rewards.entity';
 import { RewardRequest } from 'src/models/rewards-requests.entity';
 import { ScheduledPushNotification } from 'src/models/scheduled_push_notification.entity';
+import { ReferralHistory } from 'src/models/referralHistory.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -84,7 +85,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       User, Image, Role, UserRole, Activity, Partner, Advertisement, Career,
       Feedback, Notice, Notification, OfferCategory, Offer, SubjectCategory,
       Subject, UserSubject, ExtraScore, ResourceCategory, Resource,
-      Balance, Opinion, Tag, OpinionTag, OpinionAnswer, LostObject, Config, GeneralNotification, SubjectParent, Reward, RewardRequest, ScheduledPushNotification ]
+      Balance, Opinion, Tag, OpinionTag, OpinionAnswer, LostObject, Config, GeneralNotification, SubjectParent, Reward, RewardRequest, ScheduledPushNotification, ReferralHistory ]
   });
 
   return DB_CONFIG;

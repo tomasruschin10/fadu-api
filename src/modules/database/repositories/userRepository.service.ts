@@ -9,6 +9,9 @@ import { Repository } from "typeorm";
 import { User } from "../../../models/user.entity";
 import * as bcrypt from "bcrypt";
 import { RewardsRequestStatus } from "src/controllers/rewards-requests/enum/status.enum";
+import { v4 as uuidv4 } from 'uuid';
+import { UsersPoints } from "src/controllers/user/enums/UsersPoints.enum";
+
 @Injectable()
 export class UserRepository {
   constructor(
@@ -236,6 +239,7 @@ export class UserRepository {
     const user = await this.usersRepository.createQueryBuilder('user')
       .leftJoinAndSelect('user.opinions', 'opinion')
       .leftJoinAndSelect('user.rewardRequests', 'rewardRequest', 'rewardRequest.status <> :status', { status: RewardsRequestStatus.REJECTED })
+      .leftJoinAndSelect('user.referralHistory', 'referralHistory')
       .where('user.id = :id', { id })
       .getOne();
 
@@ -244,11 +248,50 @@ export class UserRepository {
     const opinoinCount = user ? user.opinionCount : 0;
     const rewardRequestsCount = user ? user.rewardRequestsCount : 0; 
 
-    const opinionsToPoints = opinoinCount * 20 
-    const pointsToBeDeducted = rewardRequestsCount * 20;
+    const opinionsToPoints = opinoinCount * UsersPoints.DEFAULT; 
+    const pointsToBeDeducted = rewardRequestsCount * UsersPoints.DEFAULT;
 
-    const total = opinionsToPoints - pointsToBeDeducted;
+    const pointsFromReferrals = user.referralHistory ? user.referralHistory.length * UsersPoints.DEFAULT : 0;
+
+    const total = ( pointsFromReferrals + opinionsToPoints ) - pointsToBeDeducted;
 
     return total;
+  }
+
+  async getReferralToken(user_id: number): Promise<string> {
+    const user = await this.usersRepository
+      .createQueryBuilder("user")
+      .where("user.id = :id", { id: user_id })
+      .getOne();
+
+    if (!user)
+      throw new HttpException("User not found", HttpStatus.NOT_FOUND);
+
+    let token = user.referral_token;
+    if (!token) {
+      token = await this.giveUserReferralToken(user_id)
+    }
+
+    return token
+  }
+
+  async giveUserReferralToken(user_id: number): Promise<string> {
+
+    let uuid: string;
+    let tokenAlreadyInUse: User | undefined | null;
+
+    do {
+      uuid = uuidv4();
+
+      tokenAlreadyInUse = await this.usersRepository
+        .createQueryBuilder('user')
+        .where('user.referral_token = :token', { token: uuid })
+        .getOne();
+
+    } while ( tokenAlreadyInUse );
+
+    await this.usersRepository.update(user_id, { referral_token: uuid });
+    return uuid;
+
   }
 }

@@ -31,6 +31,7 @@ import { SubjectParent } from 'src/models/subjectParent.entity';
 import { Reward } from 'src/models/rewards.entity';
 import { RewardRequest } from 'src/models/rewards-requests.entity';
 import { ScheduledPushNotification } from 'src/models/scheduled_push_notification.entity';
+import { ReferralHistory } from 'src/models/referralHistory.entity';
 
 export const databaseProviders = [ 
   {
@@ -186,6 +187,11 @@ export const databaseProviders = [
   {
     provide: 'SCHEDULED_PUSH_NOTIFICATION_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(ScheduledPushNotification),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'REFERRAL_HISTORY_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(ReferralHistory),
     inject: ['DbConnectionToken'],
   }
 ];
