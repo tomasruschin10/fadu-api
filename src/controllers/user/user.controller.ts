@@ -1,4 +1,4 @@
-import {Body, Controller, Get, Delete, Post, UseGuards, Param, ParseIntPipe, Put, Query} from '@nestjs/common';
+import { Body, Controller, Get, Delete, Post, UseGuards, Param, ParseIntPipe, Put, Query } from '@nestjs/common';
 import { UserService } from './user.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -18,6 +18,15 @@ export class UserController {
       return await this.userService.getAll(id);
     }
 
+    @Get('search')
+    async search( 
+      @Query('search') search: string = '',
+
+      @Query('page') page: string = "1",
+      @Query('per_page') per_page: string = "10",
+    ) {
+      return await this.userService.search(search, page, per_page);
+    }
 
     // @UseGuards(JwtAuthGuard)
     @Get(':id')
@@ -40,10 +49,6 @@ export class UserController {
     }
 
     @Post('register-referral')
-    // @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
-    // @ApiResponse({status: 500, description: 'Server Error'})
-    // @ApiResponse({status: 404, description: 'Record not found'})
-    // @ApiResponse({status: 200, description: 'Correct', type: userDto})
     async registerReferral(
       @Query('token') token: string,
       @Query('phoneId') phoneId: string
