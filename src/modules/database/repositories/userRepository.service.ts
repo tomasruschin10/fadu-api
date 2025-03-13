@@ -11,12 +11,15 @@ import * as bcrypt from "bcrypt";
 import { RewardsRequestStatus } from "src/controllers/rewards-requests/enum/status.enum";
 import { v4 as uuidv4 } from 'uuid';
 import { UsersPoints } from "src/controllers/user/enums/UsersPoints.enum";
+import { plainToClass } from "class-transformer";
+import { userDto } from 'src/controllers/user/dto/UserDto.dto';
+import { SharedService } from "src/modules/shared/shared.service";
 
 @Injectable()
 export class UserRepository {
   constructor(
     @Inject("USER_REPOSITORY")
-    private usersRepository: Repository<User>
+    private usersRepository: Repository<User>,
   ) {}
 
   async findUsername(uoe: string): Promise<User> {
@@ -294,4 +297,30 @@ export class UserRepository {
     return uuid;
 
   }
+
+
+  async search(
+    page: string,
+    per_page: string,
+    search: string
+  ): Promise<User[]> {
+
+    const offset = (parseInt(page) - 1) * parseInt(per_page);
+
+    const users = await this.usersRepository.createQueryBuilder('u')
+      .where('u.name LIKE :search', { search: `%${search}%` })
+      .orWhere('u.lastname LIKE :search', { search: `%${search}%` })
+      .orWhere('u.email LIKE :search', { search: `%${search}%` })
+      .orWhere('u.username LIKE :search', { search: `%${search}%` })
+      .skip(offset)
+      .take(parseInt(per_page))
+      .getMany();
+
+    return users;
+  }
+
+  getRepository(): Repository<User> {
+    return this.usersRepository;
+  }
+
 }

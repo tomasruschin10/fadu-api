@@ -66,8 +66,9 @@ export class SharedService {
     repository: any,
     filters: {
       filtersQueries: string[],
-      filtersValues: object
-    } = { filtersQueries: [], filtersValues: {} },
+      filtersValues: object,
+      joinString?: string
+    } = { filtersQueries: [], filtersValues: {}, joinString: ' AND ' },
     substract_from_total: number = 0
   ): Promise<PaginationResponseDto> {
 
