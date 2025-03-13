@@ -40,10 +40,6 @@ export class UserController {
     }
 
     @Post('register-referral')
-    // @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
-    // @ApiResponse({status: 500, description: 'Server Error'})
-    // @ApiResponse({status: 404, description: 'Record not found'})
-    // @ApiResponse({status: 200, description: 'Correct', type: userDto})
     async registerReferral(
       @Query('token') token: string,
       @Query('phoneId') phoneId: string
