@@ -14,6 +14,7 @@ import { UsersPoints } from "src/controllers/user/enums/UsersPoints.enum";
 import { plainToClass } from "class-transformer";
 import { userDto } from 'src/controllers/user/dto/UserDto.dto';
 import { SharedService } from "src/modules/shared/shared.service";
+import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
 
 @Injectable()
 export class UserRepository {
@@ -109,8 +110,10 @@ export class UserRepository {
     return user;
   }
 
-  async getAll(id): Promise<User[]> {
-    return await this.usersRepository
+  async getAll(id: number, page: string, per_page: string): Promise<User[]> {
+
+    const offset = (parseInt(page) - 1) * parseInt(per_page);
+    const users = await this.usersRepository
       .createQueryBuilder("u")
       .leftJoinAndSelect("u.userRole", "ur")
       .innerJoinAndSelect("ur.role", "r")
@@ -118,7 +121,11 @@ export class UserRepository {
       .leftJoinAndSelect("u.image", "ui")
       .where(id ? `ur.role_id = ${id}` : "")
       .orderBy("u.id", "DESC")
+      .skip(offset)
+      .take(parseInt(per_page))
       .getMany();
+
+      return users;
   }
 
   async findById(id): Promise<User | string | any> {

@@ -69,17 +69,24 @@ export class SharedService {
       filtersValues: object,
       joinString?: string
     } = { filtersQueries: [], filtersValues: {}, joinString: ' AND ' },
-    substract_from_total: number = 0
+    substract_from_total: number = 0,
+    relations: {name: string, abreviation: string}[] = []
   ): Promise<PaginationResponseDto> {
 
     let pPage = parseInt(page);
     let pPerPage = parseInt(per_page);
 
     const total_elements_query = await repository
-      .createQueryBuilder('t')
+      .createQueryBuilder('t');
+
+      relations.forEach(relation => {
+        total_elements_query.leftJoinAndSelect(`t.${relation.name}`, relation.abreviation)
+      })
+
+      const total_elements_query_result = await total_elements_query
       .where( filters.filtersQueries.join(' AND '), filters.filtersValues )
       .getCount();
-    const total_elements = total_elements_query - substract_from_total;
+    const total_elements = total_elements_query_result - substract_from_total;
 
     const total_pages = Math.ceil(total_elements / pPerPage);
     const next_page = pPage < total_pages ? pPage + 1 : null;
