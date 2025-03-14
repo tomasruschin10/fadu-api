@@ -17,6 +17,10 @@ export class userDto {
     @Expose()
     @ApiProperty()
     name: string;    
+
+    @Expose()
+    @ApiProperty()
+    email: string;    
   
     @Expose()
     @ApiProperty()
