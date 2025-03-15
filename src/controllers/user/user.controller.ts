@@ -14,8 +14,13 @@ export class UserController {
     @ApiParam({name: 'id', required: true, description: 'Role identifier (optional)'})
     @ApiResponse({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: userDto})
-    async getUsers(@Param('id') id: number) {
-      return await this.userService.getAll(id);
+    async getUsers(
+      @Param('id') id: number,
+
+      @Query('page') page: string = "1",
+      @Query('per_page') per_page: string = "10",
+    ) {
+      return await this.userService.getAll(id, page, per_page)
     }
 
     @Get('search')

@@ -18,9 +18,20 @@ export class UserService {
       private sharedService: SharedService
     ) {}
 
-     async getAll(id){
-        const users = await this.userRepository.getAll(id)
-        return users;
+    async getAll(id: number, page: string, per_page: string){
+        const users = await this.userRepository.getAll(id, page, per_page)
+
+      const filters = {
+        filtersQueries: [
+          'ur.role_id = :role_id',
+        ],
+        filtersValues: { role_id: id ? id : ''  },
+      };
+
+      const repository = this.userRepository.getRepository();
+      const relations = [{name: 'userRole', abreviation: 'ur'}]
+      const response = await this.sharedService.formatPagination(page, per_page, users, repository, filters, 0, relations )
+      return response;
      }
 
      async findById(id:number){
@@ -51,7 +62,6 @@ export class UserService {
     per_page: string,
   ): Promise<User[] | PaginationResponseDto> {
     const users = await this.userRepository.search( page, per_page, search )
-    console.log(users)
 
     const filters = {
       filtersQueries: [
