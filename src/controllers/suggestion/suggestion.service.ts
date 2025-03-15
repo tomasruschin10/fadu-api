@@ -1,8 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import * as nodemailer from "nodemailer";
+import { EmailService } from "../email/email.service";
 
 @Injectable()
 export class SuggestionService {
+
+  constructor(private emailService: EmailService) {}
+
   async sendSuggestionEmail(
     userEmail: string,
     suggestion: string

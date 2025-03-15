@@ -10,6 +10,7 @@ import { SharedModule } from 'src/modules/shared/shared.module';
 import { FirestorageService } from '../firestorage/firestorage.service';
 import { MailPasswordHtml } from 'src/utils/html/mail_password';
 import { MailPasswordCodeHtml } from 'src/utils/html/mail_password_code';
+import { EmailService } from '../email/email.service';
 
 @Module({
     controllers: [AuthController],
@@ -18,7 +19,7 @@ import { MailPasswordCodeHtml } from 'src/utils/html/mail_password_code';
             secret: config.get("keys.jwtKey"),
             signOptions: { expiresIn: config.get("globals.expJWT") },
         }), SharedModule],
-    providers: [AuthService, LocalStrategy, JwtStrategy, FirestorageService, MailPasswordHtml, MailPasswordCodeHtml],
+    providers: [AuthService, LocalStrategy, JwtStrategy, FirestorageService, MailPasswordHtml, MailPasswordCodeHtml, EmailService],
     exports:[JwtStrategy]
 })
 export class AuthModule {}
