@@ -18,14 +18,18 @@ export class UserService {
       private sharedService: SharedService
     ) {}
 
-    async getAll(id: number, page: string, per_page: string){
-        const users = await this.userRepository.getAll(id, page, per_page)
+    async getAll(id: number, page: string, per_page: string, search: string){
+        const users = await this.userRepository.getAll(id, page, per_page, search)
 
       const filters = {
         filtersQueries: [
           'ur.role_id = :role_id',
+          '( t.username LIKE :search OR t.name LIKE :search OR t.lastname LIKE :search OR t.email LIKE :search )'
         ],
-        filtersValues: { role_id: id ? id : ''  },
+        filtersValues: { 
+          role_id: id ? id : '',
+          search: `%${search}%`
+        },
       };
 
       const repository = this.userRepository.getRepository();
