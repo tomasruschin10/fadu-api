@@ -1,6 +1,7 @@
 
 import { Entity, Column, PrimaryGeneratedColumn, OneToMany, OneToOne, ManyToOne, JoinColumn, UpdateDateColumn, CreateDateColumn } from 'typeorm';
 import { Moment } from 'moment';
+import { Offer } from './offer.entity';
 
 @Entity({name:'images'})
 export class Image {
@@ -19,4 +20,6 @@ export class Image {
   @UpdateDateColumn({type: "timestamp", nullable: true})
   updated_at: Moment
 
+  @ManyToOne(() => Offer, offer => offer.images, { onDelete: 'CASCADE'})
+  offer: Offer;
 }

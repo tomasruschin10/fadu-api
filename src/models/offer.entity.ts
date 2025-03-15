@@ -1,5 +1,5 @@
 
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, JoinColumn, ManyToOne } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { Moment } from 'moment';
 import { Image } from './image.entity';
 import { OfferCategory } from './offerCategory.entity';
@@ -76,12 +76,12 @@ export class Offer {
     })
     offerCategory: OfferCategory;
 
-    @ManyToOne(() => Image, image => image.id, { onDelete: 'CASCADE' })
+    @OneToMany(() => Image, image => image.id, { onDelete: 'CASCADE' })
     @JoinColumn({
         name: 'image_id',
         referencedColumnName: 'id'
     })
-    image: Image;
+    images: Image[];
 
     @ManyToOne(() => Partner, partner => partner.id, { onDelete: 'CASCADE'})
     @JoinColumn({
