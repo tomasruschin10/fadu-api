@@ -46,6 +46,9 @@ export class OfferService {
     if (request?.phone) {
       data.phone = request.phone;
     }
+    if (request?.order) {
+      data.order = request.order;
+    }
 
     const both_dates_present = request?.start_date && request?.end_date;
     if (both_dates_present) {
