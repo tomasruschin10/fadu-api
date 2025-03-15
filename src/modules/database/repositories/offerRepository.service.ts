@@ -169,7 +169,7 @@ export class OfferRepository {
         }
       
         const offers = await queryBuilder
-          .orderBy('o.id', 'DESC')
+          .orderBy('o.order', 'ASC')
           .getMany();
       
         return offers;
