@@ -5,7 +5,7 @@ import {
   HttpException,
   BadRequestException,
 } from "@nestjs/common";
-import { Repository } from "typeorm";
+import { Brackets, Repository } from "typeorm";
 import { User } from "../../../models/user.entity";
 import * as bcrypt from "bcrypt";
 import { RewardsRequestStatus } from "src/controllers/rewards-requests/enum/status.enum";
@@ -110,7 +110,12 @@ export class UserRepository {
     return user;
   }
 
-  async getAll(id: number, page: string, per_page: string): Promise<User[]> {
+  async getAll(
+    id: number,
+    page: string,
+    per_page: string,
+    search: string
+  ): Promise<User[]> {
 
     const offset = (parseInt(page) - 1) * parseInt(per_page);
     const users = await this.usersRepository
@@ -120,6 +125,12 @@ export class UserRepository {
       .leftJoinAndSelect("u.career", "uc")
       .leftJoinAndSelect("u.image", "ui")
       .where(id ? `ur.role_id = ${id}` : "")
+      .andWhere(new Brackets(qb => {
+        qb.where('u.name LIKE :search', { search: `%${search}%` })
+          .orWhere('u.lastname LIKE :search', { search: `%${search}%` })
+          .orWhere('u.email LIKE :search', { search: `%${search}%` })
+          .orWhere('u.username LIKE :search', { search: `%${search}%` });
+      }))
       .orderBy("u.id", "DESC")
       .skip(offset)
       .take(parseInt(per_page))

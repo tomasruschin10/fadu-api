@@ -59,6 +59,9 @@ export class Offer {
     @Column({nullable: true})
     end_date?: string
 
+    @Column({ default: 0 })
+    order: number
+
     @CreateDateColumn({ type: "timestamp" })
     created_at: Moment
 

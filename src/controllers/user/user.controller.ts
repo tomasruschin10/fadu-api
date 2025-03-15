@@ -17,10 +17,11 @@ export class UserController {
     async getUsers(
       @Param('id') id: number,
 
+      @Query('search') search: string = '',
       @Query('page') page: string = "1",
       @Query('per_page') per_page: string = "10",
     ) {
-      return await this.userService.getAll(id, page, per_page)
+      return await this.userService.getAll(id, page, per_page, search)
     }
 
     @Get('search')

@@ -45,6 +45,9 @@ export class offerCreateDto {
 
     @ApiProperty()
     end_date?: string;
+
+    @ApiProperty()
+    order?: number;
 }
 
 export class offerUpdateDto {
