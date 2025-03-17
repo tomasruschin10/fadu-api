@@ -224,9 +224,6 @@ export class AuthService {
         ? (await this.imageRepository.create(image)).id
         : 1;
       
-      registerData.isConfirm = true // --> TEMPORAL
-      registerData.emailConfirmationCode = 'TEMPORAL'  // --> TEMPORAL
-
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
 
