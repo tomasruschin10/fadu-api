@@ -297,13 +297,6 @@ export class AuthService {
     }
 
     await this.userRepository.update(user.id, { remember_token: token });
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: "muyfadu@gmail.com",
-        pass: "mmho lkyt hmyf owju",
-      },
-    });
 
     const mailOptions = {
       from: "muyfadu@gmail.com",
@@ -329,11 +322,8 @@ export class AuthService {
     `,
     };
 
-    try {
-      await transporter.sendMail(mailOptions);
-    } catch (error) {
-      console.error("Error al enviar el correo electrónico:", error);
-    }
+    await this.emailService.sendEmail(mailOptions)
+
     return token;
   }
 
