@@ -1,6 +1,7 @@
 
-import { Entity, Column, PrimaryGeneratedColumn, OneToMany, OneToOne, ManyToOne, JoinColumn, UpdateDateColumn, CreateDateColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany, OneToOne, ManyToOne, JoinColumn, UpdateDateColumn, CreateDateColumn, AfterLoad } from 'typeorm';
 import { Moment } from 'moment';
+import { FirestorageService } from '../controllers/firestorage/firestorage.service';
 
 @Entity({name:'images'})
 export class Image {
@@ -18,5 +19,10 @@ export class Image {
 
   @UpdateDateColumn({type: "timestamp", nullable: true})
   updated_at: Moment
+
+  @AfterLoad()
+  async modifyUrl() {
+    this.url = await FirestorageService.getFileUrl(this.name);
+  }
 
 }
