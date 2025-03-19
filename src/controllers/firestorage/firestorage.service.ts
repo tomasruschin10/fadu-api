@@ -1,10 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { CreateFirestorageDto } from './dto/create-firestorage.dto';
 import { UpdateFirestorageDto } from './dto/update-firestorage.dto';
+import * as config from "config";
 import * as admin from 'firebase-admin';
 
 @Injectable()
 export class FirestorageService {
+
+  private bucketUrl: string = config.get("firebase.storageBucket");
+
+  constructor() { }
+
   create(createFirestorageDto: CreateFirestorageDto) {
     return 'This action adds a new firestorage';
   }
@@ -16,7 +22,7 @@ export class FirestorageService {
   async uploadFile(bucket, file, tm?) {
     let time = ''
     tm? time = tm:null
-    var storageRef = await admin.storage().bucket(`gs://fadu-1c40d.appspot.com`).file(`${bucket}/${time+file.originalname}`)
+    var storageRef = await admin.storage().bucket(this.bucketUrl).file(`${bucket}/${time+file.originalname}`)
     const blobWriter = storageRef.createWriteStream({
       metadata: {
           contentType: file.mimetype
@@ -41,8 +47,24 @@ export class FirestorageService {
 
   async remove(bucket) {
     
-    await admin.storage().bucket(`gs://fadu-1c40d.appspot.com`).file(bucket).delete();
+    await admin.storage().bucket(this.bucketUrl).file(bucket).delete();
 
     return `removed`;
+  }
+
+
+  static async getFileUrl(name: string): Promise<string> {
+    try {
+      const fileRef = admin.storage().bucket(config.get("firebase.storageBucket")).file(name);
+      const [url] = await fileRef.getSignedUrl({
+        action: "read",
+        expires: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 días
+      });
+
+      return url;
+    } catch (error) {
+      console.error("Error obteniendo la URL del archivo:", error);
+      return null;
+    }
   }
 }
