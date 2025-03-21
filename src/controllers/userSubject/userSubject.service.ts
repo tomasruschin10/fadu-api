@@ -78,4 +78,17 @@ export class UserSubjectService {
     return test;
   }
 
+  async deleteWithParents(user_id: number, subject_id: number) {
+    const subjects = await this.getSubjectsAndParents(user_id, [subject_id]);
+
+    const idsArray = subjects.reduce((acc, subject) => {
+      acc.push(subject.id);
+      subject.parent.forEach(parent => acc.push(parent.id));
+      return acc;
+    }, []);
+    
+    await this.userSubjectRepository.deleteByIds(user_id, idsArray);
+    return { statusCode: 200, message: 'removed' };
+  }
+
 }

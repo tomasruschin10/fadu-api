@@ -75,5 +75,14 @@ export class UserSubjectController {
       return await this.userSubjectService.checkParent(user_id, subject_id)
     }
 
+    @UseGuards(JwtAuthGuard)
+    @Delete('delete-with-parents/:id')
+    async deleteWithParents(
+      @Param('id', ParseIntPipe) subject_id: number,
+      @Request() req: any
+    ) {
+      const user_id = req.user.userId
+      return await this.userSubjectService.deleteWithParents(user_id, subject_id)
+    }
 
 }

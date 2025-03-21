@@ -75,4 +75,15 @@ export class UserSubjectRepository {
     return userSubjects;
   }
 
+  async deleteByIds(user_id: number, ids: number[]): Promise<any> {
+    const result = await this.userSubjectsRepository
+      .createQueryBuilder()
+      .delete()
+      .from('user_subjects')
+      .where('user_id = :user_id AND subject_id IN (:...ids)', { user_id, ids })
+      .execute();
+
+    return result;
+  }
+
 }
