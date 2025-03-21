@@ -85,4 +85,13 @@ export class SubjectParentRepository {
             throw new HttpException("Failed to delete subjectParents by subjectId", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
+  async getAllParentDependencies(subjectId: number): Promise<SubjectParent[]> {
+    const subjectParents = await this.subjectParentsRepository
+      .createQueryBuilder('s')
+      .where('s.subject_parent_id = :subjectId', { subjectId })
+      .getMany();
+
+    return subjectParents;
+  }
 }

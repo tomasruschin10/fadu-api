@@ -1,4 +1,5 @@
 import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete} from '@nestjs/common';
+import {Request as RequestExpress} from 'express';
 
 import { UserSubjectService } from './userSubject.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -22,7 +23,6 @@ export class UserSubjectController {
       return await this.userSubjectService.create(createBody);
     }
 
-    
     // @UseGuards(JwtAuthGuard)
     @Get('all')
     @ApiResponse ({status: 500, description: 'Server Error'})
@@ -31,7 +31,6 @@ export class UserSubjectController {
       return await this.userSubjectService.getAll();
     }
 
-    
     // @UseGuards(JwtAuthGuard)
     @Get(':id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
@@ -64,6 +63,16 @@ export class UserSubjectController {
     @ApiResponse({status: 200, description: 'Record Removed', type: userSubjectDto})
     async delete(@Param('id', ParseIntPipe) id: number) {
       return await this.userSubjectService.delete(id);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Get('check-parents/:id')
+    async checkParents(
+      @Param('id', ParseIntPipe) subject_id: number,
+      @Request() req: any
+    ) {
+      const user_id = req.user.userId
+      return await this.userSubjectService.checkParent(user_id, subject_id)
     }
 
 
