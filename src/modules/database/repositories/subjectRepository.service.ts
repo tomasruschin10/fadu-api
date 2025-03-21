@@ -76,4 +76,14 @@ export class SubjectRepository {
 
     }
 
+    async getByIds(ids: number[]): Promise<Subject[]> {
+      if (ids.length === 0) return [];
+
+      const subjects = await this.subjectsRepository
+      .createQueryBuilder('s')
+      .where(`s.id IN (${ids.join(',')})`)
+      .getMany()
+
+      return subjects;
+    }
 }
