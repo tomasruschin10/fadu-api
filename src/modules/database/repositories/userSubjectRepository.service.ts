@@ -76,6 +76,9 @@ export class UserSubjectRepository {
   }
 
   async deleteByIds(user_id: number, ids: number[]): Promise<any> {
+
+    if (ids.length === 0) return false;
+
     const result = await this.userSubjectsRepository
       .createQueryBuilder()
       .delete()

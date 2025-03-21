@@ -87,7 +87,7 @@ export class UserSubjectService {
       return acc;
     }, []);
     
-    await this.userSubjectRepository.deleteByIds(user_id, idsArray);
+    await this.userSubjectRepository.deleteByIds(user_id, [...idsArray, subject_id])
     return { statusCode: 200, message: 'removed' };
   }
 
