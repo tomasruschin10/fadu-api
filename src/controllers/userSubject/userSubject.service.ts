@@ -1,10 +1,15 @@
 import { HttpStatus, Injectable, HttpException, BadRequestException } from '@nestjs/common';
+import { SubjectParentRepository } from 'src/modules/database/repositories/subjectParentRepository.service';
+import { SubjectRepository } from 'src/modules/database/repositories/subjectRepository.service';
 import { UserSubjectRepository } from '../../modules/database/repositories/userSubjectRepository.service';
 @Injectable()
 export class UserSubjectService {
 
    constructor(
-      private readonly userSubjectRepository: UserSubjectRepository
+      private readonly userSubjectRepository: UserSubjectRepository,
+      private readonly subjectRepository: SubjectRepository,
+      private readonly subjectParentRepository: SubjectParentRepository,
+
    ) { }
 
    async create(request: any) {
@@ -36,4 +41,54 @@ export class UserSubjectService {
       const userSubject = await this.userSubjectRepository.delete(id)
       return { statusCode: 200, message: 'removed' }
    }
+
+  async checkParent(user_id: number, subject_id: number) {
+    const subjects = await this.getSubjectsAndParents(user_id, [subject_id]);
+    return subjects;
+  }
+
+  private async getSubjectsAndParents(user_id: number, subject_ids: number[]): Promise<any[]> {
+    // Get all parent dependencies for the given subject IDs
+    const parentDependencies = await Promise.all(
+      subject_ids.map(id => this.subjectParentRepository.getAllParentDependencies(id))
+    ).then(results => results.flat());
+
+    const parent_dependencies_ids = parentDependencies.map((item) => item.subject_id);
+
+    // Get user subjects based on the parent dependencies IDs
+    const userSubjects = await this.userSubjectRepository.checkIdsAndUser(user_id, parent_dependencies_ids);
+    const userSubjectsIds = userSubjects.map((item) => item.subject_id);
+
+    // Get the subjects based on the user subjects IDs
+    const subjects = await this.subjectRepository.getByIds(userSubjectsIds);
+
+    // If there are no more parent dependencies, return the subjects
+    if (parent_dependencies_ids.length === 0) {
+      return subjects;
+    }
+
+    // Recursively get the parents of the current subjects
+    const parentSubjects = await this.getSubjectsAndParents(user_id, parent_dependencies_ids);
+
+    // Add the parents attribute to each subject
+    const test = subjects.map(subject => {
+      return {...subject, parent: parentSubjects.filter(parent => parent_dependencies_ids.includes(subject.id)) } // subject.parents = parentSubjects.filter(parent => parent_dependencies_ids.includes(subject.id));
+    });
+
+    return test;
+  }
+
+  async deleteWithParents(user_id: number, subject_id: number) {
+    const subjects = await this.getSubjectsAndParents(user_id, [subject_id]);
+
+    const idsArray = subjects.reduce((acc, subject) => {
+      acc.push(subject.id);
+      subject.parent.forEach(parent => acc.push(parent.id));
+      return acc;
+    }, []);
+    
+    await this.userSubjectRepository.deleteByIds(user_id, [...idsArray, subject_id])
+    return { statusCode: 200, message: 'removed' };
+  }
+
 }

@@ -14,6 +14,14 @@ class UserRewardRequestResponseDto {
   @ApiProperty()
   @Expose()
   email: string;
+
+  @ApiProperty()
+  @Expose()
+  name: string;
+
+  @ApiProperty()
+  @Expose()
+  lastname: string;
 }
 
 export class RewardRequestResponseDto {

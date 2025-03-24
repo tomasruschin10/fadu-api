@@ -1,14 +1,15 @@
 
-import { Entity, Column, PrimaryGeneratedColumn, OneToMany, OneToOne, ManyToOne, JoinColumn, UpdateDateColumn, CreateDateColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany, OneToOne, ManyToOne, JoinColumn, UpdateDateColumn, CreateDateColumn, AfterLoad } from 'typeorm';
 import { Moment } from 'moment';
 import { Offer } from './offer.entity';
+import { FirestorageService } from '../controllers/firestorage/firestorage.service';
 
 @Entity({name:'images'})
 export class Image {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({nullable: true})
   url: string;
 
   @Column()
@@ -22,4 +23,9 @@ export class Image {
 
   @ManyToOne(() => Offer, offer => offer.images, { onDelete: 'CASCADE'})
   offer: Offer;
+
+  @AfterLoad()
+  async modifyUrl() {
+    this.url = await FirestorageService.getFileUrl(this.name);
+  }
 }

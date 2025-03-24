@@ -5,6 +5,8 @@ import { UserRepository } from "src/modules/database/repositories/userRepository
 import { SharedService } from "src/modules/shared/shared.service";
 import { OpinionAnswerRepository } from "../../modules/database/repositories/opinionAnswerRepository.service";
 import * as nodemailer from "nodemailer";
+import { EmailService } from "../email/email.service";
+import { FromEmails } from "../email/fromEmails.enum";
 
 @Injectable()
 export class OpinionAnswerService {
@@ -13,7 +15,8 @@ export class OpinionAnswerService {
     private readonly activityRepository: ActivityRepository,
     private readonly userRepository: UserRepository,
     private readonly opinionRepository: OpinionRepository,
-    private readonly sharedService: SharedService
+    private readonly sharedService: SharedService,
+    private readonly emailService: EmailService
   ) {}
 
   async create(request: any, user_id: any, header) {
@@ -83,34 +86,22 @@ export class OpinionAnswerService {
   }
 
   async sendOpinionEmail(email: string, student: string): Promise<void> {
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: "muyfadu@gmail.com",
-        pass: "mmho lkyt hmyf owju",
-      },
-    });
-
     const mailOptions = {
-      from: "muyfadu@gmail.com",
+      from: FromEmails.NoReply,
       to: email,
       subject: "Alguien comentó tu hilo",
       html: `
-     <html>
-     <body>
-       <h1>Te respondieron!</h1>
-       <p>@${student} comentó tu hilo!</p>
-       <p>Entrá a la app para ver más.</p>
-       <p>¡Gracias!</p>
-     </body>
-   </html>
+       <html>
+       <body>
+         <h1>Te respondieron!</h1>
+         <p>@${student} comentó tu hilo!</p>
+         <p>Entrá a la app para ver más.</p>
+         <p>¡Gracias!</p>
+       </body>
+     </html>
    `,
     };
 
-    try {
-      await transporter.sendMail(mailOptions);
-    } catch (error) {
-      console.error("Error al enviar el correo electrónico:", error);
-    }
+    await this.emailService.sendEmail(mailOptions)
   }
 }

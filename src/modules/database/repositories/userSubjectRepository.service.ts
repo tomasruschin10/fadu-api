@@ -64,4 +64,29 @@ export class UserSubjectRepository {
 
     }
 
+  async checkIdsAndUser(user_id: number, subject_ids: number[]) {
+    if (subject_ids.length === 0) return [];
+
+    const userSubjects = await this.userSubjectsRepository
+      .createQueryBuilder('u')
+      .where(`u.user_id = ${user_id} AND u.subject_id IN (${subject_ids.join(',')})`)
+      .getMany()
+
+    return userSubjects;
+  }
+
+  async deleteByIds(user_id: number, ids: number[]): Promise<any> {
+
+    if (ids.length === 0) return false;
+
+    const result = await this.userSubjectsRepository
+      .createQueryBuilder()
+      .delete()
+      .from('user_subjects')
+      .where('user_id = :user_id AND subject_id IN (:...ids)', { user_id, ids })
+      .execute();
+
+    return result;
+  }
+
 }

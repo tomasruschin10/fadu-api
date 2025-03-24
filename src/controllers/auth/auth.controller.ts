@@ -48,6 +48,8 @@ import {
 import { FirestorageService } from "../firestorage/firestorage.service";
 import { FileInterceptor } from "@nestjs/platform-express";
 import * as nodemailer from "nodemailer";
+import { EmailService } from "../email/email.service";
+import { FromEmails } from "../email/fromEmails.enum";
 
 @ApiTags("Auth")
 @Controller("auth")
@@ -55,7 +57,8 @@ export class AuthController {
   private readonly logger = new WinstonLogger(AuthController.name);
   constructor(
     private authService: AuthService,
-    private firestorageService: FirestorageService
+    private firestorageService: FirestorageService,
+    private emailService: EmailService
   ) {}
 
   @UseGuards(LocalAuthGuard)
@@ -237,31 +240,15 @@ export class AuthController {
   }
 
   async sendRegistrationEmail(email: string, username: string): Promise<void> {
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: "muyfadu@gmail.com",
-        pass: "mmho lkyt hmyf owju",
-      },
-    });
 
     const mailOptions = {
-      from: "muyfadu@gmail.com",
+      from: FromEmails.NoReply,
       to: email,
       subject: "¡Ya formás parte de MuyFadu! - Registro exitoso",
       html: this.generateRegistrationEmailTemplate(username, email),
     };
 
-    try {
-      await transporter.sendMail(mailOptions);
-    } catch (error) {
-      console.log(`Mail to: ${email}`);
-      console.error("Error al enviar el correo electrónico:", error);
-      // throw new BadRequestException(
-      //   "Error al enviar el correo electrónico. Por favor, inténtalo de nuevo.",
-      //   error
-      // );
-    }
+    await this.emailService.sendEmail(mailOptions)
   }
 
   private generateRegistrationEmailTemplate(

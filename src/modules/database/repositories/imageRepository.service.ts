@@ -9,8 +9,11 @@ export class ImageRepository {
     ) {}
 
     async create(request): Promise<any>{
+
+        request.url = null;
+
         //save image
-        const image = await this.imagesRepository.create(request)
+        const image = this.imagesRepository.create(request)
         await this.imagesRepository.save(image)
         
         //return
@@ -22,8 +25,8 @@ export class ImageRepository {
         const image = await this.imagesRepository.findOne(id);
         if (!image) throw new HttpException('error! record not found', HttpStatus.NOT_FOUND);
         
-            request.url ? image.url = request.url : null
-            request.name ? image.name = request.name : null
+        request.url = null;
+        request.name ? image.name = request.name : null
 
         await this.imagesRepository.save(image);
 

@@ -17,6 +17,8 @@ import { MailPasswordHtml } from "src/utils/html/mail_password";
 import { MailPasswordCodeHtml } from "src/utils/html/mail_password_code";
 import * as crypto from "crypto";
 import * as nodemailer from "nodemailer";
+import { EmailService } from "../email/email.service";
+import { FromEmails } from "../email/fromEmails.enum";
 
 @Injectable()
 export class AuthService {
@@ -29,7 +31,8 @@ export class AuthService {
     private mailerService: MailerService,
     private mailPasswordHtml: MailPasswordHtml,
     private mailPasswordCodeHtml: MailPasswordCodeHtml,
-    private firestorageService: FirestorageService
+    private firestorageService: FirestorageService,
+    private emailService: EmailService
   ) { }
 
   async login(userOrEmail: string, password: string) {
@@ -62,9 +65,9 @@ export class AuthService {
       throw new Error('Usuario no encontrado');
     }
 
-    // if (user.isConfirm) {
-    //   return { message: "El correo electrónico ya está confirmado" };
-    // }
+    if (user.isConfirm) {
+      return { message: "El correo electrónico ya está confirmado" };
+    }
 
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     await this.userRepository.update(userId, {
@@ -72,16 +75,8 @@ export class AuthService {
       emailConfirmationCodeGeneratedAt: new Date(),
     });
 
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: "muyfadu@gmail.com",
-        pass: "mmho lkyt hmyf owju",
-      },
-    });
-
     const mailOptions = {
-      from: "muyfadu@gmail.com",
+      from: FromEmails.NoReply,
       to: user.email,
       subject: "Confirmá tu email",
       html: `
@@ -104,17 +99,7 @@ export class AuthService {
       `,
     };
 
-    try {
-      await transporter.sendMail(mailOptions);
-    } catch (error) {
-      console.error("Error al enviar el correo electrónico")
-      console.log(error)
-
-      // throw new BadRequestException(
-      //   "Error al enviar el correo electrónico. Por favor, inténtalo de nuevo.",
-      //   error
-      // );
-    }
+    await this.emailService.sendEmail(mailOptions)
 
     return { message: "Código de confirmación enviado" };
   }
@@ -143,16 +128,8 @@ export class AuthService {
     });
 
 
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: "muyfadu@gmail.com",
-        pass: "mmho lkyt hmyf owju",
-      },
-    });
-
     const mailOptions = {
-      from: "muyfadu@gmail.com",
+      from: FromEmails.NoReply,
       to: user.email,
       subject: "Email confirmado",
       html: `
@@ -169,17 +146,7 @@ export class AuthService {
     `,
     };
 
-    try {
-      await transporter.sendMail(mailOptions);
-    } catch (error) {
-      console.error("Error al enviar el correo electrónico")
-      console.error(error)
-
-      // throw new BadRequestException(
-      //   "Error al enviar el correo electrónico. Por favor, inténtalo de nuevo.",
-      //   error
-      // );
-    }
+    await this.emailService.sendEmail(mailOptions)
     const updatedUser = await this.userRepository.findById(userId);
 
     return updatedUser;
@@ -257,9 +224,6 @@ export class AuthService {
         ? (await this.imageRepository.create(image)).id
         : 1;
       
-      registerData.isConfirm = true // --> TEMPORAL
-      registerData.emailConfirmationCode = 'TEMPORAL'  // --> TEMPORAL
-
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
 
@@ -330,13 +294,6 @@ export class AuthService {
     }
 
     await this.userRepository.update(user.id, { remember_token: token });
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: "muyfadu@gmail.com",
-        pass: "mmho lkyt hmyf owju",
-      },
-    });
 
     const mailOptions = {
       from: "muyfadu@gmail.com",
@@ -362,11 +319,8 @@ export class AuthService {
     `,
     };
 
-    try {
-      await transporter.sendMail(mailOptions);
-    } catch (error) {
-      console.error("Error al enviar el correo electrónico:", error);
-    }
+    await this.emailService.sendEmail(mailOptions)
+
     return token;
   }
 
