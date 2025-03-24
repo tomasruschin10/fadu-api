@@ -70,7 +70,7 @@ export class offerUpdateDto {
     url: string;
 
     @ApiProperty()
-    image: Express.Multer.File
+    images: Express.Multer.File[]
 
     @ApiProperty()
     name?:string;

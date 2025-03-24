@@ -41,8 +41,11 @@ export class FirestorageService {
         return {url: storageRef.publicUrl(), name: `${bucket}/${time+file.originalname}` };
   }
 
-  async uploadFiles( files: Express.Multer.File[] ) {
-    return files;
+  async uploadFiles( bucket, files: Express.Multer.File[], tm? ) {
+    const uploadedFilesPromises = files.map(async (file) => await this.uploadFile(bucket, file, tm));
+    const uploadedFiles = await Promise.all(uploadedFilesPromises);
+
+    return uploadedFiles;
   }
 
   update(id: number, updateFirestorageDto: UpdateFirestorageDto) {

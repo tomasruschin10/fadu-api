@@ -35,7 +35,7 @@ export class Offer {
     @Column({nullable: true})
     user_id: number;
 
-    @Column()
+    @Column({nullable: true})
     image_id: number;
     
     @Column({ nullable: true, default: false })
@@ -76,11 +76,7 @@ export class Offer {
     })
     offerCategory: OfferCategory;
 
-    @OneToMany(() => Image, image => image.id, { onDelete: 'CASCADE' })
-    @JoinColumn({
-        name: 'image_id',
-        referencedColumnName: 'id'
-    })
+    @OneToMany(() => Image, image => image.offer, { onDelete: 'CASCADE' })
     images: Image[];
 
     @ManyToOne(() => Partner, partner => partner.id, { onDelete: 'CASCADE'})

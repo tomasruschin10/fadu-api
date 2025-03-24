@@ -2,22 +2,28 @@ import { Injectable, Inject, HttpException, HttpStatus } from '@nestjs/common';
 import { Repository } from "typeorm";
 import { Offer } from '../../../models/offer.entity';
 import { SharedService } from 'src/modules/shared/shared.service';
+import { ImageRepository } from './imageRepository.service';
 @Injectable()
 export class OfferRepository {
     constructor(
         @Inject('OFFER_REPOSITORY')
         private offersRepository: Repository<Offer>,
-        private sharedService: SharedService
+        private sharedService: SharedService,
+        private imageRepository: ImageRepository
     ) { }
 
 
-    async create(request): Promise<any> {
-        //save offer
-        const offer = await this.offersRepository.create(request)
-        await this.offersRepository.save(offer)
+    async create(request: any, images): Promise<any> {
+      //save offer
+      const offer = this.offersRepository.create(request)
+      await this.offersRepository.save(offer)
 
-        //return
-        return offer
+      for (let image of images) {
+        await this.imageRepository.assignOffer(image.id, offer);
+      }
+
+      //return
+      return offer
     }
 
     async getAll(career: number, search: string, onlyAvailable: boolean): Promise<Offer[] | string> {
@@ -58,7 +64,7 @@ export class OfferRepository {
     async getById(id): Promise<Offer | string> {
         const offer = await this.offersRepository.createQueryBuilder('o')
             .innerJoinAndSelect('o.offerCategory', 'oo')
-            .leftJoinAndSelect('o.image', 'oi')
+            .leftJoinAndSelect('o.images', 'oi')
             .leftJoinAndSelect('o.partner', 'op')
             .leftJoinAndSelect('o.career', 'oc')
             .where(`o.id = ${id}`)

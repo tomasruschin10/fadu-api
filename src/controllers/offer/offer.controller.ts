@@ -24,9 +24,9 @@ export class OfferController {
     @ApiResponse({ status: 200, description: 'Correct Registration', type: offerDto })
     async create( @Body() req: offerCreateDto, @UploadedFiles() files: Express.Multer.File[] ) {
       let filesUploaded = await this.uploadFiles(files);
-      return filesUploaded;
-      // const createBody: offerBody = req;
-      // return await this.offerService.create(createBody, fileUploaded);
+      // return filesUploaded;
+      const createBody: offerBody = req;
+      return await this.offerService.create(createBody, filesUploaded);
     }
 
     @Patch(':id/change-approved-status')
@@ -145,7 +145,9 @@ export class OfferController {
   async uploadFiles(files) {
     if(files){
       // return await this.firestorageService.uploadFile('offers', file, tm);
-      return await this.firestorageService.uploadFiles(files);
+
+      let tm = Date.now();
+      return await this.firestorageService.uploadFiles('offers', files, tm);
     }else{
       throw new BadRequestException(['Image file is required'])
     }

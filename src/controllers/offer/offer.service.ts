@@ -17,13 +17,19 @@ export class OfferService {
     private firestorageService: FirestorageService
   ) {}
 
-  async create(request: any, file) {
-    request.image_id = (await this.imageRepository.create(file)).id;
+  async create(request: any, files) {
+
+    const imagesP = files.map(async (file) => await this.imageRepository.create(file));
+    const images = await Promise.all(imagesP);
+    // return images;
+
+    // request.image_id = (await this.imageRepository.create(file)).id;
   
     const data: any = {
       title: request.title,
       offer_category_id: request.offer_category_id,
-      image_id: request.image_id,
+      // image_id: request.image_id,
+      // images: images,
       career_id: !isNaN(parseInt(request.career_id)) ? parseInt(request.career_id) : null ,
       user_id: request.userId,
       url: request.url,
@@ -64,7 +70,7 @@ export class OfferService {
 
     }
 
-    const offer = await this.offerRepository.create(data);
+    const offer = await this.offerRepository.create(data, images);
     if (!offer) throw new BadRequestException(["incorrect data"]);
     return await this.getById(offer.id);
   }
