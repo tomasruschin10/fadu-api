@@ -144,8 +144,6 @@ export class OfferController {
 
   async uploadFiles(files) {
     if(files){
-      // return await this.firestorageService.uploadFile('offers', file, tm);
-
       let tm = Date.now();
       return await this.firestorageService.uploadFiles('offers', files, tm);
     }else{
