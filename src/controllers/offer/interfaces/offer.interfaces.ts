@@ -8,6 +8,6 @@ export interface offerBody {
     company?: string;
     phone?: string;
     url?: string;
-    image: Express.Multer.File
+    images: Express.Multer.File[]
     order?: number;
 } 

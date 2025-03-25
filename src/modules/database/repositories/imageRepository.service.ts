@@ -46,4 +46,11 @@ export class ImageRepository {
         return await this.imagesRepository.findOne(id);
     }
 
+    async assignOffer(id: number, offer: any) {
+      const image = await this.imagesRepository.findOne(id);
+      if (!image) throw new HttpException('error! record not found', HttpStatus.NOT_FOUND);
+      image.offer = offer
+      await this.imagesRepository.save(image);
+      return image;
+    }
 }

@@ -2,22 +2,56 @@ import { Injectable, Inject, HttpException, HttpStatus } from '@nestjs/common';
 import { Repository } from "typeorm";
 import { Offer } from '../../../models/offer.entity';
 import { SharedService } from 'src/modules/shared/shared.service';
+import { ImageRepository } from './imageRepository.service';
 @Injectable()
 export class OfferRepository {
+
+
     constructor(
         @Inject('OFFER_REPOSITORY')
         private offersRepository: Repository<Offer>,
-        private sharedService: SharedService
+        private sharedService: SharedService,
+        private imageRepository: ImageRepository
     ) { }
 
+    // Normaliza imágenes según la nueva lógica
+    private readonly normalizeImages = async <T extends Record<string, any>>(itemOrItems: T | T[]): Promise<T | T[]> => {
+        // Convertir a array si es un solo objeto
+        const items = Array.isArray(itemOrItems) ? itemOrItems : [itemOrItems];
 
-    async create(request): Promise<any> {
-        //save offer
-        const offer = await this.offersRepository.create(request)
-        await this.offersRepository.save(offer)
+        const normalizedItems = await Promise.all(items.map(async (item) => {
+            if (Array.isArray(item.images)) {
+                if (item.images.length > 1) {
+                    return item; // Si tiene varias imágenes, lo dejamos igual
+                } else if (item.images.length === 1) {
+                    return { ...item, image: item.images[0], images: undefined }; // Si tiene una imagen, cambiamos 'images' a 'image'
+                }
+            }
 
-        //return
-        return offer
+            // Si no tiene imágenes pero tiene un image_id, buscar una imagen en la BD
+            if ((!item.images || item.images.length === 0) && item.image_id) {
+                const fallbackImage = await this.imageRepository.getById(item.image_id);
+                return { ...item, image: fallbackImage || null };
+            }
+
+            return item;
+        }));
+
+        // Si el input original era un solo objeto, devolver un solo objeto
+        return Array.isArray(itemOrItems) ? normalizedItems : normalizedItems[0];
+    };
+
+
+    async create(request: any, images): Promise<any> {
+      //save offer
+      const offer = this.offersRepository.create(request)
+      await this.offersRepository.save(offer)
+
+      for (let image of images) {
+        await this.imageRepository.assignOffer(image.id, offer);
+      }
+
+      return await this.normalizeImages(offer);
     }
 
     async getAll(career: number, search: string, onlyAvailable: boolean): Promise<Offer[] | string> {
@@ -52,13 +86,13 @@ export class OfferRepository {
         .orderBy('o.order', 'ASC')
         .getMany();
     
-      return offers;
+      return await this.normalizeImages(offers) as Offer[];
     }
 
     async getById(id): Promise<Offer | string> {
         const offer = await this.offersRepository.createQueryBuilder('o')
             .innerJoinAndSelect('o.offerCategory', 'oo')
-            .leftJoinAndSelect('o.image', 'oi')
+            .leftJoinAndSelect('o.images', 'oi')
             .leftJoinAndSelect('o.partner', 'op')
             .leftJoinAndSelect('o.career', 'oc')
             .where(`o.id = ${id}`)
@@ -66,7 +100,7 @@ export class OfferRepository {
         if (!offer) {
             throw new HttpException('error! record not found', HttpStatus.NOT_FOUND);
         }
-        return offer;
+      return await this.normalizeImages(offer) as Offer;
     }
 
 
@@ -79,7 +113,7 @@ export class OfferRepository {
         console.log("updateObject ",request,offer)
         await this.offersRepository.save(offer);
 
-        return offer;
+        return await this.normalizeImages(offer) as Offer;
     }
 
     async delete(id): Promise<any> {
@@ -88,8 +122,7 @@ export class OfferRepository {
             throw new HttpException('error! record not found', HttpStatus.NOT_FOUND);
         await this.offersRepository.delete(offer.id);
 
-        return offer;
-
+        return await this.normalizeImages(offer) as Offer;
     }
 
     async getWorkOffers(career: string, search: string, onlyAvailable: boolean): Promise<Offer[] | string> {
@@ -121,7 +154,7 @@ export class OfferRepository {
           .orderBy('o.id', 'DESC')
           .getMany();
       
-        return offers;
+        return await this.normalizeImages(offers) as Offer[];
       }
       
 
@@ -147,7 +180,7 @@ export class OfferRepository {
       
         try {
           const offers = await query.getMany();
-          return offers;
+          return await this.normalizeImages(offers) as Offer[];
         } catch (error) {
           return "Error retrieving course offers.";
         }
@@ -156,7 +189,7 @@ export class OfferRepository {
       async getAdminAll(search: string): Promise<Offer[] | string> {
         const queryBuilder = this.offersRepository.createQueryBuilder('o')
           .innerJoinAndSelect('o.offerCategory', 'oo')
-          .leftJoinAndSelect('o.image', 'oi')
+          .leftJoinAndSelect('o.images', 'oi')
           .leftJoinAndSelect('o.partner', 'op')
           .leftJoinAndSelect('o.career', 'os')
           .where('o.offer_category_id NOT IN (:...categories)', { categories: [1, 2] });
@@ -172,7 +205,7 @@ export class OfferRepository {
           .orderBy('o.order', 'ASC')
           .getMany();
       
-        return offers;
+        return await this.normalizeImages(offers) as Offer[];
       }
 
     async getAdminWorkOffers(search): Promise<Offer[] | string> {
@@ -191,7 +224,7 @@ export class OfferRepository {
           .orderBy('o.id', 'DESC')
           .getMany();
       
-        return offers;
+        return await this.normalizeImages(offers) as Offer[];
     }
       async getAllCourseOffers(search: string): Promise<Offer[] | string> {
         let query = this.offersRepository.createQueryBuilder('o')
@@ -209,7 +242,7 @@ export class OfferRepository {
       
         try {
           const offers = await query.getMany();
-          return offers;
+          return await this.normalizeImages(offers) as Offer[];
         } catch (error) {
             console.error(error)
           return "Error retrieving course offers.";

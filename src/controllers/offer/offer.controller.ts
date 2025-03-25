@@ -1,4 +1,4 @@
-import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Headers, Query, Patch} from '@nestjs/common';
+import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Headers, Query, Patch, UploadedFiles} from '@nestjs/common';
 
 import { OfferService } from './offer.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -6,7 +6,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { offerBody } from './interfaces/offer.interfaces';
 import { offerDto, offerCreateDto, offerUpdateDto } from './dto/OfferDto.dto';
 import { FirestorageService } from '../firestorage/firestorage.service';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import * as jwt from 'jsonwebtoken';
 
 @ApiTags('Offer')
@@ -17,14 +17,16 @@ export class OfferController {
 
     @Post('create')
     @UseGuards(JwtAuthGuard)
-    @UseInterceptors(FileInterceptor('image'))
+    // @UseInterceptors(FileInterceptor('image'))
+    @UseInterceptors(FilesInterceptor('images'))
     @ApiResponse({ status: 500, description: 'Server Error' })
     @ApiResponse({ status: 400, description: 'Incorrect Data' })
     @ApiResponse({ status: 200, description: 'Correct Registration', type: offerDto })
-    async create(@Body() req: offerCreateDto, @UploadedFile() file: Express.Multer.File) {
-      let fileUploaded = await this.uploadFile(file);
+    async create( @Body() req: offerCreateDto, @UploadedFiles() files: Express.Multer.File[] ) {
+      let filesUploaded = await this.uploadFiles(files);
+      // return filesUploaded;
       const createBody: offerBody = req;
-      return await this.offerService.create(createBody, fileUploaded);
+      return await this.offerService.create(createBody, filesUploaded);
     }
 
     @Patch(':id/change-approved-status')
@@ -140,4 +142,12 @@ export class OfferController {
       }
     }
 
+  async uploadFiles(files) {
+    if(files){
+      let tm = Date.now();
+      return await this.firestorageService.uploadFiles('offers', files, tm);
+    }else{
+      throw new BadRequestException(['Image file is required'])
+    }
+  }
 }

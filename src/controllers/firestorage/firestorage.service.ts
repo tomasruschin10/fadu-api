@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { CreateFirestorageDto } from './dto/create-firestorage.dto';
 import { UpdateFirestorageDto } from './dto/update-firestorage.dto';
-import * as config from "config";
 import * as admin from 'firebase-admin';
+import * as config from "config";
 
 @Injectable()
 export class FirestorageService {
@@ -41,12 +41,18 @@ export class FirestorageService {
         return {url: storageRef.publicUrl(), name: `${bucket}/${time+file.originalname}` };
   }
 
+  async uploadFiles( bucket, files: Express.Multer.File[], tm? ) {
+    const uploadedFilesPromises = files.map(async (file) => await this.uploadFile(bucket, file, tm));
+    const uploadedFiles = await Promise.all(uploadedFilesPromises);
+
+    return uploadedFiles;
+  }
+
   update(id: number, updateFirestorageDto: UpdateFirestorageDto) {
     return `This action updates a #${id} firestorage`;
   }
 
   async remove(bucket) {
-    
     await admin.storage().bucket(this.bucketUrl).file(bucket).delete();
 
     return `removed`;
