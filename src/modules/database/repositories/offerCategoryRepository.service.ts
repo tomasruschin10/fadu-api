@@ -2,13 +2,43 @@ import { Injectable, Inject, HttpException, HttpStatus } from '@nestjs/common';
 import { Repository } from "typeorm";
 import { OfferCategory } from '../../../models/offerCategory.entity';
 import { SharedService } from 'src/modules/shared/shared.service';
+import { ImageRepository } from './imageRepository.service';
+import { Offer } from 'src/models/offer.entity';
 @Injectable()
 export class OfferCategoryRepository {
     constructor(
         @Inject('OFFER_CATEGORY_REPOSITORY')
         private offerCategorysRepository: Repository<OfferCategory>,
-        private sharedService: SharedService
+        private sharedService: SharedService,
+        private imageRepository: ImageRepository
     ) { }
+
+    // Normaliza imágenes según la nueva lógica
+    private readonly normalizeImages = async <T extends Record<string, any>>(itemOrItems: T | T[]): Promise<T | T[]> => {
+        // Convertir a array si es un solo objeto
+        const items = Array.isArray(itemOrItems) ? itemOrItems : [itemOrItems];
+
+        const normalizedItems = await Promise.all(items.map(async (item) => {
+            if (Array.isArray(item.images)) {
+                if (item.images.length > 1) {
+                    return item; // Si tiene varias imágenes, lo dejamos igual
+                } else if (item.images.length === 1) {
+                    return { ...item, image: item.images[0], images: undefined }; // Si tiene una imagen, cambiamos 'images' a 'image'
+                }
+            }
+
+            // Si no tiene imágenes pero tiene un image_id, buscar una imagen en la BD
+            if ((!item.images || item.images.length === 0) && item.image_id) {
+                const fallbackImage = await this.imageRepository.getById(item.image_id);
+                return { ...item, image: fallbackImage || null };
+            }
+
+            return item;
+        }));
+
+        // Si el input original era un solo objeto, devolver un solo objeto
+        return Array.isArray(itemOrItems) ? normalizedItems : normalizedItems[0];
+    };
 
 
     async create(request): Promise<any> {
@@ -29,7 +59,7 @@ export class OfferCategoryRepository {
       const queryBuilder = this.offerCategorysRepository
         .createQueryBuilder("o")
         .leftJoinAndSelect("o.offers", "oo")
-        .leftJoinAndSelect("oo.image", "ooi")
+        .leftJoinAndSelect("oo.images", "ooi")
         .leftJoinAndSelect("oo.partner", "oop");
     
       // Excluir categorías específicas
@@ -58,6 +88,14 @@ export class OfferCategoryRepository {
       queryBuilder.andWhere("oo.approved = :approved", { approved: true });
     
       const queryResult = await queryBuilder.orderBy("o.id", "DESC").getMany();
+
+
+      // Normalizar las imágenes dentro de cada oferta
+      for (const category of queryResult) {
+        if (category.offers && category.offers.length > 0) {
+          category.offers = await this.normalizeImages(category.offers) as Offer[];
+        }
+      }
     
       return queryResult;
     }
