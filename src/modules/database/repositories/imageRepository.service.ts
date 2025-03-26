@@ -39,7 +39,6 @@ export class ImageRepository {
         await this.imagesRepository.delete(image.id);
 
         return image;
-
     }
 
     async getById(id: number) {
