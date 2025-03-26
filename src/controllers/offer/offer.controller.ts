@@ -17,14 +17,13 @@ export class OfferController {
 
     @Post('create')
     @UseGuards(JwtAuthGuard)
-    // @UseInterceptors(FileInterceptor('image'))
-    @UseInterceptors(FilesInterceptor('images'))
+    @UseInterceptors(FilesInterceptor('image'))
     @ApiResponse({ status: 500, description: 'Server Error' })
     @ApiResponse({ status: 400, description: 'Incorrect Data' })
     @ApiResponse({ status: 200, description: 'Correct Registration', type: offerDto })
     async create( @Body() req: offerCreateDto, @UploadedFiles() files: Express.Multer.File[] ) {
       let filesUploaded = await this.uploadFiles(files);
-      // return filesUploaded;
+
       const createBody: offerBody = req;
       return await this.offerService.create(createBody, filesUploaded);
     }
