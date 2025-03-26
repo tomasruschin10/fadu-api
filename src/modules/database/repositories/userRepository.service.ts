@@ -296,24 +296,27 @@ export class UserRepository {
     return token
   }
 
+  private generateRandomToken(): string {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+  }
+
   async giveUserReferralToken(user_id: number): Promise<string> {
 
-    let uuid: string;
+    let token: string;
     let tokenAlreadyInUse: User | undefined | null;
 
     do {
-      uuid = uuidv4();
+      token = this.generateRandomToken();
 
       tokenAlreadyInUse = await this.usersRepository
         .createQueryBuilder('user')
-        .where('user.referral_token = :token', { token: uuid })
+        .where('user.referral_token = :token', { token: token })
         .getOne();
 
     } while ( tokenAlreadyInUse );
 
-    await this.usersRepository.update(user_id, { referral_token: uuid });
-    return uuid;
-
+    await this.usersRepository.update(user_id, { referral_token: token });
+    return token;
   }
 
 

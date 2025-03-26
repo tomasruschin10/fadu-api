@@ -27,7 +27,7 @@ export class offerCreateDto {
 
     @ApiProperty()
     images: Express.Multer.File[]
-    
+
     @ApiProperty()
     approved: boolean
 
