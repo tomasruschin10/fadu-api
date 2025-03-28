@@ -19,21 +19,18 @@ export class OfferCategoryRepository {
         const items = Array.isArray(itemOrItems) ? itemOrItems : [itemOrItems];
 
         const normalizedItems = await Promise.all(items.map(async (item) => {
-            if (Array.isArray(item.images)) {
-                if (item.images.length > 1) {
-                    return item; // Si tiene varias imágenes, lo dejamos igual
-                } else if (item.images.length === 1) {
-                    return { ...item, image: item.images[0], images: undefined }; // Si tiene una imagen, cambiamos 'images' a 'image'
-                }
+            let currentItem = item;
+
+            if ( currentItem.images && currentItem.images.length > 0) {
+              currentItem = { ...currentItem, image: currentItem.images[0] };
             }
 
-            // Si no tiene imágenes pero tiene un image_id, buscar una imagen en la BD
-            if ((!item.images || item.images.length === 0) && item.image_id) {
-                const fallbackImage = await this.imageRepository.getById(item.image_id);
-                return { ...item, image: fallbackImage || null };
+            if ((!currentItem.images || currentItem.images.length === 0) && currentItem.image_id) {
+              const fallbackImage = await this.imageRepository.getById(currentItem.image_id);
+              currentItem = { ...currentItem, image: fallbackImage || null };
             }
 
-            return item;
+            return currentItem;
         }));
 
         // Si el input original era un solo objeto, devolver un solo objeto
