@@ -50,7 +50,7 @@ export class Opinion {
     })
     opinionTags: OpinionTag[];
 
-    @ManyToOne(() => User, student => student.id, { onDelete: 'CASCADE', onUpdate: 'CASCADE' })
+    @ManyToOne(() => User, student => student.id, { onDelete: 'SET NULL', onUpdate: 'CASCADE' })
     @JoinColumn({
         name: 'student_id',
         referencedColumnName: 'id'

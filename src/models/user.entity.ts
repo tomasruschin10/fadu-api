@@ -82,7 +82,7 @@ export class User {
   //relations
 
   @ManyToOne(() => Image, (image) => image.id, {
-    onDelete: "CASCADE",
+    onDelete: "SET NULL",
     onUpdate: "CASCADE",
   })
   @JoinColumn({
@@ -92,7 +92,7 @@ export class User {
   image: Image;
 
   @ManyToOne(() => Career, (career) => career.id, {
-    onDelete: "CASCADE",
+    onDelete: "SET NULL",
     onUpdate: "CASCADE",
   })
   @JoinColumn({
