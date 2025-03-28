@@ -13,7 +13,6 @@ export class OfferCategoryController {
   
     constructor(private offerCategoryService: OfferCategoryService) {}
 
-    
     @UseGuards(JwtAuthGuard)
     @Post('create')
     @ApiResponse ({status: 500, description: 'Server Error'})
