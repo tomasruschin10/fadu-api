@@ -25,7 +25,7 @@ export class Opinion {
     @Column()
     currentSchoolYear: string
 
-    @Column()
+    @Column({nullable: true})
     student_id: number
 
     @Column()
