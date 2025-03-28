@@ -27,7 +27,7 @@ export class OfferCategoryRepository {
 
             if ((!currentItem.images || currentItem.images.length === 0) && currentItem.image_id) {
               const fallbackImage = await this.imageRepository.getById(currentItem.image_id);
-              currentItem = { ...currentItem, image: fallbackImage || null };
+              currentItem = { ...currentItem, image: fallbackImage };
             }
 
             return currentItem;
