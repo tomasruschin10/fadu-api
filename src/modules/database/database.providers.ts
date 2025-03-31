@@ -78,6 +78,8 @@ export const SERVER_CONFIG = {
 
   }  */
 }
+
+console.log({SERVER_CONFIG});
 export function extendDatabaseConfig(source: IEnvironmentConfig) {
   const DB_CONFIG: any = {};
   Object.assign(DB_CONFIG, source.db, {
