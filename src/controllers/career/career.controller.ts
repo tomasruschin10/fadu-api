@@ -46,7 +46,7 @@ export class CareerController {
 
       } catch (error) {
         console.log("ERROR: ", error)
-        return res.status(400).json({message: "rol no encontrado"});
+        return res.status(401).json({message: "rol no encontrado"});
       }
     }
 
