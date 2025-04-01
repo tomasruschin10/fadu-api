@@ -60,7 +60,9 @@ Stack: ${error.stack}
   async createEvent(eventData: PayloadEvent): Promise<EventResponseDto> {
     this.logInfo('createEvent', 'Creating new event', eventData);
     try {
-      await this.careerRepository.getById(eventData.careerId);
+      if (eventData.careerId) {
+        await this.careerRepository.getById(eventData.careerId);
+      }
       const createdEvent = await this.eventsRepository.createEvent(eventData);
       this.logInfo('createEvent', `Successfully created event with ID: ${createdEvent.id}`);
       return createdEvent;
