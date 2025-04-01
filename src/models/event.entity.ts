@@ -1,5 +1,5 @@
 import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
-import { Subject } from './subject.entity';
+import { Career } from './career.entity';
 
 @Entity({ name: 'events' })
 export class Event {
@@ -15,9 +15,9 @@ export class Event {
   @Column({ type: 'text' })
   description: string;
 
-  @ManyToOne(() => Subject, subject => subject.events, { nullable: true })
-  @JoinColumn({ name: 'id' })
-  subject: Subject;
+  @ManyToOne(() => Career, career => career.events, { nullable: true })
+  @JoinColumn({ name: 'career_id' })
+  career: Career;
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

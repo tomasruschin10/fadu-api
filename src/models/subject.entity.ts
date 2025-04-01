@@ -91,7 +91,4 @@ export class Subject {
     referencedColumnName: "subject_id",
   })
   subjectParent: SubjectParent[];
-
-  @OneToMany(() => Event, event => event.subject)
-  events: Event[];
 }
