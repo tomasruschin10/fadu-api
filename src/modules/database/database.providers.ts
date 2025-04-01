@@ -32,6 +32,7 @@ import { Reward } from 'src/models/rewards.entity';
 import { RewardRequest } from 'src/models/rewards-requests.entity';
 import { ScheduledPushNotification } from 'src/models/scheduled_push_notification.entity';
 import { ReferralHistory } from 'src/models/referralHistory.entity';
+import { Event } from 'src/models/event.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -57,7 +58,7 @@ export const SERVER_CONFIG = {
     username: config.get("database.username"),
     password: config.get("database.password"),
     database: config.get("database.database"),
-    logging: true,
+    logging: false,
     synchronize: env === 'development' ? false : true,
     // synchronize:  true, 
     autoLoadEntities: true
@@ -87,7 +88,9 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       User, Image, Role, UserRole, Activity, Partner, Advertisement, Career,
       Feedback, Notice, Notification, OfferCategory, Offer, SubjectCategory,
       Subject, UserSubject, ExtraScore, ResourceCategory, Resource,
-      Balance, Opinion, Tag, OpinionTag, OpinionAnswer, LostObject, Config, GeneralNotification, SubjectParent, Reward, RewardRequest, ScheduledPushNotification, ReferralHistory ]
+      Balance, Opinion, Tag, OpinionTag, OpinionAnswer, LostObject, Config, GeneralNotification, SubjectParent, Reward, RewardRequest, ScheduledPushNotification, ReferralHistory,
+      Event
+    ]
   });
 
   return DB_CONFIG;
