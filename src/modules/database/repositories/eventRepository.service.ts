@@ -84,6 +84,7 @@ export class EventRepository {
       throw new HttpException('Event not found', HttpStatus.NOT_FOUND);
     }
     await this.sharedService.updateObject(event, eventData);
+    this.eventRepository.save(event);
     return plainToInstance(EventResponseDto, event);
   }
 
