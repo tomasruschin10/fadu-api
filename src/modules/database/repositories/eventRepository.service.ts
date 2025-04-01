@@ -6,6 +6,7 @@ import { EventResponseDto } from 'src/controllers/event/dto/event-response.dto';
 import { PayloadEvent } from 'src/interfaces/event.interface';
 import { SharedService } from 'src/modules/shared/shared.service';
 import { plainToInstance } from 'class-transformer';
+import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 
 @Injectable()
 export class EventRepository {
@@ -15,9 +16,33 @@ export class EventRepository {
         private sharedService: SharedService
     ) { }
 
-  async getAllEvents() {
-    const events = await this.eventRepository.find();
-    return plainToInstance(EventResponseDto, events);
+  async getAllEvents(
+      page: string,
+      per_page: string,
+      subject_id?: number,
+  ): Promise<PaginationResponseDto> {
+      const offset = (parseInt(page) - 1) * parseInt(per_page);
+      const query = this.eventRepository.createQueryBuilder('e')
+          .leftJoinAndSelect('e.subject', 'subject')
+          .orderBy('e.date', 'DESC')
+          .skip(offset)
+          .take(parseInt(per_page));
+
+      let filtersQueries: string[] = [];
+      let filtersValues: object = {};
+
+      if (subject_id) {
+          filtersQueries.push('e.subject = :subjectId')
+          filtersValues['subjectId'] = subject_id;
+
+          query.where(filtersQueries.join(' AND '), filtersValues)
+      }
+
+      const queryResult = await query.getMany();
+      const data = plainToInstance(EventResponseDto, queryResult);
+
+      const filters = { filtersQueries, filtersValues };
+      return await this.sharedService.formatPagination(page, per_page, data, this.eventRepository, filters);
   }
 
   async getEventById(id: number) {
@@ -67,7 +92,7 @@ export class EventRepository {
     return plainToInstance(EventResponseDto, events);
   }
 
-  async getupcomingEvents(limit: number = 5, subject_id: number): Promise<EventResponseDto[]> {
+  async getUpcomingEvents(limit: number = 5, subject_id: number): Promise<EventResponseDto[]> {
     const currentDateBuenosAires = moment().tz('America/Argentina/Buenos_Aires').toDate();
     const events = await this.eventRepository.find({
       where: [
