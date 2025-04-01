@@ -2,6 +2,7 @@
 import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, OneToMany, JoinColumn, ManyToOne } from 'typeorm';
 import { Moment } from 'moment';
 import { Image } from './image.entity';
+import { Event } from './event.entity';
 
 @Entity({name:'careers'})
 export class Career {
@@ -30,4 +31,7 @@ export class Career {
       referencedColumnName: 'id'
   })
   image: Image;
+
+  @OneToMany(() => Event, event => event.career)
+  events: Event[];
 }

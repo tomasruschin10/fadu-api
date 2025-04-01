@@ -30,6 +30,7 @@ import { RewardRepository } from 'src/modules/database/repositories/rewardReposi
 import { RewardsRequestsRepository } from 'src/modules/database/repositories/rewardsRequestsRepository.service';
 import { ScheduledPushNotificationRepository } from 'src/modules/database/repositories/pushNotificationsRepository.service';
 import { ReferralHistoryRepository } from 'src/modules/database/repositories/referralHistoryRepository.service';
+import { EventRepository } from 'src/modules/database/repositories/eventRepository.service';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -62,5 +63,6 @@ export const repositories = [
     RewardRepository,
     RewardsRequestsRepository,
     ScheduledPushNotificationRepository,
-    ReferralHistoryRepository
+    ReferralHistoryRepository,
+    EventRepository,
 ]

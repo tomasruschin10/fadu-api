@@ -13,6 +13,7 @@ import { SubjectCategory } from "./subjectCategory.entity";
 import { UserSubject } from "./userSubject.entity";
 import { Opinion } from "./opinion.entity";
 import { SubjectParent } from "./subjectParent.entity";
+import { Event } from "./event.entity";
 
 @Entity({ name: "subjects" })
 export class Subject {
