@@ -75,6 +75,9 @@ Stack: ${error.stack}
   async updateEvent(id: number, eventData: PayloadEvent): Promise<EventResponseDto> {
     this.logInfo('updateEvent', `Updating event with ID ${id}`, eventData);
     try {
+      if (eventData.careerId) {
+        await this.careerRepository.getById(eventData.careerId);
+      }
       const updatedEvent = await this.eventsRepository.updateEvent(id, eventData);
       this.logInfo('updateEvent', `Successfully updated event with ID: ${id}`);
       return updatedEvent;
@@ -108,14 +111,14 @@ Stack: ${error.stack}
     }
   }
 
-  async getUpcomingEvents(limit: number = 5, subject_id: number): Promise<EventResponseDto[]> {
-    this.logInfo('getUpcomingEvents', 'Getting upcoming events', { limit, subject_id });
+  async getUpcomingEvents(limit: number = 5, career_id: number): Promise<EventResponseDto[]> {
+    this.logInfo('getUpcomingEvents', 'Getting upcoming events', { limit, career_id });
     try {
-      const events = await this.eventsRepository.getUpcomingEvents(limit, subject_id);
+      const events = await this.eventsRepository.getUpcomingEvents(limit, career_id);
       this.logInfo('getUpcomingEvents', `Successfully retrieved ${events.length} upcoming events`);
       return events;
     } catch (error) {
-      this.logError('getUpcomingEvents', 'Error getting upcoming events', error, { limit, subject_id });
+      this.logError('getUpcomingEvents', 'Error getting upcoming events', error, { limit, career_id });
       throw error;
     }
   }
