@@ -79,14 +79,24 @@ export class EventRepository {
   }
 
   async updateEvent(id: number, eventData: PayloadEvent) {
-    const event = await this.eventRepository.findOne(id);
+    const event = await this.eventRepository.findOne(id, { relations: ['career'] });
+
     if (!event) {
       throw new HttpException('Event not found', HttpStatus.NOT_FOUND);
     }
-    await this.sharedService.updateObject(event, eventData);
-    this.eventRepository.save(event);
-    return plainToInstance(EventResponseDto, event);
+
+    Object.assign(event, {...eventData, career: null });
+
+    if (eventData.careerId) {
+      const career = await this.careerRepository.getById(eventData.careerId) as Career;
+      event.career = career;
+    }
+
+    await this.eventRepository.save(event);
+    const updatedEvent = await this.eventRepository.findOne(id, { relations: ['career'] });
+    return plainToInstance(EventResponseDto, updatedEvent);
   }
+
 
   async deleteEvent(id: number) {
     const event = await this.eventRepository.findOne(id);
