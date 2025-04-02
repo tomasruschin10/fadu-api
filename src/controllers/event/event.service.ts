@@ -75,6 +75,9 @@ Stack: ${error.stack}
   async updateEvent(id: number, eventData: PayloadEvent): Promise<EventResponseDto> {
     this.logInfo('updateEvent', `Updating event with ID ${id}`, eventData);
     try {
+      if (eventData.careerId) {
+        await this.careerRepository.getById(eventData.careerId);
+      }
       const updatedEvent = await this.eventsRepository.updateEvent(id, eventData);
       this.logInfo('updateEvent', `Successfully updated event with ID: ${id}`);
       return updatedEvent;
