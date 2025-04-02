@@ -64,15 +64,15 @@ export class EventsController {
         return await this.eventsService.getEventsByCareer(careerId, strictSearch);
     }
 
-    @Get('upcoming/:carrerId')
+    @Get('upcoming/:careerId')
     @ApiResponse({ status: 200, description: 'Correct', type: [EventResponseDto] })
-    @ApiParam({ name: 'carrerId', required: true, type: Number })
+    @ApiParam({ name: 'careerId', required: true, type: Number })
     @ApiQuery({ name: 'limit', required: false, type: Number })
     async getUpcomingEvents(
-        @Param('subjectId') carrerId: number,
+        @Param('careerId') careerId: number,
         @Query('limit') limit: number = 5
     ): Promise<EventResponseDto[]> {
-        return await this.eventsService.getUpcomingEvents(limit, carrerId);
+        return await this.eventsService.getUpcomingEvents(limit, careerId);
     }
 }
 
