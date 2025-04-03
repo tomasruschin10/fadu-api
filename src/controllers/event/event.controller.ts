@@ -55,10 +55,10 @@ export class EventsController {
 
     @Get('career/:careerId')
     @ApiResponse({ status: 200, description: 'Correct', type: [EventResponseDto] })
-    @ApiParam({ name: 'career', required: true, type: Number })
+    @ApiParam({ name: 'careerId', required: true, type: Number })
     @ApiQuery({ name: 'strictSearch', required: false, type: Boolean })
     async getEventsBySubject(
-        @Param('career') careerId: number,
+        @Param('careerId') careerId: number,
         @Query('strictSearch') strictSearch: boolean = false
     ): Promise<EventResponseDto[]> {
         return await this.eventsService.getEventsByCareer(careerId, strictSearch);
