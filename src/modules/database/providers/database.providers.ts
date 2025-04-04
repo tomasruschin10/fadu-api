@@ -33,6 +33,10 @@ import { RewardRequest } from 'src/models/rewards-requests.entity';
 import { ScheduledPushNotification } from 'src/models/scheduled_push_notification.entity';
 import { ReferralHistory } from 'src/models/referralHistory.entity';
 import { Event } from 'src/models/event.entity';
+import { Post } from 'src/models/post.entity';
+import { Comment } from 'src/models/comment.entity';
+import { Vote } from 'src/models/vote.entity';
+import { Thread } from 'src/models/thread.entity';
 
 export const databaseProviders = [ 
   {
@@ -199,5 +203,25 @@ export const databaseProviders = [
     provide: 'EVENT_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(Event),
     inject: ['DbConnectionToken'],
-  }
+  },
+  {
+    provide: 'POST_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(Post),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'COMMENT_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(Comment),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'VOTE_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(Vote),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'THREAD_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(Thread),
+    inject: ['DbConnectionToken'],
+  },
 ];
