@@ -6,7 +6,7 @@ import { Moment } from 'moment';
 @Entity({ name: 'votes' })
 export class Vote {
   @PrimaryGeneratedColumn()
-  vote_id: number;
+  id: number;
 
   @Column()
   post_id: number;

@@ -6,7 +6,7 @@ import { User } from './user.entity';
 @Entity({ name: 'threads' })
 export class Thread {
   @PrimaryGeneratedColumn()
-  thread_id: number;
+  id: number;
 
   @Column()
   name: string;

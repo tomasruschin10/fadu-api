@@ -9,7 +9,7 @@ import { Image } from './image.entity';
 @Entity({ name: 'posts' })
 export class Post {
   @PrimaryGeneratedColumn()
-  post_id: number;
+  id: number;
 
   @Column()
   user_id: number;
