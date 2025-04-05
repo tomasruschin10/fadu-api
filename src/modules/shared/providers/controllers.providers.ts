@@ -30,6 +30,7 @@ import { TaskModule } from "src/controllers/task/task.module";
 import { EmailModule } from "src/controllers/email/email.module";
 import { EventsModule } from "src/controllers/event/event.module";
 import { ThreadsModule } from "src/controllers/thread/thread.module";
+import { PostsModule } from "src/controllers/post/post.module";
 
 export const controllers = [
   AuthModule,
@@ -64,4 +65,5 @@ export const controllers = [
   EmailModule,
   EventsModule,
   ThreadsModule,
+  PostsModule,
 ];

@@ -1,0 +1,115 @@
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { PostService } from './post.service';
+import { PayloadPost } from './interfaces/post.interface';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { PostResponseDto } from './dto/post-response.dto';
+
+@ApiTags('Posts')
+@Controller('posts')
+@UseGuards(JwtAuthGuard)
+export class PostController {
+  constructor(private readonly postService: PostService) {}
+
+  @Post('create')
+  @ApiOperation({ summary: 'Create a new post' })
+  @ApiResponse({ status: 201, description: 'The post has been successfully created.', type: PostResponseDto })
+  async createPost(@Body() postData: PayloadPost, @Req() req): Promise<PostResponseDto> {
+    postData.user_id = req.user.userId
+    return this.postService.createPost(postData);
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'Get all posts' })
+  @ApiResponse({ status: 200, description: 'Return all posts.', type: [PostResponseDto] })
+  async getAllPosts(): Promise<PostResponseDto[]> {
+    return this.postService.getAllPosts();
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get a post by id' })
+  @ApiParam({ name: 'id', type: 'number' })
+  @ApiResponse({ status: 200, description: 'Return the post.', type: PostResponseDto })
+  async getPostById(@Param('id') id: number): Promise<PostResponseDto> {
+    return this.postService.getPostById(id);
+  }
+
+  @Put(':id')
+  @ApiOperation({ summary: 'Update a post' })
+  @ApiParam({ name: 'id', type: 'number' })
+  @ApiResponse({ status: 200, description: 'The post has been successfully updated.', type: PostResponseDto })
+  async updatePost(@Param('id') id: number, @Body() postData: PayloadPost): Promise<PostResponseDto> {
+    return this.postService.updatePost(id, postData);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete a post' })
+  @ApiParam({ name: 'id', type: 'number' })
+  @ApiResponse({ status: 200, description: 'The post has been successfully deleted.' })
+  async deletePost(@Param('id') id: number): Promise<void> {
+    return this.postService.deletePost(id);
+  }
+
+  @Delete(':id/soft')
+  @ApiOperation({ summary: 'Soft delete a post' })
+  @ApiParam({ name: 'id', type: 'number' })
+  @ApiResponse({ status: 200, description: 'The post has been successfully soft deleted.' })
+  async softDeletePost(@Param('id') id: number): Promise<void> {
+    return this.postService.softDeletePost(id);
+  }
+
+  @Get('user/:userId')
+  @ApiOperation({ summary: 'Get posts by user id' })
+  @ApiParam({ name: 'userId', type: 'number' })
+  @ApiResponse({ status: 200, description: 'Return posts for the specified user.', type: [PostResponseDto] })
+  async getPostsByUserId(@Param('userId') userId: number): Promise<PostResponseDto[]> {
+    return this.postService.getPostsByUserId(userId);
+  }
+
+  @Get('thread/:threadId')
+  @ApiOperation({ summary: 'Get posts by thread id' })
+  @ApiParam({ name: 'threadId', type: 'number' })
+  @ApiResponse({ status: 200, description: 'Return posts for the specified thread.', type: [PostResponseDto] })
+  async getPostsByThreadId(@Param('threadId') threadId: number): Promise<PostResponseDto[]> {
+    return this.postService.getPostsByThreadId(threadId);
+  }
+
+  @Get('pinned')
+  @ApiOperation({ summary: 'Get pinned posts' })
+  @ApiResponse({ status: 200, description: 'Return pinned posts.', type: [PostResponseDto] })
+  async getPinnedPosts(): Promise<PostResponseDto[]> {
+    return this.postService.getPinnedPosts();
+  }
+
+  @Put(':id/activity')
+  @ApiOperation({ summary: 'Update last activity of a post' })
+  @ApiParam({ name: 'id', type: 'number' })
+  @ApiResponse({ status: 200, description: 'The post activity has been successfully updated.' })
+  async updateLastActivity(@Param('id') id: number): Promise<void> {
+    return this.postService.updateLastActivity(id);
+  }
+
+  @Get('recent')
+  @ApiOperation({ summary: 'Get recent posts' })
+  @ApiQuery({ name: 'limit', required: false, type: 'number' })
+  @ApiResponse({ status: 200, description: 'Return recent posts.', type: [PostResponseDto] })
+  async getRecentPosts(@Query('limit') limit: number = 10): Promise<PostResponseDto[]> {
+    return this.postService.getRecentPosts(limit);
+  }
+
+  @Get('count/:threadId')
+  @ApiOperation({ summary: 'Count posts by thread id' })
+  @ApiParam({ name: 'threadId', type: 'number' })
+  @ApiResponse({ status: 200, description: 'Return the count of posts for the specified thread.', type: Number })
+  async countPostsByThreadId(@Param('threadId') threadId: number): Promise<number> {
+    return this.postService.countPostsByThreadId(threadId);
+  }
+
+  @Get('search')
+  @ApiOperation({ summary: 'Search posts' })
+  @ApiQuery({ name: 'term', required: true, type: 'string' })
+  @ApiResponse({ status: 200, description: 'Return posts matching the search term.', type: [PostResponseDto] })
+  async searchPosts(@Query('term') searchTerm: string): Promise<PostResponseDto[]> {
+    return this.postService.searchPosts(searchTerm);
+  }
+}

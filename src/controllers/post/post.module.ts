@@ -1,0 +1,12 @@
+import { Module } from '@nestjs/common';
+import { SharedModule } from 'src/modules/shared/shared.module';
+import { PassportModule } from '@nestjs/passport';
+import { PostController } from './post.controller';
+import { PostService } from './post.service';
+
+@Module({
+  controllers: [PostController],
+  imports: [PassportModule, SharedModule],
+  providers: [PostService],
+})
+export class PostsModule {}

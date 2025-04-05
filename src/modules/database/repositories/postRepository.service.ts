@@ -2,17 +2,21 @@ import { Injectable, Inject } from '@nestjs/common';
 import { Repository } from "typeorm";
 import { Post } from 'src/models/post.entity';
 import { PayloadPost } from 'src/controllers/post/interfaces/post.interface';
+import { UserRepository } from './userRepository.service';
 
 @Injectable()
 export class PostRepository {
     constructor(
         @Inject('POST_REPOSITORY')
         private postRepository: Repository<Post>,
+        private readonly userRepository: UserRepository,
     ) { }
 
     async create(postData: PayloadPost): Promise<Post> {
-        const post = this.postRepository.create(postData);
-        return await this.postRepository.save(post);
+        const user = await this.userRepository.findById(postData.user_id);
+        const post = this.postRepository.create({...postData, user });
+        await this.postRepository.save(post);
+        return await this.getById(post.id);
     }
 
     async getAll(): Promise<Post[]> {
