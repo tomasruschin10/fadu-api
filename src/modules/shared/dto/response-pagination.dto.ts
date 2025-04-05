@@ -21,9 +21,9 @@ class MetaPaginationResponseDto {
   previous_page: number
 }
 
-export class PaginationResponseDto {
+export class PaginationResponseDto< T= any > {
     @ApiProperty()
-    data: any[]
+    data: T;
 
     @ApiProperty()
     @Type(() => MetaPaginationResponseDto)

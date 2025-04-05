@@ -29,6 +29,7 @@ import { PushNotificationsModule } from "src/controllers/push-notifications/push
 import { TaskModule } from "src/controllers/task/task.module";
 import { EmailModule } from "src/controllers/email/email.module";
 import { EventsModule } from "src/controllers/event/event.module";
+import { ThreadsModule } from "src/controllers/thread/thread.module";
 
 export const controllers = [
   AuthModule,
@@ -62,4 +63,5 @@ export const controllers = [
   TaskModule,
   EmailModule,
   EventsModule,
+  ThreadsModule,
 ];
