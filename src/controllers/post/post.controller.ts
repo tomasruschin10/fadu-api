@@ -19,11 +19,34 @@ export class PostController {
     return this.postService.createPost(postData);
   }
 
-  @Get()
+  @Get('all')
   @ApiOperation({ summary: 'Get all posts' })
   @ApiResponse({ status: 200, description: 'Return all posts.', type: [PostResponseDto] })
   async getAllPosts(): Promise<PostResponseDto[]> {
     return this.postService.getAllPosts();
+  }
+
+  @Get('recent')
+  @ApiOperation({ summary: 'Get recent posts' })
+  @ApiQuery({ name: 'limit', required: false, type: 'number' })
+  @ApiResponse({ status: 200, description: 'Return recent posts.', type: [PostResponseDto] })
+  async getRecentPosts(@Query('limit') limit: number = 10): Promise<PostResponseDto[]> {
+    return this.postService.getRecentPosts(limit);
+  }
+
+  @Get('pinned')
+  @ApiOperation({ summary: 'Get pinned posts' })
+  @ApiResponse({ status: 200, description: 'Return pinned posts.', type: [PostResponseDto] })
+  async getPinnedPosts(): Promise<PostResponseDto[]> {
+    return this.postService.getPinnedPosts();
+  }
+
+  @Get('search')
+  @ApiOperation({ summary: 'Search posts' })
+  @ApiQuery({ name: 'term', required: true, type: 'string' })
+  @ApiResponse({ status: 200, description: 'Return posts matching the search term.', type: [PostResponseDto] })
+  async searchPosts(@Query('term') searchTerm: string): Promise<PostResponseDto[]> {
+    return this.postService.searchPosts(searchTerm);
   }
 
   @Get(':id')
@@ -74,13 +97,6 @@ export class PostController {
     return this.postService.getPostsByThreadId(threadId);
   }
 
-  @Get('pinned')
-  @ApiOperation({ summary: 'Get pinned posts' })
-  @ApiResponse({ status: 200, description: 'Return pinned posts.', type: [PostResponseDto] })
-  async getPinnedPosts(): Promise<PostResponseDto[]> {
-    return this.postService.getPinnedPosts();
-  }
-
   @Put(':id/activity')
   @ApiOperation({ summary: 'Update last activity of a post' })
   @ApiParam({ name: 'id', type: 'number' })
@@ -89,27 +105,11 @@ export class PostController {
     return this.postService.updateLastActivity(id);
   }
 
-  @Get('recent')
-  @ApiOperation({ summary: 'Get recent posts' })
-  @ApiQuery({ name: 'limit', required: false, type: 'number' })
-  @ApiResponse({ status: 200, description: 'Return recent posts.', type: [PostResponseDto] })
-  async getRecentPosts(@Query('limit') limit: number = 10): Promise<PostResponseDto[]> {
-    return this.postService.getRecentPosts(limit);
-  }
-
   @Get('count/:threadId')
   @ApiOperation({ summary: 'Count posts by thread id' })
   @ApiParam({ name: 'threadId', type: 'number' })
   @ApiResponse({ status: 200, description: 'Return the count of posts for the specified thread.', type: Number })
   async countPostsByThreadId(@Param('threadId') threadId: number): Promise<number> {
     return this.postService.countPostsByThreadId(threadId);
-  }
-
-  @Get('search')
-  @ApiOperation({ summary: 'Search posts' })
-  @ApiQuery({ name: 'term', required: true, type: 'string' })
-  @ApiResponse({ status: 200, description: 'Return posts matching the search term.', type: [PostResponseDto] })
-  async searchPosts(@Query('term') searchTerm: string): Promise<PostResponseDto[]> {
-    return this.postService.searchPosts(searchTerm);
   }
 }

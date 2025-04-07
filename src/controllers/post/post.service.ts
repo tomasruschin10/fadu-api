@@ -1,8 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PostRepository } from 'src/modules/database/repositories/postRepository.service';
 import { Post } from 'src/models/post.entity';
-import { PayloadPost } from './interfaces/post.interface';
+import { PayloadPost, PostWithCounters } from './interfaces/post.interface';
 import { UserRepository } from 'src/modules/database/repositories/userRepository.service';
+import { PostResponseDto } from './dto/post-response.dto';
+import { plainToClass } from 'class-transformer';
 
 @Injectable()
 export class PostService {
@@ -21,45 +23,60 @@ export class PostService {
     this.logger.error(`[${method}] ${message}`, error, data);
   }
 
-  async createPost(postData: PayloadPost): Promise<Post> {
+  private async addCountersToPost(post: Post): Promise<PostWithCounters> {
+    const { votesTotal, commentsTotal } = await this.postRepository.getCountsCommentsAndVotes(post);
+    return { ...post, votesTotal, commentsTotal };
+  }
+
+  private async addCountersToPosts(posts: Post[]): Promise<PostWithCounters[]> {
+    return await Promise.all(posts.map(post => this.addCountersToPost(post)));
+  }
+
+  async createPost(postData: PayloadPost): Promise<PostResponseDto> {
     try {
       await this.userRepository.findById(postData.user_id);
       const newPost = await this.postRepository.create(postData);
       this.logInfo('createPost', 'Post created successfully', newPost);
-      return newPost;
+      return this.toResponseDto(newPost);
     } catch (error) {
       this.logError('createPost', 'Error creating post', error, postData);
       throw error;
     }
   }
 
-  async getAllPosts(): Promise<Post[]> {
+  async getAllPosts(): Promise<PostResponseDto[]> {
     try {
       const posts = await this.postRepository.getAll();
       this.logInfo('getAllPosts', `Retrieved ${posts.length} posts`);
-      return posts;
+      const postWithcounters = await this.addCountersToPosts(posts);
+      return postWithcounters.map(post => this.toResponseDto(post));
     } catch (error) {
       this.logError('getAllPosts', 'Error retrieving all posts', error);
       throw error;
     }
   }
 
-  async getPostById(id: number): Promise<Post> {
+  async getPostById(id: number): Promise<PostResponseDto> {
     try {
       const post = await this.postRepository.getById(id);
+      if (!post) {
+        throw new NotFoundException(`Post with id ${id} not found`);
+      }
+      const postWithCounters = await this.addCountersToPost(post);
       this.logInfo('getPostById', `Retrieved post with id: ${id}`, post);
-      return post;
+      return this.toResponseDto(postWithCounters);
     } catch (error) {
       this.logError('getPostById', `Error retrieving post with id: ${id}`, error);
       throw error;
     }
   }
 
-  async updatePost(id: number, postData: PayloadPost): Promise<Post> {
+
+  async updatePost(id: number, postData: PayloadPost): Promise<PostResponseDto> {
     try {
       const updatedPost = await this.postRepository.update(id, postData);
       this.logInfo('updatePost', `Updated post with id: ${id}`, updatedPost);
-      return updatedPost;
+      return this.toResponseDto(updatedPost);
     } catch (error) {
       this.logError('updatePost', `Error updating post with id: ${id}`, error, postData);
       throw error;
@@ -86,33 +103,35 @@ export class PostService {
     }
   }
 
-  async getPostsByUserId(userId: number): Promise<Post[]> {
+  async getPostsByUserId(userId: number): Promise<PostResponseDto[]> {
     try {
       const posts = await this.postRepository.getPostsByUserId(userId);
       this.logInfo('getPostsByUserId', `Retrieved ${posts.length} posts for user id: ${userId}`);
-      return posts;
+      const postWithcounters = await this.addCountersToPosts(posts);
+      return postWithcounters.map(post => this.toResponseDto(post));
     } catch (error) {
       this.logError('getPostsByUserId', `Error retrieving posts for user id: ${userId}`, error);
       throw error;
     }
   }
 
-  async getPostsByThreadId(threadId: number): Promise<Post[]> {
+  async getPostsByThreadId(threadId: number): Promise<PostResponseDto[]> {
     try {
       const posts = await this.postRepository.getPostsByThreadId(threadId);
       this.logInfo('getPostsByThreadId', `Retrieved ${posts.length} posts for thread id: ${threadId}`);
-      return posts;
+      const postWithCounters = await this.addCountersToPosts(posts);
+      return postWithCounters.map(post => this.toResponseDto(post));
     } catch (error) {
       this.logError('getPostsByThreadId', `Error retrieving posts for thread id: ${threadId}`, error);
       throw error;
     }
   }
 
-  async getPinnedPosts(): Promise<Post[]> {
+  async getPinnedPosts(): Promise<PostResponseDto[]> {
     try {
       const pinnedPosts = await this.postRepository.getPinnedPosts();
       this.logInfo('getPinnedPosts', `Retrieved ${pinnedPosts.length} pinned posts`);
-      return pinnedPosts;
+      return pinnedPosts.map(post => this.toResponseDto(post));
     } catch (error) {
       this.logError('getPinnedPosts', 'Error retrieving pinned posts', error);
       throw error;
@@ -129,11 +148,11 @@ export class PostService {
     }
   }
 
-  async getRecentPosts(limit: number = 10): Promise<Post[]> {
+  async getRecentPosts(limit: number = 10): Promise<PostResponseDto[]> {
     try {
       const recentPosts = await this.postRepository.getRecentPosts(limit);
       this.logInfo('getRecentPosts', `Retrieved ${recentPosts.length} recent posts`);
-      return recentPosts;
+      return recentPosts.map(post => this.toResponseDto(post));
     } catch (error) {
       this.logError('getRecentPosts', 'Error retrieving recent posts', error);
       throw error;
@@ -151,14 +170,18 @@ export class PostService {
     }
   }
 
-  async searchPosts(searchTerm: string): Promise<Post[]> {
+  async searchPosts(searchTerm: string): Promise<PostResponseDto[]> {
     try {
       const searchResults = await this.postRepository.searchPosts(searchTerm);
       this.logInfo('searchPosts', `Found ${searchResults.length} posts matching search term: ${searchTerm}`);
-      return searchResults;
+      return searchResults.map(post => this.toResponseDto(post));
     } catch (error) {
       this.logError('searchPosts', `Error searching posts with term: ${searchTerm}`, error);
       throw error;
     }
+  }
+
+  private toResponseDto(post: Post | PostWithCounters): PostResponseDto {
+    return plainToClass(PostResponseDto, post, { excludeExtraneousValues: true });
   }
 }

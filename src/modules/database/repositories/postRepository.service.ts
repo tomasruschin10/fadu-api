@@ -100,4 +100,10 @@ export class PostRepository {
             .orderBy('post.last_activity_at', 'DESC')
             .getMany();
     }
+
+    async getCountsCommentsAndVotes(post: Post) {
+        const commentsTotal = await post.commentsCount()
+        const votesTotal = await post.votesCount()
+        return { commentsTotal, votesTotal  };
+    }
 }

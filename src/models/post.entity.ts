@@ -60,8 +60,12 @@ export class Post {
   image: Image;
 
   // Métodos para cálculo dinámico
-  commentsCount(): Promise<number> {
-    return this.comments.length as unknown as Promise<number>;
+  async commentsCount(): Promise<number> {
+    if (Array.isArray(this.comments)) {
+      // Si los comentarios ya están cargados, filtramos y contamos en memoria
+      return Promise.resolve(this.comments.filter(comment => !comment.is_deleted).length);
+    }
+    return 0
   }
 
   async votesCount(): Promise<number> {
