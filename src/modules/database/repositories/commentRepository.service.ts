@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { Repository } from "typeorm";
 import { Comment } from 'src/models/comment.entity';
-import { Moment } from 'moment';
+import { PayloadComment } from 'src/controllers/comment/interfaces/comment.interface';
 
 @Injectable()
 export class CommentRepository {
@@ -10,7 +10,7 @@ export class CommentRepository {
         private commentRepository: Repository<Comment>,
     ) { }
 
-    async create(commentData: Partial<Comment>): Promise<Comment> {
+    async create(commentData: PayloadComment): Promise<Comment> {
         const comment = this.commentRepository.create(commentData);
         return await this.commentRepository.save(comment);
     }
@@ -29,7 +29,7 @@ export class CommentRepository {
         });
     }
 
-    async update(id: number, commentData: Partial<Comment>): Promise<Comment> {
+    async update(id: number, commentData: PayloadComment): Promise<Comment> {
         await this.commentRepository.update(id, commentData);
         return await this.getById(id);
     }
