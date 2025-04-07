@@ -32,6 +32,7 @@ import { EventsModule } from "src/controllers/event/event.module";
 import { ThreadsModule } from "src/controllers/thread/thread.module";
 import { PostsModule } from "src/controllers/post/post.module";
 import { CommentsModule } from "src/controllers/comment/comment.module";
+import { VotesModule } from "src/controllers/vote/vote.module";
 
 export const controllers = [
   AuthModule,
@@ -68,4 +69,5 @@ export const controllers = [
   ThreadsModule,
   PostsModule,
   CommentsModule,
+  VotesModule,
 ];

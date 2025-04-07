@@ -28,6 +28,14 @@ export class CommentController {
     return this.commentService.getAll();
   }
 
+  @Get('recent/:limit')
+  @ApiOperation({ summary: 'Get recent comments' })
+  @ApiParam({ name: 'limit', type: 'number' })
+  @ApiResponse({ status: 200, description: 'Return recent comments.', type: [CommentResponseDto] })
+  async getRecentComments(@Param('limit', ParseIntPipe) limit: number): Promise<CommentResponseDto[]> {
+    return this.commentService.getRecentComments(limit || 10);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a comment by id' })
   @ApiParam({ name: 'id', type: 'number' })
@@ -80,14 +88,5 @@ export class CommentController {
   @ApiResponse({ status: 200, description: 'Return the count of comments for the post.', type: Number })
   async countCommentsByPostId(@Param('postId', ParseIntPipe) postId: number): Promise<number> {
     return this.commentService.countCommentsByPostId(postId);
-  }
-
-  @Get('recent/:limit')
-  @ApiOperation({ summary: 'Get recent comments' })
-  @ApiParam({ name: 'limit', type: 'number' })
-  @ApiResponse({ status: 200, description: 'Return recent comments.', type: [CommentResponseDto] })
-  async getRecentComments(@Param('limit', ParseIntPipe) limit?: number): Promise<CommentResponseDto[]> {
-    Logger.debug(`Getting recent comments with limit: ${limit}`);
-    return this.commentService.getRecentComments(limit || 10);
   }
 }
