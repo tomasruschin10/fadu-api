@@ -4,14 +4,20 @@ import { Comment } from '../../models/comment.entity';
 import { PayloadComment } from './interfaces/comment.interface';
 import { CommentResponseDto } from './dto/response-comment.dto';
 import { plainToClass } from 'class-transformer';
+import { PostRepository } from 'src/modules/database/repositories/postRepository.service';
 
 @Injectable()
 export class CommentService {
   constructor(
-    private commentRepository: CommentRepository
+    private commentRepository: CommentRepository,
+    private postRepository: PostRepository,
   ) {}
 
   async create(commentData: PayloadComment): Promise<CommentResponseDto> {
+    const post = await this.postRepository.getById(commentData.post_id);
+    if (!post) {
+      throw new NotFoundException(`Post with ID ${commentData.post_id} not found`);
+    }
     const comment = await this.commentRepository.create(commentData);
     return this.toResponseDto(comment);
   }
@@ -32,6 +38,15 @@ export class CommentService {
   async update(id: number, commentData: PayloadComment): Promise<CommentResponseDto> {
     const actualComment = await this.commentRepository.getById(id);
 
+    if (!actualComment) {
+      throw new NotFoundException(`Comment with ID ${id} not found`);
+    }
+
+    const post = await this.postRepository.getById(commentData.post_id);
+    if (!post) {
+      throw new NotFoundException(`Post with ID ${commentData.post_id} not found`);
+    }
+
     commentData.post_id = actualComment.post_id; // Set post_id to actual post_id before updating
     commentData.user_id = actualComment.user_id; // Set user_id to actual user_id before updating
 
@@ -44,6 +59,10 @@ export class CommentService {
   }
 
   async getCommentsByPostId(postId: number): Promise<CommentResponseDto[]> {
+    const post = await this.postRepository.getById(postId);
+    if (!post) {
+      throw new NotFoundException(`Post with ID ${postId} not found`);
+    }
     const comments = await this.commentRepository.getCommentsByPostId(postId);
     return comments.map(comment => this.toResponseDto(comment));
   }
@@ -54,6 +73,10 @@ export class CommentService {
   }
 
   async countCommentsByPostId(postId: number): Promise<number> {
+    const post = await this.postRepository.getById(postId);
+    if (!post) {
+      throw new NotFoundException(`Post with ID ${postId} not found`);
+    }
     return await this.commentRepository.countCommentsByPostId(postId);
   }
 
@@ -63,7 +86,6 @@ export class CommentService {
   }
 
   private toResponseDto(comment: Comment): CommentResponseDto {
-    console.log(comment)
     return plainToClass(CommentResponseDto, comment, { excludeExtraneousValues: true });
   }
 }
