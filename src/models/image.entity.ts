@@ -3,6 +3,7 @@ import { Entity, Column, PrimaryGeneratedColumn, OneToMany, OneToOne, ManyToOne,
 import { Moment } from 'moment';
 import { Offer } from './offer.entity';
 import { FirestorageService } from '../controllers/firestorage/firestorage.service';
+import { Post } from './post.entity';
 
 @Entity({name:'images'})
 export class Image {
@@ -23,6 +24,9 @@ export class Image {
 
   @ManyToOne(() => Offer, offer => offer.images, { onDelete: 'CASCADE'})
   offer: Offer;
+
+  @OneToMany(() => Post, post => post.image)
+  posts: Post[];
 
   @AfterLoad()
   async modifyUrl() {
