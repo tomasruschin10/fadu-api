@@ -16,6 +16,10 @@ import { UserRole } from "./userRole.entity";
 import { Opinion } from './opinion.entity';
 import { RewardRequest } from './rewards-requests.entity';
 import { ReferralHistory } from "./referralHistory.entity";
+import { Vote } from "./vote.entity";
+import { Post } from "./post.entity";
+import { Comment } from "./comment.entity";
+import { Thread } from "./thread.entity";
 
 @Entity({ name: "users" })
 export class User {
@@ -141,6 +145,18 @@ export class User {
       referencedColumnName: 'token'
   })
   referralHistory: ReferralHistory[];
+
+  @OneToMany(() => Post, post => post.user)
+  posts: Post[];
+
+  @OneToMany(() => Comment, comment => comment.user)
+  comments: Comment[];
+
+  @OneToMany(() => Vote, vote => vote.user)
+  votes: Vote[];
+
+  @OneToMany(() => Thread, thread => thread.moderator)
+  moderatedThreads: Thread[];
 
   // Custom attribute
   get opinionCount(): number {

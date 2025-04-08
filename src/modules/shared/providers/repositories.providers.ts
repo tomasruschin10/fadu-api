@@ -31,6 +31,10 @@ import { RewardsRequestsRepository } from 'src/modules/database/repositories/rew
 import { ScheduledPushNotificationRepository } from 'src/modules/database/repositories/pushNotificationsRepository.service';
 import { ReferralHistoryRepository } from 'src/modules/database/repositories/referralHistoryRepository.service';
 import { EventRepository } from 'src/modules/database/repositories/eventRepository.service';
+import { ThreadRepository } from 'src/modules/database/repositories/threadRepository.service';
+import { PostRepository } from 'src/modules/database/repositories/postRepository.service';
+import { CommentRepository } from 'src/modules/database/repositories/commentRepository.service';
+import { VoteRepository } from 'src/modules/database/repositories/voteRepository.service';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -65,4 +69,8 @@ export const repositories = [
     ScheduledPushNotificationRepository,
     ReferralHistoryRepository,
     EventRepository,
+    ThreadRepository,
+    PostRepository,
+    CommentRepository,
+    VoteRepository
 ]

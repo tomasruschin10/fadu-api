@@ -33,6 +33,10 @@ import { RewardRequest } from 'src/models/rewards-requests.entity';
 import { ScheduledPushNotification } from 'src/models/scheduled_push_notification.entity';
 import { ReferralHistory } from 'src/models/referralHistory.entity';
 import { Event } from 'src/models/event.entity';
+import { Thread } from 'src/models/thread.entity';
+import { Post } from 'src/models/post.entity';
+import { Comment } from 'src/models/comment.entity';
+import { Vote } from 'src/models/vote.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -89,7 +93,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       Feedback, Notice, Notification, OfferCategory, Offer, SubjectCategory,
       Subject, UserSubject, ExtraScore, ResourceCategory, Resource,
       Balance, Opinion, Tag, OpinionTag, OpinionAnswer, LostObject, Config, GeneralNotification, SubjectParent, Reward, RewardRequest, ScheduledPushNotification, ReferralHistory,
-      Event
+      Event, Thread, Post, Comment, Vote
     ]
   });
 
