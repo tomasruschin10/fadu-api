@@ -2,7 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 import { ThreadRepository } from 'src/modules/database/repositories/threadRepository.service';
 import { ThreadResponseDto } from './dto/thread-response.dto';
-import { PayloadThread } from './interfaces/thread.interface';
+import { PayloadThread, ThreadWithCounters } from './interfaces/thread.interface';
+import { plainToClass } from 'class-transformer';
+import { Thread } from 'src/models/thread.entity';
 
 @Injectable()
 export class ThreadService {
@@ -35,7 +37,7 @@ export class ThreadService {
     try {
       const thread = await this.threadRepository.getById(id);
       this.logInfo('getThreadById', `Thread retrieved successfully: ${id}`, thread);
-      return thread;
+      return this.toResponseDto(thread);
     } catch (error) {
       this.logError('getThreadById', `Error retrieving thread: ${id}`, error);
       throw error;
@@ -46,7 +48,7 @@ export class ThreadService {
     try {
       const newThread = await this.threadRepository.create(threadData);
       this.logInfo('createThread', 'Thread created successfully', newThread);
-      return newThread;
+      return this.toResponseDto(newThread);
     } catch (error) {
       this.logError('createThread', 'Error creating thread', error, threadData);
       throw error;
@@ -57,7 +59,7 @@ export class ThreadService {
     try {
       const updatedThread = await this.threadRepository.update(id, threadData);
       this.logInfo('updateThread', `Thread updated successfully: ${id}`, updatedThread);
-      return updatedThread;
+      return this.toResponseDto(updatedThread);
     } catch (error) {
       this.logError('updateThread', `Error updating thread: ${id}`, error, threadData);
       throw error;
@@ -73,5 +75,9 @@ export class ThreadService {
       this.logError('deleteThread', `Error deleting thread: ${id}`, error);
       throw error;
     }
+  }
+
+  private toResponseDto(thread: Thread | ThreadWithCounters): ThreadResponseDto {
+    return plainToClass(ThreadResponseDto, thread, { excludeExtraneousValues: true, });
   }
 }

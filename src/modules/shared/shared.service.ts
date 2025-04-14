@@ -59,10 +59,10 @@ export class SharedService {
         return true
     }
 
-  async formatPagination(
+  async formatPagination<T = any>(
     page: string,
     per_page: string,
-    data: any[],
+    data: T[],
     repository: any,
     filters: {
       filtersQueries: string[],
@@ -71,7 +71,7 @@ export class SharedService {
     } = { filtersQueries: [], filtersValues: {}, joinString: ' AND ' },
     substract_from_total: number = 0,
     relations: {name: string, abreviation: string}[] = []
-  ): Promise<PaginationResponseDto> {
+  ): Promise<PaginationResponseDto<T[]>> {
 
     let pPage = parseInt(page);
     let pPerPage = parseInt(per_page);

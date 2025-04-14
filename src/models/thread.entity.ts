@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, getRepository } from 'typeorm';
 import { Post } from './post.entity';
 import { Moment } from 'moment';
 import { User } from './user.entity';
@@ -30,8 +30,19 @@ export class Thread {
   @Column({ nullable: true })
   moderator_id: number;
 
+  @Column()
+  user_id: number;
+  @ManyToOne(() => User, user => user.createdThreads)
+  @JoinColumn({ name: 'user_id' })
+  user: User;
+
   // Método para cálculo dinámico de posts
   async postsCount(): Promise<number> {
-    return this.posts.length;
+    if (this.posts && this.posts.length > 0) {
+      return this.posts.length;
+    } else {
+      const postRepository = getRepository(Post);
+      return await postRepository.count({ where: { thread: this } });
+    }
   }
 }
