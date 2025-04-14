@@ -4,6 +4,7 @@ import { PostService } from './post.service';
 import { PayloadPost } from './interfaces/post.interface';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PostResponseDto } from './dto/post-response.dto';
+import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 
 @ApiTags('Posts')
 @Controller('posts')
@@ -22,8 +23,12 @@ export class PostController {
   @Get('all')
   @ApiOperation({ summary: 'Get all posts' })
   @ApiResponse({ status: 200, description: 'Return all posts.', type: [PostResponseDto] })
-  async getAllPosts(): Promise<PostResponseDto[]> {
-    return this.postService.getAllPosts();
+  async getAllPosts(
+    @Query('page') page: string = '1',
+    @Query('per_page') per_page: string = '10',
+    @Query('showUnpublished') showUnpublished: boolean = false,
+  ): Promise<PaginationResponseDto<PostResponseDto[]>> {
+    return this.postService.getAllPosts(page, per_page, showUnpublished);
   }
 
   @Get('recent')
