@@ -3,6 +3,10 @@ import { Repository } from "typeorm";
 import { Post } from 'src/models/post.entity';
 import { PayloadPost } from 'src/controllers/post/interfaces/post.interface';
 import { UserRepository } from './userRepository.service';
+import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
+import { PostResponseDto } from 'src/controllers/post/dto/post-response.dto';
+import { plainToInstance } from 'class-transformer';
+import { SharedService } from 'src/modules/shared/shared.service';
 
 @Injectable()
 export class PostRepository {
@@ -10,6 +14,7 @@ export class PostRepository {
         @Inject('POST_REPOSITORY')
         private postRepository: Repository<Post>,
         private readonly userRepository: UserRepository,
+        private sharedService: SharedService,
     ) { }
 
     async create(postData: PayloadPost): Promise<Post> {
@@ -19,12 +24,42 @@ export class PostRepository {
         return await this.getById(post.id);
     }
 
-    async getAll(): Promise<Post[]> {
-        return await this.postRepository.find({
-            where: { is_deleted: false },
-            relations: ['user', 'thread', 'comments', 'votes', 'image'],
-            order: { is_pinned: 'DESC', last_activity_at: 'DESC' }
-        });
+    async getAll(
+        page: string,
+        per_page: string,
+        showDeleted: boolean = false
+    ): Promise<PaginationResponseDto<PostResponseDto[]>> {
+        const offset = (parseInt(page) - 1) * parseInt(per_page);
+        const query = this.postRepository.createQueryBuilder('p')
+            .leftJoinAndSelect('p.user', 'user')
+            .leftJoinAndSelect('p.thread', 'thread')
+            .leftJoinAndSelect('p.image', 'image')
+            .orderBy('p.is_pinned', 'DESC')
+            .addOrderBy('p.last_activity_at', 'DESC')
+            .skip(offset)
+            .take(parseInt(per_page));
+
+        if (!showDeleted) {
+            query.where('p.is_deleted = :isDeleted', { isDeleted: false });
+        }
+
+        let filtersQueries: string[] = [];
+        let filtersValues: object = {};
+
+        const queryResult = await query.getMany();
+        const dataWithCounters = await Promise.all(queryResult.map(async (post) => {
+            const { commentsTotal, votesTotal } = await this.getCountsCommentsAndVotes(post);
+            return {
+                ...post,
+                commentsTotal,
+                votesTotal,
+            };
+        }));
+
+        const data = plainToInstance(PostResponseDto, dataWithCounters, { excludeExtraneousValues: true });
+
+        const filters = { filtersQueries, filtersValues };
+        return await this.sharedService.formatPagination<PostResponseDto>(page, per_page, data, this.postRepository, filters);
     }
 
     async getById(id: number): Promise<Post> {

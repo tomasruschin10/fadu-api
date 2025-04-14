@@ -5,6 +5,7 @@ import { PayloadPost, PostWithCounters } from './interfaces/post.interface';
 import { UserRepository } from 'src/modules/database/repositories/userRepository.service';
 import { PostResponseDto } from './dto/post-response.dto';
 import { plainToClass } from 'class-transformer';
+import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 
 @Injectable()
 export class PostService {
@@ -44,12 +45,11 @@ export class PostService {
     }
   }
 
-  async getAllPosts(): Promise<PostResponseDto[]> {
+  async getAllPosts(page:string, per_page:string, showUnpublished: boolean): Promise<PaginationResponseDto<PostResponseDto[]>> {
     try {
-      const posts = await this.postRepository.getAll();
-      this.logInfo('getAllPosts', `Retrieved ${posts.length} posts`);
-      const postWithcounters = await this.addCountersToPosts(posts);
-      return postWithcounters.map(post => this.toResponseDto(post));
+      const posts = await this.postRepository.getAll(page, per_page, showUnpublished);
+      this.logInfo('getAllPosts', `Retrieved ${posts.data.length} posts`);
+      return posts;
     } catch (error) {
       this.logError('getAllPosts', 'Error retrieving all posts', error);
       throw error;
