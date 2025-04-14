@@ -65,6 +65,14 @@ export class PostController {
     return this.postService.updatePost(id, postData);
   }
 
+  @Put(':id/toggle-publish')
+  @ApiOperation({ summary: 'Toggle post status' })
+  @ApiParam({ name: 'id', type: 'number' })
+  @ApiResponse({ status: 200, description: 'The post status has been successfully toggled.', type: PostResponseDto })
+  async togglePostStatus(@Param('id') id: number): Promise<PostResponseDto> {
+    return this.postService.togglePostStatus(id);
+  }
+
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a post' })
   @ApiParam({ name: 'id', type: 'number' })

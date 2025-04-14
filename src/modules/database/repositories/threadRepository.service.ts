@@ -23,6 +23,7 @@ export class ThreadRepository {
     async getAllThreads(
         page: string,
         per_page: string,
+        showUnpublished: boolean = false,
     ): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
         const offset = (parseInt(page) - 1) * parseInt(per_page);
         const query = this.threadRepository.createQueryBuilder('t')
@@ -32,6 +33,9 @@ export class ThreadRepository {
             .skip(offset)
             .take(parseInt(per_page));
 
+        if (!showUnpublished) {
+            query.where('t.is_published = :isPublished', { isPublished: true });
+        }
         let filtersQueries: string[] = [];
         let filtersValues: object = {};
 
