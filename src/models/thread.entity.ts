@@ -36,6 +36,9 @@ export class Thread {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
+  @Column({ default: false })
+  is_published: boolean;
+
   // Método para cálculo dinámico de posts
   async postsCount(): Promise<number> {
     if (this.posts && this.posts.length > 0) {

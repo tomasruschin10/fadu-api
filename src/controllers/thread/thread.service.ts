@@ -22,9 +22,9 @@ export class ThreadService {
     this.logger.error(`[${method}] ${message}`, error, data);
   }
 
-  async getAllThreads(page: string, per_page: string): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
+  async getAllThreads(page: string, per_page: string, showUnpublished:boolean): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
     try {
-      const result = await this.threadRepository.getAllThreads(page, per_page);
+      const result = await this.threadRepository.getAllThreads(page, per_page, showUnpublished);
       this.logInfo('getAllThreads', `Threads retrieved successfully`, result);
       return result;
     } catch (error) {
@@ -62,6 +62,22 @@ export class ThreadService {
       return this.toResponseDto(updatedThread);
     } catch (error) {
       this.logError('updateThread', `Error updating thread: ${id}`, error, threadData);
+      throw error;
+    }
+  }
+
+  async toggleThreadPublishStatus(id: number): Promise<ThreadResponseDto> {
+    try {
+      const thread = await this.threadRepository.getById(id);
+      if (!thread) {
+        throw new Error('Thread not found');
+      }
+      thread.is_published = !thread.is_published;
+      const updatedThread = await this.threadRepository.update(id, thread);
+      this.logInfo('toggleThreadPublishStatus', `Thread publish status toggled: ${id}`, updatedThread);
+      return this.toResponseDto(updatedThread);
+    } catch (error) {
+      this.logError('toggleThreadPublishStatus', `Error toggling thread publish status: ${id}`, error);
       throw error;
     }
   }
