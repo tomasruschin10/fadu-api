@@ -158,6 +158,9 @@ export class User {
   @OneToMany(() => Thread, thread => thread.moderator)
   moderatedThreads: Thread[];
 
+  @OneToMany(() => Thread, thread => thread.user)
+  createdThreads: Thread[];
+
   // Custom attribute
   get opinionCount(): number {
     return this.opinions ? this.opinions.length : 0;

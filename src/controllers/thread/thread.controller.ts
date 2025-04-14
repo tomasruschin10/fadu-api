@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, ParseIntPipe, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { ThreadService } from './thread.service';
 import { ThreadResponseDto } from './dto/thread-response.dto';
@@ -35,7 +35,8 @@ export class ThreadController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a new thread' })
   @ApiResponse({ status: 201, description: 'The thread has been successfully created.', type: ThreadResponseDto })
-  async createThread(@Body() threadData: PayloadThread): Promise<ThreadResponseDto> {
+  async createThread(@Body() threadData: PayloadThread, @Req() req): Promise<ThreadResponseDto> {
+    threadData.user_id = req.user.userId;
     return this.threadService.createThread(threadData);
   }
 

@@ -152,7 +152,8 @@ export class PostService {
     try {
       const recentPosts = await this.postRepository.getRecentPosts(limit);
       this.logInfo('getRecentPosts', `Retrieved ${recentPosts.length} recent posts`);
-      return recentPosts.map(post => this.toResponseDto(post));
+      const postWithcounters = await this.addCountersToPosts(recentPosts);
+      return postWithcounters.map(post => this.toResponseDto(post));
     } catch (error) {
       this.logError('getRecentPosts', 'Error retrieving recent posts', error);
       throw error;
