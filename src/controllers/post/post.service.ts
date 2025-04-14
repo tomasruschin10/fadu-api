@@ -83,6 +83,22 @@ export class PostService {
     }
   }
 
+  async togglePostStatus(id: number): Promise<PostResponseDto> {
+    try {
+      const post = await this.postRepository.getById(id);
+      if (!post) {
+        throw new NotFoundException('Post not found');
+      }
+      post.is_published = !post.is_published;
+      const updatedPost = await this.postRepository.update(id, post);
+      this.logInfo('togglePostStatus', `Post status toggled: ${id}`, updatedPost);
+      return this.toResponseDto(updatedPost);
+    } catch (error) {
+      this.logError('togglePostStatus', `Error toggling post status: ${id}`, error);
+      throw error;
+    }
+  }
+
   async deletePost(id: number): Promise<void> {
     try {
       await this.postRepository.delete(id);

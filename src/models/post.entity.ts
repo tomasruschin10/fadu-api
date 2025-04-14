@@ -59,6 +59,9 @@ export class Post {
   @JoinColumn({ name: 'image_id' })
   image: Image;
 
+  @Column({ default: false })
+  is_published: boolean;
+
   // Métodos para cálculo dinámico
   async commentsCount(): Promise<number> {
     if (Array.isArray(this.comments)) {

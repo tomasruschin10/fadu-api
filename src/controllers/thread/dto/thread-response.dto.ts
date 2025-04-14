@@ -34,6 +34,10 @@ export class ThreadResponseDto {
 
   @ApiProperty()
   @Expose()
+  is_published: boolean;
+
+  @ApiProperty()
+  @Expose()
   @Type(() => userDto)
   user?: userDto;
 }

@@ -57,7 +57,7 @@ export class PostRepository {
 
     async getPostsByThreadId(threadId: number): Promise<Post[]> {
         return await this.postRepository.find({
-            where: { thread_id: threadId, is_deleted: false },
+            where: { thread_id: threadId, is_deleted: false, is_published: true },
             relations: ['user', 'comments', 'votes', 'image'],
             order: { is_pinned: 'DESC', created_at: 'DESC' }
         });
@@ -77,7 +77,7 @@ export class PostRepository {
 
     async getRecentPosts(limit: number = 10): Promise<Post[]> {
         return await this.postRepository.find({
-            where: { is_deleted: false },
+            where: { is_deleted: false, is_published: true },
             relations: ['user', 'thread', 'comments', 'votes', 'image'],
             order: { created_at: 'DESC' },
             take: limit
@@ -94,6 +94,7 @@ export class PostRepository {
         return await this.postRepository.createQueryBuilder('post')
             .where('post.is_deleted = :isDeleted', { isDeleted: false })
             .andWhere('(post.title LIKE :searchTerm OR post.content LIKE :searchTerm)', { searchTerm: `%${searchTerm}%` })
+            .andHaving('post.is_published = :isPublished', { isPublished: true })
             .leftJoinAndSelect('post.user', 'user')
             .leftJoinAndSelect('post.thread', 'thread')
             .leftJoinAndSelect('post.image', 'image')

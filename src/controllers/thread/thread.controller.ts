@@ -19,8 +19,9 @@ export class ThreadController {
   async getAllThreads(
     @Query('page') page: string = '1',
     @Query('per_page') per_page: string = '10',
+    @Query('showUnpublished') showUnpublished: boolean = false,
   ): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
-    return this.threadService.getAllThreads(page, per_page);
+    return this.threadService.getAllThreads(page, per_page, showUnpublished);
   }
 
   @Get(':id')
@@ -50,6 +51,17 @@ export class ThreadController {
     @Body() threadData: PayloadThread
   ): Promise<ThreadResponseDto> {
     return this.threadService.updateThread(id, threadData);
+  }
+
+  @Put(':id/toggle-publish')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Toggle publish status of a thread' })
+  @ApiResponse({ status: 200, description: 'The thread publish status has been successfully toggled.', type: ThreadResponseDto })
+  @ApiResponse({ status: 404, description: 'Thread not found.' })
+  async toggleThreadPublishStatus(
+    @Param('id', ParseIntPipe) id: number
+  ): Promise<ThreadResponseDto> {
+    return this.threadService.toggleThreadPublishStatus(id);
   }
 
   @Delete(':id')

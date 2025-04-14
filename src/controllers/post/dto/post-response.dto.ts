@@ -27,6 +27,10 @@ export class PostResponseDto {
 
   @ApiProperty()
   @Expose()
+  is_published: boolean;
+
+  @ApiProperty()
+  @Expose()
   created_at: Moment;
 
   @ApiProperty()
