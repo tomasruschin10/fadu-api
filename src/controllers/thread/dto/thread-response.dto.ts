@@ -1,16 +1,33 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Expose } from 'class-transformer';
 import { Moment } from 'moment';
 
 export class ThreadResponseDto {
   @ApiProperty()
+  @Expose()
   id: number;
 
   @ApiProperty()
+  @Expose()
   name: string;
 
   @ApiProperty({ required: false, nullable: true })
+  @Expose()
   description: string;
 
   @ApiProperty({ required: false, nullable: true })
+  @Expose()
   moderator_id: number | null;
+
+  @ApiProperty()
+  @Expose()
+  postTotal?: number;
+
+  @ApiProperty()
+  @Expose()
+  created_at: Moment;
+
+  @ApiProperty()
+  @Expose()
+  updated_at: Moment;
 }

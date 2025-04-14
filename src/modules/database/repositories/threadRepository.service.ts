@@ -1,11 +1,11 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { Thread } from 'src/models/thread.entity';
-import { PayloadThread } from 'src/controllers/thread/interfaces/thread.interface';
+import { PayloadThread, ThreadWithCounters } from 'src/controllers/thread/interfaces/thread.interface';
 import { ThreadResponseDto } from 'src/controllers/thread/dto/thread-response.dto';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 import { SharedService } from 'src/modules/shared/shared.service';
-import { plainToInstance } from 'class-transformer';
+import { plainToClass, plainToInstance } from 'class-transformer';
 
 @Injectable()
 export class ThreadRepository {
@@ -35,10 +35,17 @@ export class ThreadRepository {
         let filtersValues: object = {};
 
         const queryResult = await query.getMany();
-        const data = plainToInstance(ThreadResponseDto, queryResult);
+        const dataWithCounters = await  Promise.all(queryResult.map(async (thread) => {
+            const postTotal = await this.getPostsCount(thread);
+            return {
+                ...thread,
+                postTotal,
+            }
+        }));
+        const data = plainToInstance(ThreadResponseDto, dataWithCounters, { excludeExtraneousValues: false });
 
         const filters = { filtersQueries, filtersValues };
-        return await this.sharedService.formatPagination(page, per_page, data, this.threadRepository, filters);
+        return await this.sharedService.formatPagination<ThreadResponseDto>(page, per_page, data, this.threadRepository, filters);
     }
 
     async getById(id: number): Promise<Thread> {
@@ -57,5 +64,9 @@ export class ThreadRepository {
 
     async delete(id: number): Promise<void> {
         await this.threadRepository.delete(id);
+    }
+
+    async getPostsCount(thread: Thread): Promise<number> {
+        return await thread.postsCount();
     }
 }
