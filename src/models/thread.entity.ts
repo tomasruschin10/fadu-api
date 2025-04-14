@@ -30,6 +30,12 @@ export class Thread {
   @Column({ nullable: true })
   moderator_id: number;
 
+  @Column()
+  user_id: number;
+  @ManyToOne(() => User, user => user.createdThreads)
+  @JoinColumn({ name: 'user_id' })
+  user: User;
+
   // Método para cálculo dinámico de posts
   async postsCount(): Promise<number> {
     if (this.posts && this.posts.length > 0) {

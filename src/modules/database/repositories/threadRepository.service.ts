@@ -1,4 +1,4 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { Thread } from 'src/models/thread.entity';
 import { PayloadThread, ThreadWithCounters } from 'src/controllers/thread/interfaces/thread.interface';
@@ -27,7 +27,8 @@ export class ThreadRepository {
         const offset = (parseInt(page) - 1) * parseInt(per_page);
         const query = this.threadRepository.createQueryBuilder('t')
             .leftJoinAndSelect('t.moderator', 'moderator')
-            .orderBy('t.created_at', 'DESC')
+            .leftJoinAndSelect('t.user', 'user')
+            .orderBy('t.created_at', 'ASC')
             .skip(offset)
             .take(parseInt(per_page));
 
@@ -42,17 +43,25 @@ export class ThreadRepository {
                 postTotal,
             }
         }));
-        const data = plainToInstance(ThreadResponseDto, dataWithCounters, { excludeExtraneousValues: false });
+        const data = plainToInstance(ThreadResponseDto, dataWithCounters, { excludeExtraneousValues: true });
 
         const filters = { filtersQueries, filtersValues };
         return await this.sharedService.formatPagination<ThreadResponseDto>(page, per_page, data, this.threadRepository, filters);
     }
 
-    async getById(id: number): Promise<Thread> {
-        return await this.threadRepository.findOne({ where: { id } });
+    async getById(id: number): Promise<ThreadWithCounters> {
+        const thread = await this.threadRepository.findOne({ where: { id }, relations: ['moderator', 'user'] });
+        if (!thread) {
+            throw NotFoundException
+        }
+        const postsTotal = await this.getPostsCount(thread);
+        return {
+            ...thread,
+            postsTotal,
+        }
     }
 
-    async update(id: number, threadData: PayloadThread) : Promise<Thread> {
+    async update(id: number, threadData: PayloadThread) : Promise<ThreadWithCounters> {
         const thread = await this.getById(id);
         if (!thread) {
             throw new Error('Thread not found');

@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Expose } from 'class-transformer';
+import { Expose, Type } from 'class-transformer';
 import { Moment } from 'moment';
+import { userDto } from 'src/controllers/user/dto/UserDto.dto';
 
 export class ThreadResponseDto {
   @ApiProperty()
@@ -30,4 +31,9 @@ export class ThreadResponseDto {
   @ApiProperty()
   @Expose()
   updated_at: Moment;
+
+  @ApiProperty()
+  @Expose()
+  @Type(() => userDto)
+  user?: userDto;
 }
