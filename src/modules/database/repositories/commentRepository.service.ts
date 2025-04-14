@@ -42,7 +42,7 @@ export class CommentRepository {
         return await this.commentRepository.find({
             where: { post_id: postId, is_deleted: false },
             relations: ['user'],
-            order: { created_at: 'DESC' }
+            order: { created_at: 'ASC' }
         });
     }
 
