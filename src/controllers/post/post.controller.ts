@@ -27,8 +27,9 @@ export class PostController {
     @Query('page') page: string = '1',
     @Query('per_page') per_page: string = '10',
     @Query('showUnpublished') showUnpublished: boolean = false,
+    @Query('showDeleted') showDeleted: boolean = false,
   ): Promise<PaginationResponseDto<PostResponseDto[]>> {
-    return this.postService.getAllPosts(page, per_page, showUnpublished);
+    return this.postService.getAllPosts(page, per_page, showDeleted, showUnpublished);
   }
 
   @Get('recent')

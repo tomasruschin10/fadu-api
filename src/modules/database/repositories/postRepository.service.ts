@@ -27,7 +27,8 @@ export class PostRepository {
     async getAll(
         page: string,
         per_page: string,
-        showDeleted: boolean = false
+        showDeleted: boolean = false,
+        showUnpublished: boolean = false,
     ): Promise<PaginationResponseDto<PostResponseDto[]>> {
         const offset = (parseInt(page) - 1) * parseInt(per_page);
         const query = this.postRepository.createQueryBuilder('p')
@@ -43,6 +44,10 @@ export class PostRepository {
 
         if (!showDeleted) {
             query.where('p.is_deleted = :isDeleted', { isDeleted: false });
+        }
+
+        if (!showUnpublished) {
+            query.where('p.is_published = :isPublished', { isPublished: true });
         }
 
         let filtersQueries: string[] = [];
