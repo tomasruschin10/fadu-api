@@ -33,19 +33,25 @@ export class ThreadRepository {
             .skip(offset)
             .take(parseInt(per_page));
 
-        if (!showUnpublished) {
-            query.where('t.is_published = :isPublished', { isPublished: true });
-        }
         let filtersQueries: string[] = [];
         let filtersValues: object = {};
 
+        if (!showUnpublished) {
+            filtersQueries.push('t.is_published = :isPublished');
+            filtersValues['isPublished'] = true;
+        }
+
+        if (filtersQueries.length > 0) {
+            query.where(filtersQueries.join(' AND '), filtersValues);
+        }
+
         const queryResult = await query.getMany();
-        const dataWithCounters = await  Promise.all(queryResult.map(async (thread) => {
+        const dataWithCounters = await Promise.all(queryResult.map(async (thread) => {
             const postTotal = await this.getPostsCount(thread);
             return {
                 ...thread,
                 postTotal,
-            }
+            };
         }));
         const data = plainToInstance(ThreadResponseDto, dataWithCounters, { excludeExtraneousValues: true });
 
