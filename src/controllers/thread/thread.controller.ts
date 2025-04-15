@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, ParseIntPipe, Req } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, ParseIntPipe, Req, ParseBoolPipe } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { ThreadService } from './thread.service';
 import { ThreadResponseDto } from './dto/thread-response.dto';
@@ -19,7 +19,7 @@ export class ThreadController {
   async getAllThreads(
     @Query('page') page: string = '1',
     @Query('per_page') per_page: string = '10',
-    @Query('showUnpublished') showUnpublished: boolean = false,
+    @Query('showUnpublished', ParseBoolPipe) showUnpublished: boolean = false,
   ): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
     return this.threadService.getAllThreads(page, per_page, showUnpublished);
   }

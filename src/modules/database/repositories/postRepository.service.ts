@@ -31,27 +31,31 @@ export class PostRepository {
         showUnpublished: boolean = false,
     ): Promise<PaginationResponseDto<PostResponseDto[]>> {
         const offset = (parseInt(page) - 1) * parseInt(per_page);
-        const query = this.postRepository.createQueryBuilder('p')
-            .leftJoinAndSelect('p.user', 'user')
-            .leftJoinAndSelect('p.thread', 'thread')
-            .leftJoinAndSelect('p.image', 'image')
-            .leftJoinAndSelect('p.comments', 'comments')
-            .leftJoinAndSelect('p.votes', 'votes')
-            .orderBy('p.is_pinned', 'DESC')
-            .addOrderBy('p.last_activity_at', 'DESC')
+        const query = this.postRepository.createQueryBuilder('t')
+            .leftJoinAndSelect('t.user', 'user')
+            .leftJoinAndSelect('t.thread', 'thread')
+            .leftJoinAndSelect('t.image', 'image')
+            .orderBy('t.is_pinned', 'DESC')
+            .addOrderBy('t.last_activity_at', 'DESC')
             .skip(offset)
             .take(parseInt(per_page));
 
+        let filtersQueries: string[] = [];
+        let filtersValues: object = {};
+
         if (!showDeleted) {
-            query.where('p.is_deleted = :isDeleted', { isDeleted: false });
+            filtersQueries.push('t.is_deleted = :isDeleted');
+            filtersValues['isDeleted'] = false;
         }
 
         if (!showUnpublished) {
-            query.where('p.is_published = :isPublished', { isPublished: true });
+            filtersQueries.push('t.is_published = :isPublished');
+            filtersValues['isPublished'] = true;
         }
 
-        let filtersQueries: string[] = [];
-        let filtersValues: object = {};
+        if (filtersQueries.length > 0) {
+            query.where(filtersQueries.join(' AND '), filtersValues);
+        }
 
         const queryResult = await query.getMany();
         const dataWithCounters = await Promise.all(queryResult.map(async (post) => {
