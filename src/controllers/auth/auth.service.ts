@@ -296,7 +296,7 @@ export class AuthService {
     await this.userRepository.update(user.id, { remember_token: token });
 
     const mailOptions = {
-      from: "muyfadu@gmail.com",
+      from: FromEmails.NoReply,
       to: email,
       subject: "Código de reinicio de contraseña",
       html: `
