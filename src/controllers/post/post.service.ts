@@ -45,9 +45,9 @@ export class PostService {
     }
   }
 
-  async getAllPosts(page:string, per_page:string, showUnpublished: boolean): Promise<PaginationResponseDto<PostResponseDto[]>> {
+  async getAllPosts(page:string, per_page:string, showDeleted:boolean, showUnpublished: boolean): Promise<PaginationResponseDto<PostResponseDto[]>> {
     try {
-      const posts = await this.postRepository.getAll(page, per_page, showUnpublished);
+      const posts = await this.postRepository.getAll(page, per_page, showDeleted, showUnpublished);
       this.logInfo('getAllPosts', `Retrieved ${posts.data.length} posts`);
       return posts;
     } catch (error) {
