@@ -89,8 +89,7 @@ export class PostService {
       if (!post) {
         throw new NotFoundException('Post not found');
       }
-      post.is_published = !post.is_published;
-      const updatedPost = await this.postRepository.update(id, post);
+      const updatedPost = await this.postRepository.updateStatus(id, !post.is_published);
       this.logInfo('togglePostStatus', `Post status toggled: ${id}`, updatedPost);
       return this.toResponseDto(updatedPost);
     } catch (error) {

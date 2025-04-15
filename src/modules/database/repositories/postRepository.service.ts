@@ -81,6 +81,11 @@ export class PostRepository {
         return await this.getById(id);
     }
 
+    async updateStatus(id: number, newStatus:boolean): Promise<Post> {
+        await this.postRepository.update(id, {is_published: newStatus});
+        return await this.getById(id);
+    }
+
     async delete(id: number): Promise<void> {
         await this.postRepository.delete(id);
     }
