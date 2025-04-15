@@ -34,6 +34,8 @@ export class PostRepository {
             .leftJoinAndSelect('p.user', 'user')
             .leftJoinAndSelect('p.thread', 'thread')
             .leftJoinAndSelect('p.image', 'image')
+            .leftJoinAndSelect('p.comments', 'comments')
+            .leftJoinAndSelect('p.votes', 'votes')
             .orderBy('p.is_pinned', 'DESC')
             .addOrderBy('p.last_activity_at', 'DESC')
             .skip(offset)
