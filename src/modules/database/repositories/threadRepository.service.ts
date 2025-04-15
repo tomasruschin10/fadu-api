@@ -58,10 +58,10 @@ export class ThreadRepository {
         if (!thread) {
             throw NotFoundException
         }
-        const postsTotal = await this.getPostsCount(thread);
+        const postTotal = await this.getPostsCount(thread);
         return {
             ...thread,
-            postsTotal,
+            postTotal,
         }
     }
 
