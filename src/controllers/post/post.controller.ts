@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req, ParseBoolPipe } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { PostService } from './post.service';
 import { PayloadPost } from './interfaces/post.interface';
@@ -26,10 +26,10 @@ export class PostController {
   async getAllPosts(
     @Query('page') page: string = '1',
     @Query('per_page') per_page: string = '10',
-    @Query('showUnpublished') showUnpublished: boolean = false,
-    @Query('showDeleted') showDeleted: boolean = false,
+    @Query('showUnpublished', ParseBoolPipe) showUnpublished: boolean = false,
+    @Query('showDeleted') showDeleted: string = "false",
   ): Promise<PaginationResponseDto<PostResponseDto[]>> {
-    return this.postService.getAllPosts(page, per_page, showDeleted, showUnpublished);
+    return this.postService.getAllPosts(page, per_page, Boolean(showDeleted && showDeleted !== 'false'), showUnpublished);
   }
 
   @Get('recent')

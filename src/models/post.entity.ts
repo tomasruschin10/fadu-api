@@ -5,6 +5,7 @@ import { Vote } from './vote.entity';
 import { Moment } from 'moment';
 import { Thread } from './thread.entity';
 import { Image } from './image.entity';
+import { getRepository } from 'typeorm';
 
 @Entity({ name: 'posts' })
 export class Post {
@@ -66,13 +67,33 @@ export class Post {
   async commentsCount(): Promise<number> {
     if (Array.isArray(this.comments)) {
       // Si los comentarios ya están cargados, filtramos y contamos en memoria
-      return Promise.resolve(this.comments.filter(comment => !comment.is_deleted).length);
+      return this.comments.filter(comment => !comment.is_deleted).length;
+    } else {
+      // Si los comentarios no están cargados, hacemos una consulta a la base de datos
+      const commentRepository = getRepository(Comment);
+      return await commentRepository.count({
+        where: {
+          post: { id: this.id },
+          is_deleted: false
+        }
+      });
     }
-    return 0
   }
 
   async votesCount(): Promise<number> {
-    const votes = await this.votes;
-    return votes.reduce((sum, vote) => sum + vote.vote_type, 0);
+    if (Array.isArray(this.votes)) {
+      // Si los votos ya están cargados, calculamos la suma en memoria
+      return this.votes.reduce((sum, vote) => sum + vote.vote_type, 0);
+    } else {
+      // Si los votos no están cargados, hacemos una consulta a la base de datos
+      const voteRepository = getRepository(Vote);
+      const result = await voteRepository
+        .createQueryBuilder('vote')
+        .select('SUM(vote.vote_type)', 'sum')
+        .where('vote.post_id = :postId', { postId: this.id })
+        .getRawOne();
+      
+      return result.sum || 0;
+    }
   }
 }
