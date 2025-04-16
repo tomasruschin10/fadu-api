@@ -2,6 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, OneToMany, CreateDateColumn, Up
 import { Post } from './post.entity';
 import { Moment } from 'moment';
 import { User } from './user.entity';
+import { Career } from './career.entity';
 
 @Entity({ name: 'threads' })
 export class Thread {
@@ -38,6 +39,13 @@ export class Thread {
 
   @Column({ default: false })
   is_published: boolean;
+
+  @Column({ nullable: true, default: null })
+  career_id: number;
+
+  @ManyToOne(() => Career, career => career.threads, { nullable: true })
+  @JoinColumn({ name: 'career_id' })
+  career: Career;
 
   // Método para cálculo dinámico de posts
   async postsCount(): Promise<number> {

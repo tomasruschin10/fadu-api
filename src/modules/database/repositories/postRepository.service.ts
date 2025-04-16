@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { Repository } from "typeorm";
+import { Brackets, Repository } from "typeorm";
 import { Post } from 'src/models/post.entity';
 import { PayloadPost } from 'src/controllers/post/interfaces/post.interface';
 import { UserRepository } from './userRepository.service';
@@ -126,13 +126,24 @@ export class PostRepository {
         await this.postRepository.update(id, { last_activity_at: new Date() });
     }
 
-    async getRecentPosts(limit: number = 10): Promise<Post[]> {
-        return await this.postRepository.find({
-            where: { is_deleted: false, is_published: true },
-            relations: ['user', 'thread', 'comments', 'votes', 'image'],
-            order: { created_at: 'DESC' },
-            take: limit
-        });
+    async getRecentPosts(limit: number = 10, career_id: number | null): Promise<Post[]> {
+        console.log(career_id)
+        return await this.postRepository.createQueryBuilder('post')
+            .leftJoinAndSelect('post.user', 'user')
+            .leftJoinAndSelect('post.thread', 'thread')
+            .leftJoinAndSelect('post.comments', 'comments')
+            .leftJoinAndSelect('post.votes', 'votes')
+            .leftJoinAndSelect('post.image', 'image')
+            .where('post.is_deleted = :isDeleted', { isDeleted: false })
+            .andWhere('post.is_published = :isPublished', { isPublished: true })
+            .andWhere(new Brackets(qb => {
+                qb.where('thread.career_id IS NULL')
+                    .orWhere('thread.career_id = :career_id', { career_id });
+            }))
+            .andWhere('thread.is_published = :isPublished', { isPublished: true })
+            .orderBy('post.created_at', 'DESC')
+            .take(limit)
+            .getMany();
     }
 
     async countPostsByThreadId(threadId: number): Promise<number> {

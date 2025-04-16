@@ -163,9 +163,10 @@ export class PostService {
     }
   }
 
-  async getRecentPosts(limit: number = 10): Promise<PostResponseDto[]> {
+  async getRecentPosts(limit: number = 10, userId: number): Promise<PostResponseDto[]> {
     try {
-      const recentPosts = await this.postRepository.getRecentPosts(limit);
+      const career_id = await this.getCareerUser(userId);
+      const recentPosts = await this.postRepository.getRecentPosts(limit, career_id);
       this.logInfo('getRecentPosts', `Retrieved ${recentPosts.length} recent posts`);
       const postWithcounters = await this.addCountersToPosts(recentPosts);
       return postWithcounters.map(post => this.toResponseDto(post));
@@ -199,5 +200,14 @@ export class PostService {
 
   private toResponseDto(post: Post | PostWithCounters): PostResponseDto {
     return plainToClass(PostResponseDto, post, { excludeExtraneousValues: true });
+  }
+
+  private async getCareerUser(userId:number):Promise<null | number> {
+    const data = await this.userRepository.findById(userId);
+    const careerId = data.career_id;
+    if (data.userRole[0] && data.userRole[0].role_id !== 2) {
+      return null;
+    }
+    return careerId;
   }
 }
