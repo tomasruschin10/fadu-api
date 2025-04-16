@@ -3,6 +3,7 @@ import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateCol
 import { Moment } from 'moment';
 import { Image } from './image.entity';
 import { Event } from './event.entity';
+import { Thread } from './thread.entity';
 
 @Entity({name:'careers'})
 export class Career {
@@ -34,4 +35,7 @@ export class Career {
 
   @OneToMany(() => Event, event => event.career)
   events: Event[];
+
+  @OneToMany(() => Thread, thread => thread.career)
+  threads: Thread[];
 }
