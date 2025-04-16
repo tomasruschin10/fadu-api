@@ -29,6 +29,7 @@ export class ThreadRepository {
         const query = this.threadRepository.createQueryBuilder('t')
             .leftJoinAndSelect('t.moderator', 'moderator')
             .leftJoinAndSelect('t.user', 'user')
+            .leftJoinAndSelect('t.career', 'career')
             .orderBy('t.created_at', 'ASC')
             .skip(offset)
             .take(parseInt(per_page));
@@ -60,7 +61,7 @@ export class ThreadRepository {
     }
 
     async getById(id: number): Promise<ThreadWithCounters> {
-        const thread = await this.threadRepository.findOne({ where: { id }, relations: ['moderator', 'user'] });
+        const thread = await this.threadRepository.findOne({ where: { id }, relations: ['moderator', 'user', 'career'] });
         if (!thread) {
             throw NotFoundException
         }

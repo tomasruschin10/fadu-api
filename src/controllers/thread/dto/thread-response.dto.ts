@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { Moment } from 'moment';
+import { careerDto } from 'src/controllers/career/dto/CareerDto.dto';
 import { userDto } from 'src/controllers/user/dto/UserDto.dto';
 
 export class ThreadResponseDto {
@@ -40,4 +41,9 @@ export class ThreadResponseDto {
   @Expose()
   @Type(() => userDto)
   user?: userDto;
+
+  @ApiProperty()
+  @Expose()
+  @Type(() => careerDto)
+  career?: careerDto;
 }

@@ -1,10 +1,12 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 import { ThreadRepository } from 'src/modules/database/repositories/threadRepository.service';
 import { ThreadResponseDto } from './dto/thread-response.dto';
 import { PayloadThread, ThreadWithCounters } from './interfaces/thread.interface';
 import { plainToClass } from 'class-transformer';
 import { Thread } from 'src/models/thread.entity';
+import { CareerService } from '../career/career.service';
+import { CareerRepository } from 'src/modules/database/repositories/careerRepository.service';
 
 @Injectable()
 export class ThreadService {
@@ -12,6 +14,7 @@ export class ThreadService {
 
   constructor(
     private readonly threadRepository: ThreadRepository,
+    private readonly careerRespository: CareerRepository,
   ) {}
 
   private logInfo(method: string, message: string, data?: any) {
@@ -46,6 +49,9 @@ export class ThreadService {
 
   async createThread(threadData: PayloadThread): Promise<ThreadResponseDto> {
     try {
+      if (threadData.career_id) {
+        await this.careerRespository.getById(threadData.career_id);
+      }
       const newThread = await this.threadRepository.create(threadData);
       this.logInfo('createThread', 'Thread created successfully', newThread);
       return this.toResponseDto(newThread);
