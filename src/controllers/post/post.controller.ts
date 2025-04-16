@@ -36,8 +36,8 @@ export class PostController {
   @ApiOperation({ summary: 'Get recent posts' })
   @ApiQuery({ name: 'limit', required: false, type: 'number' })
   @ApiResponse({ status: 200, description: 'Return recent posts.', type: [PostResponseDto] })
-  async getRecentPosts(@Query('limit') limit: number = 10): Promise<PostResponseDto[]> {
-    return this.postService.getRecentPosts(limit);
+  async getRecentPosts(@Query('limit') limit: number = 10, @Req() req): Promise<PostResponseDto[]> {
+    return this.postService.getRecentPosts(limit, req.user.userId);
   }
 
   @Get('pinned')

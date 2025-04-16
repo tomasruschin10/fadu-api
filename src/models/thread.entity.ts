@@ -40,7 +40,7 @@ export class Thread {
   @Column({ default: false })
   is_published: boolean;
 
-  @Column()
+  @Column({ nullable: true, default: null })
   career_id: number;
 
   @ManyToOne(() => Career, career => career.threads, { nullable: true })
