@@ -60,6 +60,47 @@ export class ThreadRepository {
         return await this.sharedService.formatPagination<ThreadResponseDto>(page, per_page, data, this.threadRepository, filters);
     }
 
+    async getAllThreadsForUser(
+        page: string,
+        per_page: string,
+        career_id: number,
+    ): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
+        const offset = (parseInt(page) - 1) * parseInt(per_page);
+        const query = this.threadRepository.createQueryBuilder('t')
+            .leftJoinAndSelect('t.moderator', 'moderator')
+            .leftJoinAndSelect('t.user', 'user')
+            .leftJoinAndSelect('t.career', 'career')
+            .orderBy('t.created_at', 'ASC')
+            .skip(offset)
+            .take(parseInt(per_page));
+
+        let filtersQueries: string[] = [];
+        let filtersValues: object = {};
+
+        filtersQueries.push('t.is_published = :isPublished');
+        filtersValues['isPublished'] = true;
+
+        filtersQueries.push('t.career_id = :career_id OR t.career_id IS NULL');
+        filtersValues['career_id'] = career_id;
+
+        if (filtersQueries.length > 0) {
+            query.where(filtersQueries.join(' AND '), filtersValues);
+        }
+
+        const queryResult = await query.getMany();
+        const dataWithCounters = await Promise.all(queryResult.map(async (thread) => {
+            const postTotal = await this.getPostsCount(thread);
+            return {
+                ...thread,
+                postTotal,
+            };
+        }));
+        const data = plainToInstance(ThreadResponseDto, dataWithCounters, { excludeExtraneousValues: true });
+
+        const filters = { filtersQueries, filtersValues };
+        return await this.sharedService.formatPagination<ThreadResponseDto>(page, per_page, data, this.threadRepository, filters);
+    }
+
     async getById(id: number): Promise<ThreadWithCounters> {
         const thread = await this.threadRepository.findOne({ where: { id }, relations: ['moderator', 'user', 'career'] });
         if (!thread) {
