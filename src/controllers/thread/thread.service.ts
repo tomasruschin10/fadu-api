@@ -65,6 +65,9 @@ export class ThreadService {
     try {
       if (threadData.career_id) {
         await this.careerRespository.getById(threadData.career_id);
+      } else {
+        const career = await this.getCareerUser(threadData.user_id);
+        threadData.career_id = career;
       }
       const newThread = await this.threadRepository.create(threadData);
       this.logInfo('createThread', 'Thread created successfully', newThread);
