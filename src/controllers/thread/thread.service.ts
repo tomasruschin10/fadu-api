@@ -5,7 +5,6 @@ import { ThreadResponseDto } from './dto/thread-response.dto';
 import { PayloadThread, ThreadWithCounters } from './interfaces/thread.interface';
 import { plainToClass } from 'class-transformer';
 import { Thread } from 'src/models/thread.entity';
-import { CareerService } from '../career/career.service';
 import { CareerRepository } from 'src/modules/database/repositories/careerRepository.service';
 import { UserRepository } from 'src/modules/database/repositories/userRepository.service';
 
