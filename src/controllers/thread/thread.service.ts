@@ -7,6 +7,7 @@ import { plainToClass } from 'class-transformer';
 import { Thread } from 'src/models/thread.entity';
 import { CareerService } from '../career/career.service';
 import { CareerRepository } from 'src/modules/database/repositories/careerRepository.service';
+import { UserRepository } from 'src/modules/database/repositories/userRepository.service';
 
 @Injectable()
 export class ThreadService {
@@ -15,6 +16,7 @@ export class ThreadService {
   constructor(
     private readonly threadRepository: ThreadRepository,
     private readonly careerRespository: CareerRepository,
+    private readonly userRepository: UserRepository,
   ) {}
 
   private logInfo(method: string, message: string, data?: any) {
@@ -32,6 +34,18 @@ export class ThreadService {
       return result;
     } catch (error) {
       this.logError('getAllThreads', 'Error retrieving threads', error);
+      throw error;
+    }
+  }
+
+  async getAllThreadsForUser(page:string, per_page: string, user_id: number): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
+    try {
+      const carrer_id = await this.getCareerUser(user_id);
+      const result = await this.threadRepository.getAllThreadsForUser(page, per_page, carrer_id);
+      this.logInfo('getAllThreadsForUser', `Threads retrieved successfully for user: ${user_id}`, result);
+      return result;
+    } catch (error) {
+      this.logError('getAllThreadsForUser', `Error retrieving threads for user: ${user_id}`, error);
       throw error;
     }
   }
@@ -101,5 +115,14 @@ export class ThreadService {
 
   private toResponseDto(thread: Thread | ThreadWithCounters): ThreadResponseDto {
     return plainToClass(ThreadResponseDto, thread, { excludeExtraneousValues: true, });
+  }
+
+  private async getCareerUser(userId:number):Promise<null | number> {
+    const data = await this.userRepository.findById(userId);
+    const careerId = data.career_id;
+    if (data.userRole[0] && data.userRole[0].role_id !== 2) {
+      return null;
+    }
+    return careerId;
   }
 }
