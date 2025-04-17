@@ -24,6 +24,18 @@ export class ThreadController {
     return this.threadService.getAllThreads(page, per_page, showUnpublished);
   }
 
+  @Get('user')
+  @ApiOperation({ summary: 'Get all threads' })
+  @ApiResponse({ status: 200, description: 'Return all threads.', type: PaginationResponseDto })
+  async getAllThreadsForUser(
+    @Query('page') page: string = '1',
+    @Query('per_page') per_page: string = '10',
+    @Req() req
+  ): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
+    const userId = req.user.userId;
+    return this.threadService.getAllThreadsForUser(page, per_page, +userId);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a thread by id' })
   @ApiResponse({ status: 200, description: 'Return a thread.', type: ThreadResponseDto })
