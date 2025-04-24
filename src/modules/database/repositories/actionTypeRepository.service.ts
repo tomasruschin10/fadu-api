@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ActionType } from 'src/models/action-type.entity';
+import { PayloadActionType } from 'src/controllers/actionType/interfaces/actionType.interface';
 
 @Injectable()
 export class ActionTypeRepository {
@@ -10,7 +11,7 @@ export class ActionTypeRepository {
     private actionTypeRepository: Repository<ActionType>,
   ) {}
 
-  async create(data: Partial<ActionType>): Promise<ActionType> {
+  async create(data: PayloadActionType): Promise<ActionType> {
     const actionType = this.actionTypeRepository.create(data);
     return await this.actionTypeRepository.save(actionType);
   }
@@ -23,7 +24,7 @@ export class ActionTypeRepository {
     return await this.actionTypeRepository.findOne(id);
   }
 
-  async update(id: number, data: Partial<ActionType>): Promise<ActionType> {
+  async update(id: number, data: PayloadActionType): Promise<ActionType> {
     await this.actionTypeRepository.update(id, data);
     return await this.actionTypeRepository.findOne(id);
   }

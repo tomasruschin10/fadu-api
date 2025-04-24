@@ -34,6 +34,7 @@ import { PostsModule } from "src/controllers/post/post.module";
 import { CommentsModule } from "src/controllers/comment/comment.module";
 import { VotesModule } from "src/controllers/vote/vote.module";
 import { SeederModule } from "src/controllers/seeder/seeder.module";
+import { ActionTypeModule } from "src/controllers/actionType/actionType.module";
 
 export const controllers = [
   AuthModule,
@@ -72,4 +73,5 @@ export const controllers = [
   CommentsModule,
   VotesModule,
   SeederModule,
+  ActionTypeModule,
 ];

@@ -35,6 +35,9 @@ import { ThreadRepository } from 'src/modules/database/repositories/threadReposi
 import { PostRepository } from 'src/modules/database/repositories/postRepository.service';
 import { CommentRepository } from 'src/modules/database/repositories/commentRepository.service';
 import { VoteRepository } from 'src/modules/database/repositories/voteRepository.service';
+import { ActionRepository } from 'src/modules/database/repositories/actionRepository.service';
+import { ActionTypeRepository } from 'src/modules/database/repositories/actionTypeRepository.service';
+import { UserActionRepository } from 'src/modules/database/repositories/userActionRepository.service';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -72,5 +75,8 @@ export const repositories = [
     ThreadRepository,
     PostRepository,
     CommentRepository,
-    VoteRepository
+    VoteRepository,
+    ActionRepository,
+    ActionTypeRepository,
+    UserActionRepository,
 ]
