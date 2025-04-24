@@ -33,6 +33,10 @@ import { ThreadsModule } from "src/controllers/thread/thread.module";
 import { PostsModule } from "src/controllers/post/post.module";
 import { CommentsModule } from "src/controllers/comment/comment.module";
 import { VotesModule } from "src/controllers/vote/vote.module";
+import { SeederModule } from "src/controllers/seeder/seeder.module";
+import { ActionTypeModule } from "src/controllers/actionType/actionType.module";
+import { ActionModule } from "src/controllers/action/action.module";
+import { UserActionModule } from "src/controllers/userAction/userAction.module";
 
 export const controllers = [
   AuthModule,
@@ -70,4 +74,8 @@ export const controllers = [
   PostsModule,
   CommentsModule,
   VotesModule,
+  SeederModule,
+  ActionTypeModule,
+  ActionModule,
+  UserActionModule,
 ];

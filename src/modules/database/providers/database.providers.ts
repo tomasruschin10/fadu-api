@@ -37,6 +37,9 @@ import { Post } from 'src/models/post.entity';
 import { Comment } from 'src/models/comment.entity';
 import { Vote } from 'src/models/vote.entity';
 import { Thread } from 'src/models/thread.entity';
+import { Action } from 'src/models/action.entity';
+import { UserAction } from 'src/models/user-action.entity';
+import { ActionType } from 'src/models/action-type.entity';
 
 export const databaseProviders = [ 
   {
@@ -222,6 +225,21 @@ export const databaseProviders = [
   {
     provide: 'THREAD_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(Thread),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'ACTIONS_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(Action),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'ACTIONS_USER_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(UserAction),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'ACTIONS_TYPE_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(ActionType),
     inject: ['DbConnectionToken'],
   },
 ];
