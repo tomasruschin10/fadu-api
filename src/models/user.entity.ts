@@ -20,6 +20,7 @@ import { Vote } from "./vote.entity";
 import { Post } from "./post.entity";
 import { Comment } from "./comment.entity";
 import { Thread } from "./thread.entity";
+import { UserAction } from './user-action.entity';
 
 @Entity({ name: "users" })
 export class User {
@@ -160,6 +161,9 @@ export class User {
 
   @OneToMany(() => Thread, thread => thread.user)
   createdThreads: Thread[];
+
+  @OneToMany(() => UserAction, userAction => userAction.user)
+  userActions: UserAction[];
 
   // Custom attribute
   get opinionCount(): number {
