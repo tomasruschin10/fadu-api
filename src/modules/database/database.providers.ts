@@ -37,6 +37,9 @@ import { Thread } from 'src/models/thread.entity';
 import { Post } from 'src/models/post.entity';
 import { Comment } from 'src/models/comment.entity';
 import { Vote } from 'src/models/vote.entity';
+import { Action } from 'src/models/action.entity';
+import { UserAction } from 'src/models/user-action.entity';
+import { ActionType } from 'src/models/action-type.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -93,7 +96,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       Feedback, Notice, Notification, OfferCategory, Offer, SubjectCategory,
       Subject, UserSubject, ExtraScore, ResourceCategory, Resource,
       Balance, Opinion, Tag, OpinionTag, OpinionAnswer, LostObject, Config, GeneralNotification, SubjectParent, Reward, RewardRequest, ScheduledPushNotification, ReferralHistory,
-      Event, Thread, Post, Comment, Vote
+      Event, Thread, Post, Comment, Vote, Action, UserAction, ActionType,
     ]
   });
 

@@ -11,6 +11,9 @@ export class Notice {
   @Column()
   name: string;
 
+  @Column('text')
+  url: string;
+
   @Column()
   image_id: number;
 
