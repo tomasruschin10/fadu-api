@@ -2,6 +2,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { UserAction } from 'src/models/user-action.entity';
 import { PayloadUserAction } from 'src/controllers/userAction/interfaces/userAction.interface';
+import { ActionTypeEnum } from 'src/controllers/actionType/ActionType.enum';
 
 @Injectable()
 export class UserActionRepository {
@@ -42,11 +43,24 @@ export class UserActionRepository {
     }
   }
 
-  async findByUserId(userId: number): Promise<UserAction[]> {
-    return await this.userActionRepository.find({
-      where: { user_id: userId },
-      relations: ['action']
-    });
+  async findByUserId(
+    userId: number, 
+    action_type_id?: number, 
+    order: 'ASC' | 'DESC' = 'DESC', 
+    limit = 10
+  ): Promise<UserAction[]> {
+    const queryBuilder = this.userActionRepository.createQueryBuilder('userAction')
+      .leftJoinAndSelect('userAction.action', 'action')
+      .where('userAction.user_id = :userId', { userId });
+
+    if (action_type_id) {
+      queryBuilder.andWhere('action.action_type_id = :action_type_id', { action_type_id: action_type_id });
+    }
+
+    return await queryBuilder
+      .orderBy('userAction.created_at', order)
+      .take(limit)
+      .getMany();
   }
 
   async findByActionId(actionId: number): Promise<UserAction[]> {
