@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ActionType } from 'src/models/action-type.entity';
 import { PayloadActionType } from 'src/controllers/actionType/interfaces/actionType.interface';
+import { ActionTypeEnum } from 'src/controllers/actionType/ActionType.enum';
 
 @Injectable()
 export class ActionTypeRepository {
@@ -18,6 +19,10 @@ export class ActionTypeRepository {
 
   async findAll(): Promise<ActionType[]> {
     return await this.actionTypeRepository.find();
+  }
+
+  async findByName(name: keyof typeof ActionTypeEnum): Promise<ActionType> {
+    return await this.actionTypeRepository.findOne({ where: { type: name } });
   }
 
   async findById(id: number): Promise<ActionType> {
