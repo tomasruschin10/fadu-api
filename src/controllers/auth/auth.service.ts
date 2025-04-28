@@ -19,6 +19,8 @@ import * as crypto from "crypto";
 import * as nodemailer from "nodemailer";
 import { EmailService } from "../email/email.service";
 import { FromEmails } from "../email/fromEmails.enum";
+import { UserActionService } from "../userAction/userAction.service";
+import { ActionTypeEnum } from "../actionType/ActionType.enum";
 
 @Injectable()
 export class AuthService {
@@ -32,19 +34,55 @@ export class AuthService {
     private mailPasswordHtml: MailPasswordHtml,
     private mailPasswordCodeHtml: MailPasswordCodeHtml,
     private firestorageService: FirestorageService,
-    private emailService: EmailService
+    private emailService: EmailService,
+    private userActionService: UserActionService
   ) { }
 
-  async login(userOrEmail: string, password: string) {
-    const user = await this.userRepository.findUsername(userOrEmail);
-    if (!!user) {
-      const validatePass = await bcrytp.compare(password, user.password);
-      if (validatePass) {
-        return user;
-      }
-    }
-    return false;
+  private logInfo(method: string, message: string, data?: any) {
+    const logMessage = `
+[INFO] ${method}
+${message}
+${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
+----------------------------------------`;
+    this.logger.log(logMessage);
   }
+  
+    async login(userOrEmail: string, password: string) {
+      this.logInfo('login', 'Attempting user login', { userOrEmail });
+
+      const user = await this.userRepository.findUsername(userOrEmail);
+      if (!user) {
+        this.logInfo('login', 'Login failed: User not found', { userOrEmail });
+        return false;
+      }
+
+      const validatePass = await bcrytp.compare(password, user.password);
+      if (!validatePass) {
+        this.logInfo('login', 'Login failed: Invalid password', { userId: user.id });
+        return false;
+      }
+
+      const loginAction = await this.userActionService.checkAndCreateAction(ActionTypeEnum.LOGIN, user.id);
+      this.logInfo('login', 'Login action processed', {
+        userId: user.id,
+        actionCreated: loginAction.created,
+        actionDetails: loginAction.created ? loginAction.action : loginAction.message
+      });
+
+      const loginStreakAction = await this.userActionService.checkAndCreateAction(ActionTypeEnum.LOGIN_STREAK_5_DAYS, user.id);
+      this.logInfo('login', 'Login streak action processed', {
+        userId: user.id,
+        actionCreated: loginStreakAction.created,
+        actionDetails: loginStreakAction.created ? loginStreakAction.action : loginStreakAction.message
+      });
+
+      this.logInfo('login', 'User logged in successfully', {
+        userId: user.id,
+        email: user.email
+      });
+
+      return user;
+    }
   async loginUsername(userOrEmail: string) {
     const user = await this.userRepository.findUsername(userOrEmail);
     if (!!user) {
