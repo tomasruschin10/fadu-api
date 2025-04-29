@@ -37,6 +37,7 @@ export class OpinionService {
 
     await this.createActivity(opinion, user_id);
     await this.UserActionService.checkAndCreateAction("ADD_OPINION", opinion.student_id)
+    await this.UserActionService.checkAndCreateAction("ACHIEVE_10_OPINIONS", opinion.student_id);
 
     return opinion;
   }

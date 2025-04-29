@@ -133,6 +133,8 @@ export class UserActionService {
           return await this.checkLogin(userId);
         case "LOGIN_STREAK_5_DAYS":
           return await this.checkStreak(userId);
+        case "ACHIEVE_10_OPINIONS":
+          return await this.checkOpinionStreak(userId);
         default:
           return true;
       }
@@ -178,7 +180,21 @@ export class UserActionService {
   
       const consecutiveDays = this.countConsecutiveDays(actionsSinceLastStreak.length > 0 ? actionsSinceLastStreak : loginActions);
       return consecutiveDays >= 5;
-  }
+    }
+
+    private async checkOpinionStreak(userId: number): Promise<boolean> {
+      const actionTypeOpinionStreak = await this.getActionType("ACHIEVE_10_OPINIONS");
+      if (!actionTypeOpinionStreak || actionTypeOpinionStreak.is_active === false) {
+        return false;
+      }
+      const streakActions = await this.userActionRepository.findByUserId(userId, actionTypeOpinionStreak.id, "DESC", 1);
+      if (streakActions.length > 0) {
+        return false;
+      }
+      const actionTypeOpinion = await this.getActionType("ADD_OPINION");
+      const opinionActions = await this.userActionRepository.findByUserId(userId, actionTypeOpinion.id, "DESC", 10);
+      return opinionActions.length >= 10;
+    }
 
   private async getActionType(type: keyof typeof ActionTypeEnum): Promise<ActionType> {
     return this.actionTypeRepository.findByName(type);
