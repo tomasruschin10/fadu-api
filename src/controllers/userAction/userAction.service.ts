@@ -130,48 +130,54 @@ export class UserActionService {
   private async checkAction(type: keyof typeof ActionTypeEnum, userId: number): Promise<boolean> {
     switch (type) {
       case "LOGIN":
-        const actionTypeLogin = await this.getActionType(type);
-        if (!actionTypeLogin || actionTypeLogin.is_active === false) {
-          return false;
-        }
-        const userActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
-        const today = moment().startOf('day');
-
-        const alreadyLoggedInToday = userActions.length > 0 && moment(userActions[0].created_at).isSame(today, 'day')
-
-        // Check if the last login was today
-        if (alreadyLoggedInToday) {
-          return false;
-        }
-
-        return true;
-
-      case "LOGIN_STREAK_5_DAYS":
-        const actionTypeLoginStreak = await this.getActionType(type);
-        if (!actionTypeLoginStreak || actionTypeLoginStreak.is_active === false) {
-          return false;
-        }
-        const actionTypeLogin2 = await this.getActionType("LOGIN");
-        const loginActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin2.id, "DESC", 5);
-        const streakActions = await this.userActionRepository.findByUserId(userId, actionTypeLoginStreak.id, "DESC", 1);
-
-        if (streakActions.length > 0 && moment(streakActions[0].created_at).isSame(moment().startOf('day'), 'day')) {
-          return false;
-        }
-
-        let actionsSinceLastStreak = []
-
-        if (streakActions.length > 0) {
-          const lastStreakDate = moment(streakActions[0].created_at).startOf('day');
-          actionsSinceLastStreak = loginActions.filter(action => moment(action.created_at).isAfter(lastStreakDate, 'day'));
-        }
-
-        const consecutiveDays = this.countConsecutiveDays(actionsSinceLastStreak.length > 0 ? actionsSinceLastStreak : loginActions);
-        return consecutiveDays >= 5;
-
-      default:
-        return true;
+          return await this.checkLogin(userId);
+        case "LOGIN_STREAK_5_DAYS":
+          return await this.checkStreak(userId);
+        default:
+          return true;
+      }
     }
+  
+    private async checkLogin(userId: number): Promise<boolean> {
+      const actionTypeLogin = await this.getActionType("LOGIN");
+      if (!actionTypeLogin || actionTypeLogin.is_active === false) {
+        return false;
+      }
+      const userActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
+      const today = moment().startOf('day');
+  
+      const alreadyLoggedInToday = userActions.length > 0 && moment(userActions[0].created_at).isSame(today, 'day')
+  
+      // Check if the last login was today
+      if (alreadyLoggedInToday) {
+        return false;
+      }
+  
+      return true;
+    }
+  
+    private async checkStreak(userId: number): Promise<boolean> {
+      const actionTypeLoginStreak = await this.getActionType("LOGIN_STREAK_5_DAYS");
+      if (!actionTypeLoginStreak || actionTypeLoginStreak.is_active === false) {
+        return false;
+      }
+      const actionTypeLogin = await this.getActionType("LOGIN");
+      const loginActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
+      const streakActions = await this.userActionRepository.findByUserId(userId, actionTypeLoginStreak.id, "DESC", 1);
+  
+      if (streakActions.length > 0 && moment(streakActions[0].created_at).isSame(moment().startOf('day'), 'day')) {
+        return false;
+      }
+  
+      let actionsSinceLastStreak = []
+  
+      if (streakActions.length > 0) {
+        const lastStreakDate = moment(streakActions[0].created_at).startOf('day');
+        actionsSinceLastStreak = loginActions.filter(action => moment(action.created_at).isAfter(lastStreakDate, 'day'));
+      }
+  
+      const consecutiveDays = this.countConsecutiveDays(actionsSinceLastStreak.length > 0 ? actionsSinceLastStreak : loginActions);
+      return consecutiveDays >= 5;
   }
 
   private async getActionType(type: keyof typeof ActionTypeEnum): Promise<ActionType> {

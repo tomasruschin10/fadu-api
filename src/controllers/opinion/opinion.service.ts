@@ -9,6 +9,7 @@ import { OpinionTagRepository } from "src/modules/database/repositories/opinionT
 import { SubjectRepository } from "src/modules/database/repositories/subjectRepository.service";
 import { TagRepository } from "src/modules/database/repositories/tagRepository.service";
 import { OpinionRepository } from "../../modules/database/repositories/opinionRepository.service";
+import { UserActionService } from "../userAction/userAction.service";
 @Injectable()
 export class OpinionService {
   constructor(
@@ -16,7 +17,8 @@ export class OpinionService {
     private readonly opinionTagRepository: OpinionTagRepository,
     private readonly tagRepository: TagRepository,
     private readonly activityRepository: ActivityRepository,
-    private readonly subjectRepository: SubjectRepository
+    private readonly subjectRepository: SubjectRepository,
+    private readonly UserActionService: UserActionService,
   ) {}
 
   async create(request: any, user_id: any) {
@@ -34,6 +36,7 @@ export class OpinionService {
     opinion = await this.opinionRepository.getById(opinion.id);
 
     await this.createActivity(opinion, user_id);
+    await this.UserActionService.checkAndCreateAction("ADD_OPINION", opinion.student_id)
 
     return opinion;
   }
