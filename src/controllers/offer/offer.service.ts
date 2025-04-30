@@ -3,18 +3,22 @@ import {
   Injectable,
   HttpException,
   BadRequestException,
+  Inject,
+  forwardRef,
 } from "@nestjs/common";
 import { ImageRepository } from "src/modules/database/repositories/imageRepository.service";
 import { OfferRepository } from "../../modules/database/repositories/offerRepository.service";
 import { FirestorageService } from "../firestorage/firestorage.service";
 import { Offer } from "src/models/offer.entity";
+import { UserActionService } from "../userAction/userAction.service";
 
 @Injectable()
 export class OfferService {
   constructor(
     private readonly offerRepository: OfferRepository,
     private readonly imageRepository: ImageRepository,
-    private firestorageService: FirestorageService
+    private firestorageService: FirestorageService,
+    private readonly userActionService: UserActionService,
   ) {}
 
   async create(request: any, files) {
@@ -72,6 +76,7 @@ export class OfferService {
 
     const offer = await this.offerRepository.create(data, images);
     if (!offer) throw new BadRequestException(["incorrect data"]);
+    await this.userActionService.checkAndCreateAction('UPLOAD_RESOURCE', request.userId);
     return await this.getById(offer.id);
   }
   

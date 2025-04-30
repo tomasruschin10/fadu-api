@@ -1,25 +1,25 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { UserAction } from 'src/models/user-action.entity';
 import { PayloadUserAction } from 'src/controllers/userAction/interfaces/userAction.interface';
 import { plainToClass } from 'class-transformer';
 import { UserActionRepository } from 'src/modules/database/repositories/userActionRepository.service';
 import { UserActionResponseDto } from './dto/userAction.dto';
 import { ActionTypeEnum } from '../actionType/ActionType.enum';
-import { UserService } from '../user/user.service';
-import { ActionService } from '../action/action.service';
 import * as moment from 'moment-timezone';
 import { ActionTypeRepository } from 'src/modules/database/repositories/actionTypeRepository.service';
 import { ActionType } from 'src/models/action-type.entity';
 import { WinstonLogger } from '@payk/nestjs-winston';
+import { UserRepository } from 'src/modules/database/repositories/userRepository.service';
+import { ActionRepository } from 'src/modules/database/repositories/actionRepository.service';
 
 @Injectable()
 export class UserActionService {
   private readonly logger = new WinstonLogger(UserActionService.name);
   constructor(
-    private readonly userActionRepository: UserActionRepository,
-    private readonly userService: UserService,
-    private readonly actionService: ActionService,
-    private readonly actionTypeRepository: ActionTypeRepository,
+    private userActionRepository: UserActionRepository,
+    private userRepository: UserRepository,
+    private actionRepository: ActionRepository,
+    private actionTypeRepository: ActionTypeRepository,
   ) {}
 
     private logError(method: string, message: string, error?: any, context?: any) {
@@ -76,7 +76,7 @@ export class UserActionService {
   }
 
   private async addActionToUser(type: keyof typeof ActionTypeEnum, userId: number): Promise<UserActionResponseDto | null> {
-    const user = await this.userService.findById(userId);
+    const user = await this.userRepository.findById(userId);
     if (!user) {
       this.logError(
         'addActionToUser',
@@ -87,7 +87,7 @@ export class UserActionService {
       return null;
     }
 
-    const action = await this.actionService.getActionByActionTypeName(type);
+    const action = await this.actionRepository.findByActionTypeName(type);
     if (!action) {
       this.logError(
         'addActionToUser',
@@ -130,49 +130,71 @@ export class UserActionService {
   private async checkAction(type: keyof typeof ActionTypeEnum, userId: number): Promise<boolean> {
     switch (type) {
       case "LOGIN":
-        const actionTypeLogin = await this.getActionType(type);
-        if (!actionTypeLogin || actionTypeLogin.is_active === false) {
-          return false;
-        }
-        const userActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
-        const today = moment().startOf('day');
-
-        const alreadyLoggedInToday = userActions.length > 0 && moment(userActions[0].created_at).isSame(today, 'day')
-
-        // Check if the last login was today
-        if (alreadyLoggedInToday) {
-          return false;
-        }
-
-        return true;
-
-      case "LOGIN_STREAK_5_DAYS":
-        const actionTypeLoginStreak = await this.getActionType(type);
-        if (!actionTypeLoginStreak || actionTypeLoginStreak.is_active === false) {
-          return false;
-        }
-        const actionTypeLogin2 = await this.getActionType("LOGIN");
-        const loginActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin2.id, "DESC", 5);
-        const streakActions = await this.userActionRepository.findByUserId(userId, actionTypeLoginStreak.id, "DESC", 1);
-
-        if (streakActions.length > 0 && moment(streakActions[0].created_at).isSame(moment().startOf('day'), 'day')) {
-          return false;
-        }
-
-        let actionsSinceLastStreak = []
-
-        if (streakActions.length > 0) {
-          const lastStreakDate = moment(streakActions[0].created_at).startOf('day');
-          actionsSinceLastStreak = loginActions.filter(action => moment(action.created_at).isAfter(lastStreakDate, 'day'));
-        }
-
-        const consecutiveDays = this.countConsecutiveDays(actionsSinceLastStreak.length > 0 ? actionsSinceLastStreak : loginActions);
-        return consecutiveDays >= 5;
-
-      default:
-        return true;
+          return await this.checkLogin(userId);
+        case "LOGIN_STREAK_5_DAYS":
+          return await this.checkStreak(userId);
+        case "ACHIEVE_10_OPINIONS":
+          return await this.checkOpinionStreak(userId);
+        default:
+          return true;
+      }
     }
-  }
+  
+    private async checkLogin(userId: number): Promise<boolean> {
+      const actionTypeLogin = await this.getActionType("LOGIN");
+      if (!actionTypeLogin || actionTypeLogin.is_active === false) {
+        return false;
+      }
+      const userActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
+      const today = moment().startOf('day');
+  
+      const alreadyLoggedInToday = userActions.length > 0 && moment(userActions[0].created_at).isSame(today, 'day')
+  
+      // Check if the last login was today
+      if (alreadyLoggedInToday) {
+        return false;
+      }
+  
+      return true;
+    }
+  
+    private async checkStreak(userId: number): Promise<boolean> {
+      const actionTypeLoginStreak = await this.getActionType("LOGIN_STREAK_5_DAYS");
+      if (!actionTypeLoginStreak || actionTypeLoginStreak.is_active === false) {
+        return false;
+      }
+      const actionTypeLogin = await this.getActionType("LOGIN");
+      const loginActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
+      const streakActions = await this.userActionRepository.findByUserId(userId, actionTypeLoginStreak.id, "DESC", 1);
+  
+      if (streakActions.length > 0 && moment(streakActions[0].created_at).isSame(moment().startOf('day'), 'day')) {
+        return false;
+      }
+  
+      let actionsSinceLastStreak = []
+  
+      if (streakActions.length > 0) {
+        const lastStreakDate = moment(streakActions[0].created_at).startOf('day');
+        actionsSinceLastStreak = loginActions.filter(action => moment(action.created_at).isAfter(lastStreakDate, 'day'));
+      }
+  
+      const consecutiveDays = this.countConsecutiveDays(actionsSinceLastStreak.length > 0 ? actionsSinceLastStreak : loginActions);
+      return consecutiveDays >= 5;
+    }
+
+    private async checkOpinionStreak(userId: number): Promise<boolean> {
+      const actionTypeOpinionStreak = await this.getActionType("ACHIEVE_10_OPINIONS");
+      if (!actionTypeOpinionStreak || actionTypeOpinionStreak.is_active === false) {
+        return false;
+      }
+      const streakActions = await this.userActionRepository.findByUserId(userId, actionTypeOpinionStreak.id, "DESC", 1);
+      if (streakActions.length > 0) {
+        return false;
+      }
+      const actionTypeOpinion = await this.getActionType("ADD_OPINION");
+      const opinionActions = await this.userActionRepository.findByUserId(userId, actionTypeOpinion.id, "DESC", 10);
+      return opinionActions.length >= 10;
+    }
 
   private async getActionType(type: keyof typeof ActionTypeEnum): Promise<ActionType> {
     return this.actionTypeRepository.findByName(type);
