@@ -6,13 +6,11 @@ import { SharedModule } from 'src/modules/shared/shared.module';
 import { FirestorageService } from '../firestorage/firestorage.service';
 import { EmailService } from '../email/email.service';
 import { UserActionService } from '../userAction/userAction.service';
-import { UserService } from '../user/user.service';
-import { ActionService } from '../action/action.service';
 
 @Module({
     controllers: [OpinionController],
     imports: [PassportModule,
          SharedModule],
-    providers: [OpinionService, FirestorageService, EmailService, UserActionService, UserService, ActionService],
+    providers: [OpinionService, FirestorageService, EmailService, UserActionService],
 })
 export class OpinionModule {}

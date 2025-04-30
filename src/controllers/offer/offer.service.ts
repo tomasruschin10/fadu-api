@@ -3,6 +3,8 @@ import {
   Injectable,
   HttpException,
   BadRequestException,
+  Inject,
+  forwardRef,
 } from "@nestjs/common";
 import { ImageRepository } from "src/modules/database/repositories/imageRepository.service";
 import { OfferRepository } from "../../modules/database/repositories/offerRepository.service";

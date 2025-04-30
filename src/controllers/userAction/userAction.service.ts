@@ -1,25 +1,25 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { UserAction } from 'src/models/user-action.entity';
 import { PayloadUserAction } from 'src/controllers/userAction/interfaces/userAction.interface';
 import { plainToClass } from 'class-transformer';
 import { UserActionRepository } from 'src/modules/database/repositories/userActionRepository.service';
 import { UserActionResponseDto } from './dto/userAction.dto';
 import { ActionTypeEnum } from '../actionType/ActionType.enum';
-import { UserService } from '../user/user.service';
-import { ActionService } from '../action/action.service';
 import * as moment from 'moment-timezone';
 import { ActionTypeRepository } from 'src/modules/database/repositories/actionTypeRepository.service';
 import { ActionType } from 'src/models/action-type.entity';
 import { WinstonLogger } from '@payk/nestjs-winston';
+import { UserRepository } from 'src/modules/database/repositories/userRepository.service';
+import { ActionRepository } from 'src/modules/database/repositories/actionRepository.service';
 
 @Injectable()
 export class UserActionService {
   private readonly logger = new WinstonLogger(UserActionService.name);
   constructor(
-    private readonly userActionRepository: UserActionRepository,
-    private readonly userService: UserService,
-    private readonly actionService: ActionService,
-    private readonly actionTypeRepository: ActionTypeRepository,
+    private userActionRepository: UserActionRepository,
+    private userRepository: UserRepository,
+    private actionRepository: ActionRepository,
+    private actionTypeRepository: ActionTypeRepository,
   ) {}
 
     private logError(method: string, message: string, error?: any, context?: any) {
@@ -76,7 +76,7 @@ export class UserActionService {
   }
 
   private async addActionToUser(type: keyof typeof ActionTypeEnum, userId: number): Promise<UserActionResponseDto | null> {
-    const user = await this.userService.findById(userId);
+    const user = await this.userRepository.findById(userId);
     if (!user) {
       this.logError(
         'addActionToUser',
@@ -87,7 +87,7 @@ export class UserActionService {
       return null;
     }
 
-    const action = await this.actionService.getActionByActionTypeName(type);
+    const action = await this.actionRepository.findByActionTypeName(type);
     if (!action) {
       this.logError(
         'addActionToUser',

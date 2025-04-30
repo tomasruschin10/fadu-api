@@ -1,4 +1,4 @@
-import {HttpStatus, Injectable} from '@nestjs/common';
+import {forwardRef, HttpStatus, Inject, Injectable} from '@nestjs/common';
 import {User} from 'src/models/user.entity';
 import { WinstonLogger } from '@payk/nestjs-winston';
 import { ReferralHistoryRepository } from 'src/modules/database/repositories/referralHistoryRepository.service';
