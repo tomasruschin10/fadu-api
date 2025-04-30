@@ -2,6 +2,7 @@ import { HttpStatus, Injectable, HttpException, BadRequestException } from '@nes
 import { SubjectParentRepository } from 'src/modules/database/repositories/subjectParentRepository.service';
 import { SubjectRepository } from 'src/modules/database/repositories/subjectRepository.service';
 import { UserSubjectRepository } from '../../modules/database/repositories/userSubjectRepository.service';
+import { UserActionService } from '../userAction/userAction.service';
 @Injectable()
 export class UserSubjectService {
 
@@ -9,6 +10,7 @@ export class UserSubjectService {
       private readonly userSubjectRepository: UserSubjectRepository,
       private readonly subjectRepository: SubjectRepository,
       private readonly subjectParentRepository: SubjectParentRepository,
+      private readonly userActionService: UserActionService,
 
    ) { }
 
@@ -17,6 +19,8 @@ export class UserSubjectService {
       const userSubject = await this.userSubjectRepository.create(request)
       if (!userSubject) throw new BadRequestException(['incorrect data'])
 
+      await this.userActionService.checkAndCreateAction("ADD_SUBJECT_NOTE", userSubject.user_id, userSubject.subject_id)
+      await this.userActionService.checkIfYearIsCompleteAndCreateAction(userSubject.user_id, userSubject.subject_id)
       return userSubject;
    }
 

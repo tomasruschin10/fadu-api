@@ -75,6 +75,14 @@ export class UserSubjectRepository {
     return userSubjects;
   }
 
+  async checkIfExistsAllRegisters(user_id: number, subject_ids: number[]): Promise<boolean> {
+    const userSubjects = await this.userSubjectsRepository
+      .createQueryBuilder('u')
+      .where(`u.user_id = ${user_id} AND u.subject_id IN (${subject_ids.join(',')})`)
+      .getMany()
+    return userSubjects.length === subject_ids.length;
+  }
+
   async deleteByIds(user_id: number, ids: number[]): Promise<any> {
 
     if (ids.length === 0) return false;
