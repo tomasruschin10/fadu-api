@@ -6,10 +6,11 @@ import { RewardsService } from '../rewards/rewards.service';
 import { PassportModule } from '@nestjs/passport';
 import { UserService } from '../user/user.service';
 import { PushNotificationsService } from '../push-notifications/push-notifications.service';
+import { UserActionService } from '../userAction/userAction.service';
 
 @Module({
   controllers: [RewardsRequestsController],
   imports: [PassportModule, SharedModule],
-  providers: [RewardsRequestsService, RewardsService, UserService, PushNotificationsService],
+  providers: [RewardsRequestsService, RewardsService, UserService, PushNotificationsService, UserActionService],
 })
 export class RewardsRequestsModule {}
