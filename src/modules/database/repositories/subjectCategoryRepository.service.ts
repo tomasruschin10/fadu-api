@@ -34,7 +34,7 @@ export class SubjectCategoryRepository {
         // filtrar las categorias por el id de la carrera del etudiante
     }
 
-    async getById(id): Promise<SubjectCategory | string> {
+    async getById(id): Promise<SubjectCategory> {
         const subjectCategory = await this.subjectCategorysRepository.findOne(id)
         if (!subjectCategory) {
             throw new HttpException('error! record not found', HttpStatus.NOT_FOUND);
