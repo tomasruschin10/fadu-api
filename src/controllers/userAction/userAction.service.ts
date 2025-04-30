@@ -11,6 +11,9 @@ import { ActionType } from 'src/models/action-type.entity';
 import { WinstonLogger } from '@payk/nestjs-winston';
 import { UserRepository } from 'src/modules/database/repositories/userRepository.service';
 import { ActionRepository } from 'src/modules/database/repositories/actionRepository.service';
+import { UserSubjectRepository } from 'src/modules/database/repositories/userSubjectRepository.service';
+import { SubjectRepository } from 'src/modules/database/repositories/subjectRepository.service';
+import { SubjectCategoryRepository } from 'src/modules/database/repositories/subjectCategoryRepository.service';
 
 @Injectable()
 export class UserActionService {
@@ -20,6 +23,9 @@ export class UserActionService {
     private userRepository: UserRepository,
     private actionRepository: ActionRepository,
     private actionTypeRepository: ActionTypeRepository,
+    private readonly subjectRepository: SubjectRepository,
+    private subjectCategoryRepository: SubjectCategoryRepository,
+    private userSubjectRepository: UserSubjectRepository,
   ) {}
 
     private logError(method: string, message: string, error?: any, context?: any) {
@@ -35,6 +41,19 @@ export class UserActionService {
   ----------------------------------------`;
   
       this.logger.error(logMessage);
+  }
+
+  private logInfo(method: string, message: string, data?: any) {
+    const timestamp = new Date().toISOString();
+    const dataInfo = data ? JSON.stringify(data, null, 2) : 'No additional data';
+  
+    const logMessage = `
+  [INFO] ${timestamp} - ${this.constructor.name}.${method}
+  Message: ${message}
+  Data: ${dataInfo}
+  ----------------------------------------`;
+  
+    this.logger.info(logMessage);
   }
 
   async create(createUserActionDto: PayloadUserAction): Promise<UserActionResponseDto> {
@@ -116,8 +135,8 @@ export class UserActionService {
     }
   }
 
-  async checkAndCreateAction(type: keyof typeof ActionTypeEnum, userId: number): Promise<{ created: boolean, message?: string, action?: UserActionResponseDto | null }> {
-    const canPerformAction = await this.checkAction(type, userId);
+  async checkAndCreateAction(type: keyof typeof ActionTypeEnum, userId: number, subject_id?:number): Promise<{ created: boolean, message?: string, action?: UserActionResponseDto | null }> {
+    const canPerformAction = await this.checkAction(type, userId, subject_id);
     
     if (canPerformAction) {
       const newAction = await this.addActionToUser(type, userId);
@@ -127,7 +146,7 @@ export class UserActionService {
     return { created: false, message: `Action ${type} cannot be performed at this time` };
   }
 
-  private async checkAction(type: keyof typeof ActionTypeEnum, userId: number): Promise<boolean> {
+  private async checkAction(type: keyof typeof ActionTypeEnum, userId: number, subject_id?:number): Promise<boolean> {
     switch (type) {
       case "LOGIN":
           return await this.checkLogin(userId);
@@ -135,66 +154,122 @@ export class UserActionService {
           return await this.checkStreak(userId);
         case "ACHIEVE_10_OPINIONS":
           return await this.checkOpinionStreak(userId);
+        case "ADD_SUBJECT_NOTE":
+          return await this.checkSubjectNote(userId, subject_id);
         default:
           return true;
       }
     }
   
-    private async checkLogin(userId: number): Promise<boolean> {
-      const actionTypeLogin = await this.getActionType("LOGIN");
-      if (!actionTypeLogin || actionTypeLogin.is_active === false) {
-        return false;
-      }
-      const userActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
-      const today = moment().startOf('day');
-  
-      const alreadyLoggedInToday = userActions.length > 0 && moment(userActions[0].created_at).isSame(today, 'day')
-  
-      // Check if the last login was today
-      if (alreadyLoggedInToday) {
-        return false;
-      }
-  
-      return true;
+  private async checkLogin(userId: number): Promise<boolean> {
+    const actionTypeLogin = await this.getActionType("LOGIN");
+    if (!actionTypeLogin || actionTypeLogin.is_active === false) {
+      return false;
     }
-  
-    private async checkStreak(userId: number): Promise<boolean> {
-      const actionTypeLoginStreak = await this.getActionType("LOGIN_STREAK_5_DAYS");
-      if (!actionTypeLoginStreak || actionTypeLoginStreak.is_active === false) {
-        return false;
-      }
-      const actionTypeLogin = await this.getActionType("LOGIN");
-      const loginActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
-      const streakActions = await this.userActionRepository.findByUserId(userId, actionTypeLoginStreak.id, "DESC", 1);
-  
-      if (streakActions.length > 0 && moment(streakActions[0].created_at).isSame(moment().startOf('day'), 'day')) {
-        return false;
-      }
-  
-      let actionsSinceLastStreak = []
-  
-      if (streakActions.length > 0) {
-        const lastStreakDate = moment(streakActions[0].created_at).startOf('day');
-        actionsSinceLastStreak = loginActions.filter(action => moment(action.created_at).isAfter(lastStreakDate, 'day'));
-      }
-  
-      const consecutiveDays = this.countConsecutiveDays(actionsSinceLastStreak.length > 0 ? actionsSinceLastStreak : loginActions);
-      return consecutiveDays >= 5;
+    const userActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
+    const today = moment().startOf('day');
+
+    const alreadyLoggedInToday = userActions.length > 0 && moment(userActions[0].created_at).isSame(today, 'day')
+
+    // Check if the last login was today
+    if (alreadyLoggedInToday) {
+      return false;
     }
 
-    private async checkOpinionStreak(userId: number): Promise<boolean> {
-      const actionTypeOpinionStreak = await this.getActionType("ACHIEVE_10_OPINIONS");
-      if (!actionTypeOpinionStreak || actionTypeOpinionStreak.is_active === false) {
-        return false;
-      }
-      const streakActions = await this.userActionRepository.findByUserId(userId, actionTypeOpinionStreak.id, "DESC", 1);
-      if (streakActions.length > 0) {
-        return false;
-      }
-      const actionTypeOpinion = await this.getActionType("ADD_OPINION");
-      const opinionActions = await this.userActionRepository.findByUserId(userId, actionTypeOpinion.id, "DESC", 10);
-      return opinionActions.length >= 10;
+    return true;
+  }
+
+  private async checkStreak(userId: number): Promise<boolean> {
+    const actionTypeLoginStreak = await this.getActionType("LOGIN_STREAK_5_DAYS");
+    if (!actionTypeLoginStreak || actionTypeLoginStreak.is_active === false) {
+      return false;
     }
+    const actionTypeLogin = await this.getActionType("LOGIN");
+    const loginActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
+    const streakActions = await this.userActionRepository.findByUserId(userId, actionTypeLoginStreak.id, "DESC", 1);
+
+    if (streakActions.length > 0 && moment(streakActions[0].created_at).isSame(moment().startOf('day'), 'day')) {
+      return false;
+    }
+
+    let actionsSinceLastStreak = []
+
+    if (streakActions.length > 0) {
+      const lastStreakDate = moment(streakActions[0].created_at).startOf('day');
+      actionsSinceLastStreak = loginActions.filter(action => moment(action.created_at).isAfter(lastStreakDate, 'day'));
+    }
+
+    const consecutiveDays = this.countConsecutiveDays(actionsSinceLastStreak.length > 0 ? actionsSinceLastStreak : loginActions);
+    return consecutiveDays >= 5;
+  }
+
+  private async checkOpinionStreak(userId: number): Promise<boolean> {
+    const actionTypeOpinionStreak = await this.getActionType("ACHIEVE_10_OPINIONS");
+    if (!actionTypeOpinionStreak || actionTypeOpinionStreak.is_active === false) {
+      return false;
+    }
+    const streakActions = await this.userActionRepository.findByUserId(userId, actionTypeOpinionStreak.id, "DESC", 1);
+    if (streakActions.length > 0) {
+      return false;
+    }
+    const actionTypeOpinion = await this.getActionType("ADD_OPINION");
+    const opinionActions = await this.userActionRepository.findByUserId(userId, actionTypeOpinion.id, "DESC", 10);
+    return opinionActions.length >= 10;
+  }
+
+  async checkIfYearIsCompleteAndCreateAction(userId: number, subject_id: number): Promise<boolean> {
+    try {
+      const subject = await this.subjectRepository.getById(subject_id);
+      const category = await this.subjectCategoryRepository.getById(subject.category_id);
+      const subjectsInYear = await this.subjectRepository.getManyByCategory(category.id);
+      const isYearComplete = await this.userSubjectRepository.checkIfExistsAllRegisters(
+        userId, 
+        subjectsInYear.map(subject => subject.id)
+      );
+
+      if (!isYearComplete) {
+        this.logInfo(
+          `checkIfYearIsCompleteAndCreateAction`,
+          `Year not complete for user ${userId}, subject ${subject_id}`);
+        return false;
+      }
+
+      if (category.year === 0 || category.year > 5) {
+        this.logInfo(
+          'checkIfYearIsCompleteAndCreateAction',
+          `Year ${category.year} is invalid for action creation`
+        );
+        return false;
+      }
+
+      const actionType = `COMPLETE_ACADEMIC_YEAR_${category.year}` as keyof typeof ActionTypeEnum;
+      const result = await this.checkAndCreateAction(actionType, userId, subject_id);
+
+      if (result.created) {
+        this.logInfo(
+          'checkIfYearIsCompleteAndCreateAction',
+          `Created action ${actionType} for user ${userId}`
+        );
+        return true;
+      } else {
+        this.logger.warn(`Failed to create action ${actionType} for user ${userId}: ${result.message}`);
+        return false;
+      }
+    } catch (error) {
+      this.logError(
+        'checkIfYearIsCompleteAndCreateAction',
+        `Error checking year completion`,
+        error,
+        { userId, subject_id }
+      );
+      return false;
+    }
+  }
+
+  private async checkSubjectNote(userId: number, subjectId: number): Promise<boolean> {
+    const alreadyExist = this.userSubjectRepository.checkIfExistsAllRegisters(userId, [+subjectId]);
+    return !alreadyExist;
+  }
 
   private async getActionType(type: keyof typeof ActionTypeEnum): Promise<ActionType> {
     return this.actionTypeRepository.findByName(type);
