@@ -17,7 +17,9 @@ export class UserActionRepository {
   }
 
   async findAll(): Promise<UserAction[]> {
-    return await this.userActionRepository.find({ relations: ['user', 'action'] });
+    return await this.userActionRepository.find({
+      relations: ['user', 'action', 'action.type']
+    });
   }
 
   async findOne(id: number): Promise<UserAction> {
