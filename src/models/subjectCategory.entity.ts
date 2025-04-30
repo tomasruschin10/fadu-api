@@ -17,6 +17,9 @@ export class SubjectCategory {
   @Column()
   career_id: number;
 
+  @Column({type: "number", default: 0 })
+  year: number;
+
   @CreateDateColumn({type: "timestamp"})
   created_at: Moment
 
