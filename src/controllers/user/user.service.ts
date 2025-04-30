@@ -7,6 +7,7 @@ import { SharedService } from 'src/modules/shared/shared.service';
 import { userDto } from 'src/controllers/user/dto/UserDto.dto';
 import { plainToClass } from 'class-transformer';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
+import { UserActionService } from '../userAction/userAction.service';
 
 @Injectable()
 export class UserService {
@@ -15,7 +16,8 @@ export class UserService {
     constructor(
       private readonly userRepository: UserRepository,
       private readonly referralHistoryRepository: ReferralHistoryRepository,
-      private sharedService: SharedService
+      private sharedService: SharedService,
+      private readonly userActionService: UserActionService,
     ) {}
 
     async getAll(id: number, page: string, per_page: string, search: string){
@@ -54,9 +56,14 @@ export class UserService {
    }
 
    async saveReferral(token: string, phoneId: string): Promise<string> {
-    this.logger.error('ELVIS');
     this.logger.info(`Saving referral history for token: ${token} and phoneId: ${phoneId}`);
     await this.referralHistoryRepository.saveReferralHistory(token, phoneId);
+    const user = await this.userRepository.getUserByToken(token);
+    if (!user) {
+      this.logger.error(`No user found for token: ${token}`);
+      return 'No user found for token';
+    }
+    await this.userActionService.checkAndCreateAction('INVITE_FRIEND', user.id);
     return 'Referral history saved successfully!';
    }
 

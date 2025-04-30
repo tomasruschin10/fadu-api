@@ -319,6 +319,15 @@ export class UserRepository {
     return token;
   }
 
+  async getUserByToken(token: string): Promise<User | undefined> {
+    const user = await this.usersRepository
+      .createQueryBuilder('user')
+      .where('user.referral_token = :token', { token })
+      .getOne();
+
+    return user;
+  }
+
 
   async search(
     page: string,

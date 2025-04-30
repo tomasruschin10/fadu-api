@@ -5,6 +5,7 @@ import {UserController} from "./user.controller";
 import { JwtModule } from '@nestjs/jwt';
 import * as config from "config";
 import { SharedModule } from 'src/modules/shared/shared.module';
+import { UserActionService } from '../userAction/userAction.service';
 
 @Module({
     controllers: [UserController],
@@ -14,6 +15,6 @@ import { SharedModule } from 'src/modules/shared/shared.module';
         //     signOptions: { expiresIn: config.get("globals.expJWT") },
         // }),
          SharedModule],
-    providers: [UserService],
+    providers: [UserService, UserActionService],
 })
 export class UserModule {}
