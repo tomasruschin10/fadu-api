@@ -53,6 +53,8 @@ export class Post {
   @OneToMany(() => Vote, vote => vote.post)
   votes: Vote[];
 
+  userVote?: number;
+
   @Column({ nullable: true })
   image_id: number;
 
