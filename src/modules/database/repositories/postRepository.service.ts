@@ -73,11 +73,38 @@ export class PostRepository {
         return await this.sharedService.formatPagination<PostResponseDto>(page, per_page, data, this.postRepository, filters);
     }
 
-    async getById(id: number): Promise<Post> {
-        return await this.postRepository.findOne({
-            where: { id, is_deleted: false },
-            relations: ['user', 'thread', 'comments', 'votes', 'image']
-        });
+    async getById(id: number, user_id?: number): Promise<Post> {
+        const queryBuilder = this.postRepository.createQueryBuilder('post')
+            .leftJoinAndSelect('post.user', 'user')
+            .leftJoinAndSelect('post.thread', 'thread')
+            .leftJoinAndSelect('post.comments', 'comments')
+            .leftJoinAndSelect('post.votes', 'votes')
+            .leftJoinAndSelect('post.image', 'image')
+            .where('post.id = :id', { id })
+            .andWhere('post.is_deleted = :isDeleted', { isDeleted: false });
+
+        if (user_id) {
+            queryBuilder.addSelect(subQuery => {
+                return subQuery
+                    .select('COALESCE(vote.vote_type, 0)')
+                    .from('votes', 'vote')
+                    .where('vote.post_id = post.id')
+                    .andWhere('vote.user_id = :user_id', { user_id });
+            }, 'user_vote');
+        }
+
+        const result = await queryBuilder.getRawAndEntities();
+
+        if (result.entities.length === 0) {
+            return null;
+        }
+
+        const post = result.entities[0];
+        if (user_id) {
+            post.userVote = result.raw[0].user_vote || 0;
+        }
+
+        return post;
     }
 
     async update(id: number, postData: PayloadPost): Promise<Post> {
@@ -127,7 +154,6 @@ export class PostRepository {
     }
 
     async getRecentPosts(limit: number = 10, career_id: number | null): Promise<Post[]> {
-        console.log(career_id)
         return await this.postRepository.createQueryBuilder('post')
             .leftJoinAndSelect('post.user', 'user')
             .leftJoinAndSelect('post.thread', 'thread')

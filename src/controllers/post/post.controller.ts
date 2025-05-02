@@ -59,8 +59,8 @@ export class PostController {
   @ApiOperation({ summary: 'Get a post by id' })
   @ApiParam({ name: 'id', type: 'number' })
   @ApiResponse({ status: 200, description: 'Return the post.', type: PostResponseDto })
-  async getPostById(@Param('id') id: number): Promise<PostResponseDto> {
-    return this.postService.getPostById(id);
+  async getPostById(@Param('id') id: number, @Req() req): Promise<PostResponseDto> {
+    return this.postService.getPostById(id, +req.user.userId);
   }
 
   @Put(':id')

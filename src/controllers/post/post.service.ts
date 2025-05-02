@@ -56,9 +56,9 @@ export class PostService {
     }
   }
 
-  async getPostById(id: number): Promise<PostResponseDto> {
+  async getPostById(id: number, user_id:number): Promise<PostResponseDto> {
     try {
-      const post = await this.postRepository.getById(id);
+      const post = await this.postRepository.getById(id, user_id);
       if (!post) {
         throw new NotFoundException(`Post with id ${id} not found`);
       }

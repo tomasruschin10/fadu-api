@@ -1,7 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Expose, Type } from "class-transformer";
 import { Moment } from "moment";
-import { CommentResponseDto } from "src/controllers/comment/dto/response-comment.dto";
 import { userDto } from "src/controllers/user/dto/UserDto.dto";
 
 export class PostResponseDto {
@@ -61,4 +60,9 @@ export class PostResponseDto {
   @ApiProperty()
   @Expose()
   votesTotal?: number;
+
+  @ApiProperty()
+  @Expose()
+  @Type(() => Number)
+  userVote: number;
 }
