@@ -102,7 +102,7 @@ export class ThreadRepository {
     }
 
     async getById(id: number): Promise<ThreadWithCounters> {
-        const thread = await this.threadRepository.findOne({ where: { id }, relations: ['moderator', 'user', 'career'] });
+        const thread = await this.threadRepository.findOne({ where: { id }, relations: ['moderator', 'user', 'career', 'image'] });
         if (!thread) {
             throw NotFoundException
         }

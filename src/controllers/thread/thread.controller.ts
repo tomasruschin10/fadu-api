@@ -1,17 +1,22 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, ParseIntPipe, Req, ParseBoolPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, ParseIntPipe, Req, ParseBoolPipe, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { ThreadService } from './thread.service';
 import { ThreadResponseDto } from './dto/thread-response.dto';
 import { PayloadThread } from './interfaces/thread.interface';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { FirestorageService } from '../firestorage/firestorage.service';
 
 
 @ApiTags('Threads')
 @UseGuards(JwtAuthGuard)
 @Controller('threads')
 export class ThreadController {
-  constructor(private readonly threadService: ThreadService) {}
+  constructor(
+    private readonly threadService: ThreadService,
+    private readonly firestorageService: FirestorageService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all threads' })
@@ -48,9 +53,11 @@ export class ThreadController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a new thread' })
   @ApiResponse({ status: 201, description: 'The thread has been successfully created.', type: ThreadResponseDto })
-  async createThread(@Body() threadData: PayloadThread, @Req() req): Promise<ThreadResponseDto> {
+  @UseInterceptors(FileInterceptor('image'))
+  async createThread(@Body() threadData: PayloadThread, @Req() req, @UploadedFile() file: Express.Multer.File): Promise<ThreadResponseDto> {
     threadData.user_id = req.user.userId;
-    return this.threadService.createThread(threadData);
+    const fileUploaded = await this.uploadFile(file)
+    return this.threadService.createThread(threadData, fileUploaded);
   }
 
   @Put(':id')
@@ -83,5 +90,12 @@ export class ThreadController {
   @ApiResponse({ status: 404, description: 'Thread not found.' })
   async deleteThread(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.threadService.deleteThread(id);
+  }
+
+  async uploadFile(file) {
+    if(!file) return null;
+
+    let tm = Date.now();
+    return await this.firestorageService.uploadFile('threads', file, tm);
   }
 }

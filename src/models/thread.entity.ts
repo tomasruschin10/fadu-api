@@ -3,6 +3,7 @@ import { Post } from './post.entity';
 import { Moment } from 'moment';
 import { User } from './user.entity';
 import { Career } from './career.entity';
+import { Image } from './image.entity';
 
 @Entity({ name: 'threads' })
 export class Thread {
@@ -14,6 +15,9 @@ export class Thread {
 
   @Column('text', { nullable: true })
   description: string;
+
+  @Column({ nullable: true })
+  image_id: number;
 
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Moment;
@@ -46,6 +50,14 @@ export class Thread {
   @ManyToOne(() => Career, career => career.threads, { nullable: true })
   @JoinColumn({ name: 'career_id' })
   career: Career;
+
+  @ManyToOne(() => Image, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'image_id',
+      referencedColumnName: 'id'
+  })
+  image: Image;
+
 
   // Método para cálculo dinámico de posts
   async postsCount(): Promise<number> {
