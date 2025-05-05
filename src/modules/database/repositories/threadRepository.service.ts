@@ -30,6 +30,7 @@ export class ThreadRepository {
             .leftJoinAndSelect('t.moderator', 'moderator')
             .leftJoinAndSelect('t.user', 'user')
             .leftJoinAndSelect('t.career', 'career')
+            .leftJoinAndSelect('t.image', 'image')
             .orderBy('t.created_at', 'ASC')
             .skip(offset)
             .take(parseInt(per_page));
@@ -70,6 +71,7 @@ export class ThreadRepository {
             .leftJoinAndSelect('t.moderator', 'moderator')
             .leftJoinAndSelect('t.user', 'user')
             .leftJoinAndSelect('t.career', 'career')
+            .leftJoinAndSelect('t.image', 'image')
             .orderBy('t.created_at', 'ASC')
             .skip(offset)
             .take(parseInt(per_page));
