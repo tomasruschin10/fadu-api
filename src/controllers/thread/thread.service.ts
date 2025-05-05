@@ -7,6 +7,7 @@ import { plainToClass } from 'class-transformer';
 import { Thread } from 'src/models/thread.entity';
 import { CareerRepository } from 'src/modules/database/repositories/careerRepository.service';
 import { UserRepository } from 'src/modules/database/repositories/userRepository.service';
+import { ImageRepository } from 'src/modules/database/repositories/imageRepository.service';
 
 @Injectable()
 export class ThreadService {
@@ -16,6 +17,7 @@ export class ThreadService {
     private readonly threadRepository: ThreadRepository,
     private readonly careerRespository: CareerRepository,
     private readonly userRepository: UserRepository,
+    private readonly imageRepository: ImageRepository,
   ) {}
 
   private logInfo(method: string, message: string, data?: any) {
@@ -60,13 +62,18 @@ export class ThreadService {
     }
   }
 
-  async createThread(threadData: PayloadThread): Promise<ThreadResponseDto> {
+  async createThread(threadData: PayloadThread, image: {url:string, name:string} ): Promise<ThreadResponseDto> {
     try {
       if (threadData.career_id) {
         await this.careerRespository.getById(threadData.career_id);
       } else {
         const career = await this.getCareerUser(threadData.user_id);
         threadData.career_id = career;
+      }
+      if (image) {
+        threadData.image_id = (await this.imageRepository.create(image)).id;
+      } else {
+        threadData.image_id = null;
       }
       const newThread = await this.threadRepository.create(threadData);
       this.logInfo('createThread', 'Thread created successfully', newThread);
