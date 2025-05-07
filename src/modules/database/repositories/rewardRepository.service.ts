@@ -72,13 +72,21 @@ export class RewardRepository {
             .getOne();
     }
 
-    async findNextReward(opinionPoints: number): Promise<Reward> {
-      const reward = await this.rewardRepository.createQueryBuilder('reward')
-        .where('reward.points_to_be_claimed >= :opinionPoints', { opinionPoints })
+    async findNextReward(opinionPoints: number): Promise<Reward | null> {
+      const rewards = await this.rewardRepository.createQueryBuilder('reward')
+        .leftJoinAndSelect('reward.rewardRequests', 'rewardRequests')
+        .where('reward.points_to_be_claimed > :opinionPoints', { opinionPoints })
         .orderBy('reward.points_to_be_claimed', 'ASC')
-        .getOne();
+        .getMany();
 
-        return reward;
+      for (const reward of rewards) {
+        const availableAmount = reward.amount_available;
+        if (typeof availableAmount === 'number' && availableAmount > 0) {
+          return reward;
+        }
+      }
+
+      return null;
     }
 
     async update(id: number, request): Promise<Reward> {
