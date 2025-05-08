@@ -1,23 +1,30 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req, ParseBoolPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req, ParseBoolPipe, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { PostService } from './post.service';
 import { PayloadPost } from './interfaces/post.interface';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PostResponseDto } from './dto/post-response.dto';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { FirestorageService } from '../firestorage/firestorage.service';
 
 @ApiTags('Posts')
 @Controller('posts')
 @UseGuards(JwtAuthGuard)
 export class PostController {
-  constructor(private readonly postService: PostService) {}
+  constructor(
+    private readonly postService: PostService,
+    private readonly firestorageService: FirestorageService,
+  ) {}
 
   @Post('create')
   @ApiOperation({ summary: 'Create a new post' })
   @ApiResponse({ status: 201, description: 'The post has been successfully created.', type: PostResponseDto })
-  async createPost(@Body() postData: PayloadPost, @Req() req): Promise<PostResponseDto> {
+  @UseInterceptors(FileInterceptor('image'))
+  async createPost(@Body() postData: PayloadPost, @Req() req, @UploadedFile() file: Express.Multer.File): Promise<PostResponseDto> {
     postData.user_id = req.user.userId
-    return this.postService.createPost(postData);
+    const fileUploaded = await this.uploadFile(file)
+    return this.postService.createPost(postData, fileUploaded);
   }
 
   @Get('all')
@@ -125,5 +132,12 @@ export class PostController {
   @ApiResponse({ status: 200, description: 'Return the count of posts for the specified thread.', type: Number })
   async countPostsByThreadId(@Param('threadId') threadId: number): Promise<number> {
     return this.postService.countPostsByThreadId(threadId);
+  }
+
+  async uploadFile(file) {
+    if(!file) return null;
+
+    let tm = Date.now();
+    return await this.firestorageService.uploadFile('posts', file, tm);
   }
 }
