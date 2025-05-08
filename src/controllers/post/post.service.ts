@@ -6,6 +6,7 @@ import { UserRepository } from 'src/modules/database/repositories/userRepository
 import { PostResponseDto } from './dto/post-response.dto';
 import { plainToClass } from 'class-transformer';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
+import { ImageRepository } from 'src/modules/database/repositories/imageRepository.service';
 
 @Injectable()
 export class PostService {
@@ -14,6 +15,7 @@ export class PostService {
   constructor(
     private readonly postRepository: PostRepository,
     private readonly userRepository: UserRepository,
+    private readonly imageRepository: ImageRepository,
   ) {}
 
   private logInfo(method: string, message: string, data?: any) {
@@ -33,9 +35,14 @@ export class PostService {
     return await Promise.all(posts.map(post => this.addCountersToPost(post)));
   }
 
-  async createPost(postData: PayloadPost): Promise<PostResponseDto> {
+  async createPost(postData: PayloadPost, image: {url:string, name:string}): Promise<PostResponseDto> {
     try {
       await this.userRepository.findById(postData.user_id);
+      if (image) {
+        postData.image_id = (await this.imageRepository.create(image)).id;
+      } else {
+        postData.image_id = null;
+      }
       const newPost = await this.postRepository.create(postData);
       this.logInfo('createPost', 'Post created successfully', newPost);
       return this.toResponseDto(newPost);

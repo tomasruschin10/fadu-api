@@ -3,10 +3,11 @@ import { SharedModule } from 'src/modules/shared/shared.module';
 import { PassportModule } from '@nestjs/passport';
 import { PostController } from './post.controller';
 import { PostService } from './post.service';
+import { FirestorageService } from '../firestorage/firestorage.service';
 
 @Module({
   controllers: [PostController],
   imports: [PassportModule, SharedModule],
-  providers: [PostService],
+  providers: [PostService, FirestorageService],
 })
 export class PostsModule {}

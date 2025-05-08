@@ -36,8 +36,8 @@ export class Reward {
     })
     rewardRequests: RewardRequest[];
 
-    get amount_available(): number | string {
-      if(!this.rewardRequests) return 'error'
+    get amount_available(): number {
+      if(!this.rewardRequests) return 0
     
       let notApprovedRequestsAmount = this.rewardRequests.filter(rewardRequest => rewardRequest.status !== RewardsRequestStatus.REJECTED);
 
