@@ -1,6 +1,8 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Expose, Type } from "class-transformer";
 import { Moment } from "moment";
+import { ImageResponseDto } from "src/controllers/image/dto/image-response.dto";
+import { SimpleImage } from "src/controllers/image/interfaces/image.interface";
 import { userDto } from "src/controllers/user/dto/UserDto.dto";
 
 export class PostResponseDto {
@@ -52,6 +54,11 @@ export class PostResponseDto {
   @Expose()
   @Type(() => userDto)
   user: userDto;
+
+  @ApiProperty()
+  @Expose()
+  @Type(() => ImageResponseDto)
+  image?: SimpleImage;
 
   @ApiProperty()
   @Expose()
