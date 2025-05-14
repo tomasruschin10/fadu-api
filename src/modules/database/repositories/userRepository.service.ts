@@ -18,6 +18,7 @@ export class UserRepository {
   constructor(
     @Inject("USER_REPOSITORY")
     private usersRepository: Repository<User>,
+    @Inject("ACTIONS_USER_REPOSITORY")
     private readonly userActionRepository: Repository<UserAction>,
   ) {}
 
