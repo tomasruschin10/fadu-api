@@ -9,18 +9,16 @@ import { Brackets, Repository } from "typeorm";
 import { User } from "../../../models/user.entity";
 import * as bcrypt from "bcrypt";
 import { RewardsRequestStatus } from "src/controllers/rewards-requests/enum/status.enum";
-import { v4 as uuidv4 } from 'uuid';
 import { UsersPoints } from "src/controllers/user/enums/UsersPoints.enum";
-import { plainToClass } from "class-transformer";
-import { userDto } from 'src/controllers/user/dto/UserDto.dto';
-import { SharedService } from "src/modules/shared/shared.service";
-import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
+import { UserAction } from "src/models/user-action.entity";
+import * as moment from 'moment-timezone';
 
 @Injectable()
 export class UserRepository {
   constructor(
     @Inject("USER_REPOSITORY")
     private usersRepository: Repository<User>,
+    private readonly userActionRepository: Repository<UserAction>,
   ) {}
 
   async findUsername(uoe: string): Promise<User> {
@@ -257,10 +255,11 @@ export class UserRepository {
   }
 
   async getOpinionPoints(id: number) :  Promise<number> {
+    const cutoffDate = moment('2025-05-01').toDate();
     const user = await this.usersRepository.createQueryBuilder('user')
-      .leftJoinAndSelect('user.opinions', 'opinion')
+      .leftJoinAndSelect('user.opinions', 'opinion', 'opinion.created_at < :cutoffDate', { cutoffDate })
       .leftJoinAndSelect('user.rewardRequests', 'rewardRequest', 'rewardRequest.status <> :status', { status: RewardsRequestStatus.REJECTED })
-      .leftJoinAndSelect('user.referralHistory', 'referralHistory')
+      .leftJoinAndSelect('user.referralHistory', 'referralHistory', 'referralHistory.created_at < :cutoffDate', { cutoffDate })
       .where('user.id = :id', { id })
       .getOne();
 
@@ -274,7 +273,10 @@ export class UserRepository {
 
     const pointsFromReferrals = user.referralHistory ? user.referralHistory.length * UsersPoints.DEFAULT : 0;
 
-    const total = ( pointsFromReferrals + opinionsToPoints ) - pointsToBeDeducted;
+    const actionsByUser = await this.userActionRepository.find({ where: { user_id: id } });
+    const pointsFromActions = actionsByUser.reduce((acc, curr) => acc + curr.points_earned, 0);
+
+    const total = ( pointsFromReferrals + opinionsToPoints + pointsFromActions) - pointsToBeDeducted;
 
     return total;
   }

@@ -7,6 +7,7 @@ import { PostResponseDto } from './dto/post-response.dto';
 import { plainToClass } from 'class-transformer';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 import { ImageRepository } from 'src/modules/database/repositories/imageRepository.service';
+import { UserActionService } from '../userAction/userAction.service';
 
 @Injectable()
 export class PostService {
@@ -16,6 +17,8 @@ export class PostService {
     private readonly postRepository: PostRepository,
     private readonly userRepository: UserRepository,
     private readonly imageRepository: ImageRepository,
+    private readonly userActionService: UserActionService,
+    
   ) {}
 
   private logInfo(method: string, message: string, data?: any) {
@@ -44,6 +47,7 @@ export class PostService {
         postData.image_id = null;
       }
       const newPost = await this.postRepository.create(postData);
+      await this.userActionService.checkAndCreateAction('PARTICIPATE_FORUM', postData.user_id);
       this.logInfo('createPost', 'Post created successfully', newPost);
       return this.toResponseDto(newPost);
     } catch (error) {
