@@ -5,12 +5,14 @@ import { PayloadComment } from './interfaces/comment.interface';
 import { CommentResponseDto } from './dto/response-comment.dto';
 import { plainToClass } from 'class-transformer';
 import { PostRepository } from 'src/modules/database/repositories/postRepository.service';
+import { UserActionService } from '../userAction/userAction.service';
 
 @Injectable()
 export class CommentService {
   constructor(
     private commentRepository: CommentRepository,
     private postRepository: PostRepository,
+    private readonly userActionService: UserActionService,
   ) {}
 
   async create(commentData: PayloadComment): Promise<CommentResponseDto> {
@@ -19,6 +21,7 @@ export class CommentService {
       throw new NotFoundException(`Post with ID ${commentData.post_id} not found`);
     }
     const comment = await this.commentRepository.create(commentData);
+    await this.userActionService.checkAndCreateAction('PARTICIPATE_FORUM', commentData.user_id)
     return this.toResponseDto(comment);
   }
 
