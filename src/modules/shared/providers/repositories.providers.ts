@@ -38,6 +38,8 @@ import { VoteRepository } from 'src/modules/database/repositories/voteRepository
 import { ActionRepository } from 'src/modules/database/repositories/actionRepository.service';
 import { ActionTypeRepository } from 'src/modules/database/repositories/actionTypeRepository.service';
 import { UserActionRepository } from 'src/modules/database/repositories/userActionRepository.service';
+import { ModalRepository } from 'src/modules/database/repositories/modalRepository.service';
+import { UserModalInteractionRepository } from 'src/modules/database/repositories/userModalInteractionRepository.service';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -79,4 +81,6 @@ export const repositories = [
     ActionRepository,
     ActionTypeRepository,
     UserActionRepository,
+    ModalRepository,
+    UserModalInteractionRepository
 ]
