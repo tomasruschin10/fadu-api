@@ -40,6 +40,8 @@ import { Vote } from 'src/models/vote.entity';
 import { Action } from 'src/models/action.entity';
 import { UserAction } from 'src/models/user-action.entity';
 import { ActionType } from 'src/models/action-type.entity';
+import { Modal } from 'src/models/modal.entity';
+import { UserModalInteraction } from 'src/models/user-modal-interaction.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -96,7 +98,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       Feedback, Notice, Notification, OfferCategory, Offer, SubjectCategory,
       Subject, UserSubject, ExtraScore, ResourceCategory, Resource,
       Balance, Opinion, Tag, OpinionTag, OpinionAnswer, LostObject, Config, GeneralNotification, SubjectParent, Reward, RewardRequest, ScheduledPushNotification, ReferralHistory,
-      Event, Thread, Post, Comment, Vote, Action, UserAction, ActionType,
+      Event, Thread, Post, Comment, Vote, Action, UserAction, ActionType, Modal, UserModalInteraction
     ]
   });
 
