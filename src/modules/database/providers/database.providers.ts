@@ -40,6 +40,8 @@ import { Thread } from 'src/models/thread.entity';
 import { Action } from 'src/models/action.entity';
 import { UserAction } from 'src/models/user-action.entity';
 import { ActionType } from 'src/models/action-type.entity';
+import { Modal } from 'src/models/modal.entity';
+import { UserModalInteraction } from 'src/models/user-modal-interaction.entity';
 
 export const databaseProviders = [ 
   {
@@ -242,4 +244,14 @@ export const databaseProviders = [
     useFactory: (connection: Connection) => connection.getRepository(ActionType),
     inject: ['DbConnectionToken'],
   },
+  {
+    provide: 'MODAL_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(Modal),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'USER_MODAL_INTERACTION_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(UserModalInteraction),
+    inject: ['DbConnectionToken'],
+  }
 ];
