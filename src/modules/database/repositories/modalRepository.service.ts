@@ -56,7 +56,10 @@ export class ModalRepository {
           career_id: careerId
         }
       ],
-      relations: ['image', 'career']
+      relations: ['image', 'career'],
+      order: {
+        id: 'ASC'
+      }
     });
   }
 
