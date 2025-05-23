@@ -30,7 +30,7 @@ export class ModalRepository {
     return this.modalRepository.save(newModal);
   }
 
-  async update(id: number, modalData: Partial<Modal>): Promise<Modal> {
+  async update(id: number, modalData: PayloadModal): Promise<Modal> {
     await this.modalRepository.update(id, modalData);
     return this.findOne(id);
   }
