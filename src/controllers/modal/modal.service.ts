@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ModalRepository } from '../../modules/database/repositories/modalRepository.service';
 import { UserModalInteractionRepository } from '../../modules/database/repositories/userModalInteractionRepository.service';
 import { PayloadModal } from './interfaces/modal.interface';
@@ -10,6 +10,8 @@ import { plainToClass } from 'class-transformer';
 
 @Injectable()
 export class ModalService {
+  private readonly logger = new Logger(ModalService.name);
+
   constructor(
     private readonly modalRepository: ModalRepository,
     private readonly userModalInteractionRepository: UserModalInteractionRepository,
@@ -26,9 +28,11 @@ export class ModalService {
   }
 
   async create(createModalDto: PayloadModal, image?: { url:string, name:string }) {
+    this.logger.log(`Creating modal with payload: ${JSON.stringify(createModalDto)}`);
 
     if (image) {
       createModalDto.image_id = (await this.imageRepository.create(image)).id;
+      this.logger.log(`Image provided: ${JSON.stringify(image)}`);
     } else {
       createModalDto.image_id = null;
     }
@@ -40,10 +44,17 @@ export class ModalService {
       createModalDto.career_id = null;
     }
 
-    return this.toResponseDto( await this.modalRepository.create(createModalDto));
+    const createdModal = await this.modalRepository.create(createModalDto);
+    this.logger.log(`Modal created with id: ${createdModal.id}`);
+    return this.toResponseDto(createdModal);
   }
 
   async update(id: number, updateModalDto: PayloadModal, image?: { url:string, name:string }):Promise<ModalDto> {
+    this.logger.log(`Updating modal with id: ${id}`);
+    this.logger.log(`Update payload: ${JSON.stringify(updateModalDto)}`);
+    if (image) {
+      this.logger.log(`Image provided: ${JSON.stringify(image)}`);
+    }
 
     const modal = await this.modalRepository.findOne(id);
 
@@ -60,7 +71,9 @@ export class ModalService {
 
     Object.assign(modal, updateModalDto);
 
-    return this.toResponseDto(await this.modalRepository.update(id, modal));
+    const updatedModal = await this.modalRepository.update(id, modal);
+    this.logger.log(`Modal updated successfully`);
+    return this.toResponseDto(updatedModal);
   }
 
   remove(id: number) {
