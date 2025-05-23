@@ -12,7 +12,9 @@ export class ModalRepository {
   ) {}
 
   async findAll(): Promise<Modal[]> {
-    return this.modalRepository.find();
+    return this.modalRepository.find({
+      relations: ['image', 'career'],
+    });
   }
 
   async findOne(id: number): Promise<Modal> {
