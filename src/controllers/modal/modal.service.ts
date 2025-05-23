@@ -33,6 +33,13 @@ export class ModalService {
       createModalDto.image_id = null;
     }
 
+    if (createModalDto.career_id !== undefined) {
+      const careerId = Number(createModalDto.career_id);
+      createModalDto.career_id = !isNaN(careerId) ? careerId : null;
+    } else {
+      createModalDto.career_id = null;
+    }
+
     return this.toResponseDto( await this.modalRepository.create(createModalDto));
   }
 
@@ -40,6 +47,13 @@ export class ModalService {
 
     if (image) {
       updateModalDto.image_id = (await this.imageRepository.create(image)).id;
+    }
+
+    if (updateModalDto.career_id !== undefined) {
+      const careerId = Number(updateModalDto.career_id);
+      updateModalDto.career_id = !isNaN(careerId) ? careerId : null;
+    } else {
+      updateModalDto.career_id = null;
     }
 
     return this.toResponseDto(await this.modalRepository.update(id, updateModalDto));
