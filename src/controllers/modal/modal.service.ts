@@ -44,6 +44,8 @@ export class ModalService {
       createModalDto.career_id = null;
     }
 
+    createModalDto.is_active =createModalDto.is_active && createModalDto.is_active === "true"
+
     const createdModal = await this.modalRepository.create(createModalDto);
     this.logger.log(`Modal created with id: ${createdModal.id}`);
     return this.toResponseDto(createdModal);
@@ -68,6 +70,8 @@ export class ModalService {
     } else {
       updateModalDto.career_id = null;
     }
+
+    updateModalDto.is_active =updateModalDto.is_active && updateModalDto.is_active === "true"
 
     Object.assign(modal, updateModalDto);
 
