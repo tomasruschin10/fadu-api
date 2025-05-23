@@ -45,6 +45,8 @@ export class ModalService {
 
   async update(id: number, updateModalDto: PayloadModal, image?: { url:string, name:string }):Promise<ModalDto> {
 
+    const modal = await this.modalRepository.findOne(id);
+
     if (image) {
       updateModalDto.image_id = (await this.imageRepository.create(image)).id;
     }
@@ -56,7 +58,9 @@ export class ModalService {
       updateModalDto.career_id = null;
     }
 
-    return this.toResponseDto(await this.modalRepository.update(id, updateModalDto));
+    Object.assign(modal, updateModalDto);
+
+    return this.toResponseDto(await this.modalRepository.update(id, modal));
   }
 
   remove(id: number) {
