@@ -1,10 +1,13 @@
-import { Controller, Get, Post, Body, Param, Put, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Req } from '@nestjs/common';
 import { UserModalInteractionService } from './user-modal-interaction.service';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
 import { UserModalInteraction } from 'src/models/user-modal-interaction.entity';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { PayloadUserModalInteraction } from './interfaces/user-modal-interaction.interface';
 
 @ApiTags('User Modal Interactions')
 @Controller('user-modal-interactions')
+@UseGuards(JwtAuthGuard)
 export class UserModalInteractionController {
   constructor(private readonly userModalInteractionService: UserModalInteractionService) {}
 
@@ -24,12 +27,13 @@ export class UserModalInteractionController {
     return this.userModalInteractionService.findOne(+id);
   }
 
-  @Post()
+  @Post('create')
   @ApiOperation({ summary: 'Create a new user modal interaction' })
   @ApiResponse({ status: 201, description: 'The user modal interaction has been successfully created.', type: UserModalInteraction })
   @ApiResponse({ status: 400, description: 'Bad Request.' })
-  async create(@Body() createUserModalInteractionDto: any) {
-    return this.userModalInteractionService.create(createUserModalInteractionDto);
+  async create(@Body() payload: PayloadUserModalInteraction, @Req() req) {
+    payload.user_id = req.user.userId;
+    return this.userModalInteractionService.create(payload);
   }
 
   @Put(':id')
