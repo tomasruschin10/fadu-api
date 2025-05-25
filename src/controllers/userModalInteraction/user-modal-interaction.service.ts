@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { UserModalInteractionRepository } from '../../modules/database/repositories/userModalInteractionRepository.service';
+import { PayloadUserModalInteraction } from './interfaces/user-modal-interaction.interface';
 
 @Injectable()
 export class UserModalInteractionService {
@@ -15,8 +16,8 @@ export class UserModalInteractionService {
     return this.userModalInteractionRepository.findOne(id);
   }
 
-  async create(createUserModalInteractionDto: any) {
-    return this.userModalInteractionRepository.create(createUserModalInteractionDto);
+  async create(payload: PayloadUserModalInteraction) {
+    return this.userModalInteractionRepository.updateOrCreateInteraction(payload.user_id, payload.modal_id);
   }
 
   async update(id: number, updateUserModalInteractionDto: any) {
