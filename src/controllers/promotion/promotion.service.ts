@@ -1,0 +1,68 @@
+import { HttpStatus, Injectable, HttpException, BadRequestException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Promotion } from '../../models/promotion.entity';
+import { PromotionInteractionRepository } from '../../modules/database/repositories/promotionInteraction.repository';
+import { PromotionRepository } from 'src/modules/database/repositories/promotion.repository';
+import { plainToClass } from 'class-transformer';
+import { ResponsePromotionDto } from './dto/promotion.dto';
+
+@Injectable()
+export class PromotionService {
+    constructor(
+        private promotionRepository: PromotionRepository,
+        private promotionInteractionRepository: PromotionInteractionRepository
+    ) {}
+
+    async create(promotionData: Partial<Promotion>): Promise<ResponsePromotionDto> {
+        const promotion = await this.promotionRepository.create(promotionData);
+        return this.toResponseDto(promotion);
+    }
+
+    async getAll(): Promise<ResponsePromotionDto[]> {
+        const promotions = await this.promotionRepository.findAll()
+        return promotions.map(promotion => this.toResponseDto(promotion));
+    }
+
+    async getById(id: number): Promise<ResponsePromotionDto> {
+        const promotion = await this.promotionRepository.findById(id);
+        if (!promotion) {
+            throw new HttpException('Promotion not found', HttpStatus.NOT_FOUND);
+        }
+        return this.toResponseDto(promotion);;
+    }
+
+    async update(id: number, promotionData: Partial<Promotion>): Promise<ResponsePromotionDto> {
+        const promotion = await this.promotionRepository.findById(id);
+        Object.assign(promotion, promotionData);
+        const updatedPromotion = await this.promotionRepository.update(id, promotion);
+        return this.toResponseDto(updatedPromotion);
+    }
+
+    async delete(id: number): Promise<void> {
+        await this.promotionRepository.delete(id);
+        return 
+    }
+
+    async getFeaturedPromotions(): Promise<ResponsePromotionDto[]> {
+        const promotions = await this.promotionRepository.findFeatured()
+        return promotions.map(promotion => this.toResponseDto(promotion));
+    }
+
+    async getActivePromotions(): Promise<ResponsePromotionDto[]> {
+      const promotions = await this.promotionRepository.findActive()
+      return promotions.map(promotion => this.toResponseDto(promotion));
+    }
+
+    async addInteraction(userId: number, promotionId: number, interactionType: string): Promise<void> {
+      await this.promotionInteractionRepository.create(userId, promotionId, interactionType);
+    }
+
+    async getPromotionInteractions(promotionId: number): Promise<any[]> {
+        return await this.promotionInteractionRepository.getInteractionsByPromotion(promotionId);
+    }
+
+    private toResponseDto(promotion: Promotion): ResponsePromotionDto {
+        return plainToClass(ResponsePromotionDto, promotion, { excludeExtraneousValues: true });
+    }
+}

@@ -1,0 +1,69 @@
+import { LessThanOrEqual, Repository, MoreThanOrEqual } from 'typeorm';
+import { Injectable, Inject } from '@nestjs/common';
+import { Promotion } from '../../../models/promotion.entity';
+
+@Injectable()
+export class PromotionRepository {
+    constructor(
+        @Inject('PROMOTION_REPOSITORY')
+        private promotionRepository: Repository<Promotion>
+    ) {}
+
+    async create(promotionData: Partial<Promotion>): Promise<Promotion> {
+        const promotion = this.promotionRepository.create(promotionData);
+        return await this.promotionRepository.save(promotion);
+    }
+
+    async findAll(): Promise<Promotion[]> {
+        return await this.promotionRepository.find({ relations: ['image'] });
+    }
+
+    async findById(id: number): Promise<Promotion> {
+        return await this.promotionRepository.findOne({ 
+            where: { id },
+            relations: ['image']
+        });
+    }
+
+    async update(id: number, promotionData: Partial<Promotion>): Promise<Promotion> {
+        await this.promotionRepository.update(id, promotionData);
+        return this.findById(id);
+    }
+
+    async delete(id: number): Promise<void> {
+        await this.promotionRepository.delete(id);
+    }
+
+    async findFeatured(): Promise<Promotion[]> {
+        return await this.promotionRepository.find({ 
+            where: { is_featured: true },
+            relations: ['image']
+        });
+    }
+
+    async findActive(): Promise<Promotion[]> {
+        const currentDate = new Date();
+        
+        const query = this.promotionRepository.createQueryBuilder('promotion')
+            .where('promotion.start_date <= :currentDate', { currentDate })
+            .andWhere('promotion.end_date >= :currentDate', { currentDate })
+            .leftJoinAndSelect('promotion.image', 'image');
+    
+        const promotions = await query.getMany();
+        return promotions;
+    }
+
+    async findByBusinessName(businessName: string): Promise<Promotion[]> {
+        return await this.promotionRepository.find({
+            where: { business_name: businessName },
+            relations: ['image']
+        });
+    }
+
+    async findByDiscountPercentage(percentage: number): Promise<Promotion[]> {
+        return await this.promotionRepository.find({
+            where: { discount_percentage: percentage },
+            relations: ['image']
+        });
+    }
+}
