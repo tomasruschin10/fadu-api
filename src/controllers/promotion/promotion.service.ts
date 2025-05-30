@@ -6,15 +6,22 @@ import { PromotionInteractionRepository } from '../../modules/database/repositor
 import { PromotionRepository } from 'src/modules/database/repositories/promotion.repository';
 import { plainToClass } from 'class-transformer';
 import { ResponsePromotionDto } from './dto/promotion.dto';
+import { ImageRepository } from 'src/modules/database/repositories/imageRepository.service';
 
 @Injectable()
 export class PromotionService {
     constructor(
         private promotionRepository: PromotionRepository,
-        private promotionInteractionRepository: PromotionInteractionRepository
+        private promotionInteractionRepository: PromotionInteractionRepository,
+        private readonly imageRepository: ImageRepository,
     ) {}
 
-    async create(promotionData: Partial<Promotion>): Promise<ResponsePromotionDto> {
+    async create(promotionData: Partial<Promotion>, image?: {url:string, name:string}): Promise<ResponsePromotionDto> {
+        if (image) {
+            promotionData.image_id = (await this.imageRepository.create(image)).id;
+        } else {
+            promotionData.image_id = null;
+        }
         const promotion = await this.promotionRepository.create(promotionData);
         return this.toResponseDto(promotion);
     }
@@ -32,8 +39,13 @@ export class PromotionService {
         return this.toResponseDto(promotion);;
     }
 
-    async update(id: number, promotionData: Partial<Promotion>): Promise<ResponsePromotionDto> {
+    async update(id: number, promotionData: Partial<Promotion>, image?: {url:string, name:string}): Promise<ResponsePromotionDto> {
         const promotion = await this.promotionRepository.findById(id);
+        if (image) {
+            promotionData.image_id = (await this.imageRepository.create(image)).id;
+        } else {
+            promotionData.image_id = promotion.image_id ?? null;
+        }
         Object.assign(promotion, promotionData);
         const updatedPromotion = await this.promotionRepository.update(id, promotion);
         return this.toResponseDto(updatedPromotion);

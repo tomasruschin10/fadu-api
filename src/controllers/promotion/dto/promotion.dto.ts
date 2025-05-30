@@ -1,6 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsNumber, IsOptional, IsDate, IsBoolean, IsUrl, Min, Max } from 'class-validator';
 import { Expose, Type } from 'class-transformer';
+import { ImageResponseDto } from 'src/controllers/image/dto/image-response.dto';
+import { SimpleImage } from 'src/controllers/image/interfaces/image.interface';
 
 export class CreatePromotionDto {
     @ApiProperty({ description: 'The title of the promotion' })
@@ -224,6 +226,11 @@ export class ResponsePromotionDto {
     @ApiProperty({ description: 'Whether the promotion is featured' })
     @Expose()
     is_featured: boolean;
+
+    @ApiProperty({ description: 'The associated image'  })
+    @Expose()
+    @Type(() => ImageResponseDto)
+    image?: SimpleImage;
 
     @ApiProperty({ description: 'The date when the promotion was created' })
     @Expose()
