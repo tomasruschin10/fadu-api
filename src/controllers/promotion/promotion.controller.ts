@@ -1,22 +1,29 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, HttpStatus, HttpException } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, HttpStatus, HttpException, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { PromotionService } from './promotion.service';
 import { Promotion } from '../../models/promotion.entity';
 import { CreatePromotionDto, ResponsePromotionDto, UpdatePromotionDto } from './dto/promotion.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { FirestorageService } from '../firestorage/firestorage.service';
 
 
 @ApiTags('Promotions')
 @Controller('promotions')
 export class PromotionController {
-  constructor(private readonly promotionService: PromotionService) {}
+  constructor(
+    private readonly promotionService: PromotionService,
+    private readonly firestorageService: FirestorageService,
+  ) {}
 
   @Post('create')
   // @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Create a new promotion' })
   @ApiResponse({ status: 201, description: 'The promotion has been successfully created.', type: Promotion })
-  async create(@Body() createPromotionDto: CreatePromotionDto): Promise<ResponsePromotionDto> {
-    return this.promotionService.create(createPromotionDto);
+  @UseInterceptors(FileInterceptor('image'))
+  async create(@Body() createPromotionDto: CreatePromotionDto, @UploadedFile() file: Express.Multer.File): Promise<ResponsePromotionDto> {
+    const fileUploaded = await this.uploadFile(file)
+    return this.promotionService.create(createPromotionDto, fileUploaded);
   }
 
   @Get('all')
@@ -56,8 +63,10 @@ export class PromotionController {
   // @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Update a promotion' })
   @ApiResponse({ status: 200, description: 'The promotion has been successfully updated.', type: Promotion })
-  async update(@Param('id') id: string, @Body() updatePromotionDto: UpdatePromotionDto): Promise<ResponsePromotionDto> {
-    return this.promotionService.update(+id, updatePromotionDto);
+  @UseInterceptors(FileInterceptor('image'))
+  async update(@Param('id') id: string, @Body() updatePromotionDto: UpdatePromotionDto, @UploadedFile() file: Express.Multer.File): Promise<ResponsePromotionDto> {
+    const fileUploaded = await this.uploadFile(file)
+    return this.promotionService.update(+id, updatePromotionDto, fileUploaded);
   }
 
   @Delete(':id')
@@ -82,5 +91,12 @@ export class PromotionController {
   @ApiResponse({ status: 200, description: 'Return the interactions for the promotion.', type: [Object] })
   async getInteractions(@Param('id') id: string): Promise<any[]> {
     return this.promotionService.getPromotionInteractions(+id);
+  }
+
+  async uploadFile(file) {
+    if(!file) return null;
+
+    let tm = Date.now();
+    return await this.firestorageService.uploadFile('promotions', file, tm);
   }
 }
