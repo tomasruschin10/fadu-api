@@ -22,6 +22,9 @@ export class PromotionService {
         } else {
             promotionData.image_id = null;
         }
+        if (typeof promotionData.is_featured !== 'boolean') {
+            promotionData.is_featured = promotionData.is_featured === '1'
+        }
         const promotion = await this.promotionRepository.create(promotionData);
         return this.toResponseDto(promotion);
     }
@@ -45,6 +48,9 @@ export class PromotionService {
             promotionData.image_id = (await this.imageRepository.create(image)).id;
         } else {
             promotionData.image_id = promotion.image_id ?? null;
+        }
+        if (typeof promotionData.is_featured !== 'boolean') {
+            promotionData.is_featured = promotionData.is_featured === '1'
         }
         Object.assign(promotion, promotionData);
         const updatedPromotion = await this.promotionRepository.update(id, promotion);
