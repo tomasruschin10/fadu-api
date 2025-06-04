@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsNumber, IsOptional, IsDate, IsBoolean, IsUrl, Min, Max } from 'class-validator';
-import { Expose, Type } from 'class-transformer';
+import { Expose, Transform, Type } from 'class-transformer';
 import { ImageResponseDto } from 'src/controllers/image/dto/image-response.dto';
 import { SimpleImage } from 'src/controllers/image/interfaces/image.interface';
 
@@ -17,6 +17,7 @@ export class CreatePromotionDto {
     @ApiProperty({ description: 'The discount percentage of the promotion' })
     @Expose()
     @IsNumber()
+    @Type(() => Number)
     @Min(0)
     @Max(100)
     discount_percentage: number;
@@ -78,6 +79,10 @@ export class CreatePromotionDto {
     @ApiProperty({ description: 'Whether the promotion is featured', default: false })
     @IsOptional()
     @Expose()
+    @Transform(({ value }) => {
+        const valueAsNumber = parseInt(value);
+        return valueAsNumber === 1;
+    })
     @IsBoolean()
     is_featured?: boolean;
 }
@@ -99,6 +104,7 @@ export class UpdatePromotionDto {
     @IsOptional()
     @IsNumber()
     @Expose()
+    @Type(() => Number)
     @Min(0)
     @Max(100)
     discount_percentage?: number;
@@ -163,6 +169,10 @@ export class UpdatePromotionDto {
     @ApiProperty({ description: 'Whether the promotion is featured', required: false })
     @IsOptional()
     @Expose()
+    @Transform(({ value }) => {
+        const valueAsNumber = parseInt(value);
+        return valueAsNumber === 1;
+    })
     @IsBoolean()
     is_featured?: boolean;
 }
