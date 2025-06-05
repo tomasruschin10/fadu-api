@@ -1,0 +1,96 @@
+import { Injectable, Inject } from '@nestjs/common';
+import { Repository } from 'typeorm';
+import { UserInteraction } from '../../../models/userInteraction.entity';
+
+@Injectable()
+export class UserInteractionRepository {
+    constructor(
+        @Inject('USER_INTERACTION_REPOSITORY')
+        private userInteractionRepository: Repository<UserInteraction>
+    ) {}
+
+    async create(userInteraction: Partial<UserInteraction>): Promise<UserInteraction> {
+        const newInteraction = this.userInteractionRepository.create(userInteraction);
+        return this.userInteractionRepository.save(newInteraction);
+    }
+
+    async findById(id: number): Promise<UserInteraction> {
+        return this.userInteractionRepository.findOne({ where: { id } });
+    }
+
+    async findByUserId(userId: number): Promise<UserInteraction[]> {
+        return this.userInteractionRepository.find({ where: { user_id: userId } });
+    }
+
+    async findByContentTypeAndId(contentType: "promotion" | "news" | "advertisement", contentId: number): Promise<UserInteraction[]> {
+        return this.userInteractionRepository.find({
+            where: {
+                content_type: contentType,
+                ...(contentType === 'promotion' && { promotion_id: contentId }),
+                ...(contentType === 'news' && { news_id: contentId }),
+                ...(contentType === 'advertisement' && { advertisement_id: contentId }),
+            }
+        });
+    }
+
+    async update(id: number, userInteraction: Partial<UserInteraction>): Promise<UserInteraction> {
+        await this.userInteractionRepository.update(id, userInteraction);
+        return this.findById(id);
+    }
+
+    async delete(id: number): Promise<void> {
+        await this.userInteractionRepository.delete(id);
+    }
+
+    async getInteractionCountByContentType(contentType: string): Promise<number> {
+        return this.userInteractionRepository.count({ where: { content_type: contentType } });
+    }
+
+    async getMostInteractedContent(contentType: "promotion" | "news" | "advertisement", limit: number = 10): Promise<any[]> {
+        const idField = `${contentType}_id`;
+        return this.userInteractionRepository
+            .createQueryBuilder('interaction')
+            .select(`interaction.${idField}`, 'contentId')
+            .addSelect('COUNT(*)', 'interactionCount')
+            .where('interaction.content_type = :contentType', { contentType })
+            .groupBy(`interaction.${idField}`)
+            .orderBy('interactionCount', 'DESC')
+            .limit(limit)
+            .getRawMany();
+    }
+
+
+    async listUserInteractionsForPanel(
+        page: number = 1,
+        limit: number = 10,
+        sortBy: string = 'created_at',
+        order: 'ASC' | 'DESC' = 'DESC',
+        filters?: { email?: string; contentType?: string; interactionType?: string }
+    ): Promise<{ interactions: UserInteraction[]; total: number }> {
+        const query = this.userInteractionRepository.createQueryBuilder('interaction')
+            .leftJoinAndSelect('interaction.user', 'user')
+            .leftJoinAndSelect('interaction.promotion', 'promotion')
+            .leftJoinAndSelect('interaction.notice', 'notice')
+            .leftJoinAndSelect('interaction.advertisement', 'advertisement');
+        
+        if (filters) {
+            if (filters.email) {
+            query.andWhere('user.email = :email', { email: filters.email });
+            }
+            if (filters.contentType) {
+            query.andWhere('interaction.content_type = :contentType', { contentType: filters.contentType });
+            }
+            if (filters.interactionType) {
+            query.andWhere('interaction.interaction_type = :interactionType', { interactionType: filters.interactionType });
+            }
+        }
+        
+        const [interactions, total] = await query
+            .orderBy(`interaction.${sortBy}`, order)
+            .skip((page - 1) * limit)
+            .take(limit)
+            .getManyAndCount();
+        
+        return { interactions, total };
+    }
+}

@@ -1,0 +1,103 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { UserInteractionRepository } from '../../modules/database/repositories/userInteraction.repository';
+import { UserInteraction } from '../../models/userInteraction.entity';
+import { UserInteractionResponseDto } from './dto/user-interactions.dto';
+import { plainToClass } from 'class-transformer';
+import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
+
+@Injectable()
+export class UserInteractionService {
+  constructor(
+    private readonly userInteractionRepository: UserInteractionRepository
+  ) {}
+
+  async createInteraction(interactionData: Partial<UserInteraction>): Promise<UserInteractionResponseDto> {
+    const interaction = await this.userInteractionRepository.create(interactionData);
+    const content_id = interaction.promotion_id || interaction.news_id || interaction.advertisement_id;
+    return this.toResponseDto(interaction, content_id);
+  }
+
+  async getInteractionById(id: number): Promise<UserInteractionResponseDto> {
+    const interaction = await this.userInteractionRepository.findById(id);
+    if (!interaction) {
+      throw new NotFoundException(`Interaction with ID ${id} not found`);
+    }
+    const content_id = interaction.promotion_id || interaction.news_id || interaction.advertisement_id;
+    return this.toResponseDto(interaction, content_id);
+  }
+
+  async getUserInteractions(userId: number): Promise<UserInteraction[]> {
+    return this.userInteractionRepository.findByUserId(userId);
+  }
+
+  async getContentInteractions(contentType: "promotion" | "news" | "advertisement", contentId: number): Promise<UserInteraction[]> {
+    return this.userInteractionRepository.findByContentTypeAndId(contentType, contentId);
+  }
+
+  async deleteInteraction(id: number): Promise<void> {
+    await this.getInteractionById(id); // Verifica si existe
+    return this.userInteractionRepository.delete(id);
+  }
+
+  async getInteractionCountByContentType(contentType: string): Promise<number> {
+    return this.userInteractionRepository.getInteractionCountByContentType(contentType);
+  }
+
+  async getMostInteractedContent(contentType: "promotion" | "news" | "advertisement", limit: number = 10): Promise<any[]> {
+    return this.userInteractionRepository.getMostInteractedContent(contentType, limit);
+  }
+
+  async recordInteraction(userId: number, contentType: string, contentId: number, interactionType: string): Promise<UserInteractionResponseDto> {
+    const interactionData: Partial<UserInteraction> = {
+      user_id: userId,
+      content_type: contentType,
+      interaction_type: interactionType,
+    };
+
+    switch (contentType) {
+      case 'promotion':
+        interactionData.promotion_id = contentId;
+        break;
+      case 'news':
+        interactionData.news_id = contentId;
+        break;
+      case 'advertisement':
+        interactionData.advertisement_id = contentId;
+        break;
+      default:
+        throw new Error(`Invalid content type: ${contentType}`);
+    }
+
+    const data = await this.createInteraction(interactionData);
+    return data
+  }
+
+  async listUserInteractionsForPanel(
+    page: number,
+    limit: number,
+    sortBy: string,
+    order: 'ASC' | 'DESC',
+    filters?: { email?: string; contentType?: string; interactionType?: string }
+  ) :Promise<PaginationResponseDto<UserInteractionResponseDto[]>> {
+    const { interactions, total } = await this.userInteractionRepository.listUserInteractionsForPanel(page, limit, sortBy, order, filters);
+    const parsedInteractions = interactions.map(interaction => {
+      const content_id = interaction.promotion_id || interaction.news_id || interaction.advertisement_id;
+      return this.toResponseDto(interaction, content_id);
+    });
+    return {
+      data: parsedInteractions,
+      meta: {
+        current_page: +page,
+        per_page: +limit,
+        total_pages: Math.ceil(total / limit),
+        total_elements: total,
+        next_page: +page < Math.ceil(+total / +limit) ? +page + 1 : null,
+        previous_page: page > 1? page - 1 : null,
+      },
+    }
+  }
+
+  private toResponseDto(interaction: UserInteraction, content_id:number): UserInteractionResponseDto {
+    return plainToClass(UserInteractionResponseDto, {...interaction, content_id }, { excludeExtraneousValues: true, });
+  }
+}
