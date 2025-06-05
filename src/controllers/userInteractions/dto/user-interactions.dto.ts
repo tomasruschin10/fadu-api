@@ -4,6 +4,7 @@ import { Expose, Transform, Type } from 'class-transformer';
 import { ResponsePromotionDto } from 'src/controllers/promotion/dto/promotion.dto';
 import { noticeDto } from 'src/controllers/notice/dto/NoticeDto.dto';
 import { advertisementDto } from 'src/controllers/advertisement/dto/AdvertisementDto.dto';
+import { userDto } from 'src/controllers/user/dto/UserDto.dto';
 
 export class CreateUserInteractionDto {
   @ApiProperty({ description: 'ID of the user interacting with the content' })
@@ -35,6 +36,11 @@ export class UserInteractionResponseDto {
   @ApiProperty({ description: 'ID of the user who interacted' })
   @Expose()
   user_id: number;
+
+  @ApiProperty({ description: "User" })
+  @Expose()
+  @Type(() => userDto)
+  user: userDto;
 
   @ApiProperty({ description: 'Type of content interacted with', enum: ['promotion', 'news', 'advertisement'] })
   @Expose()
