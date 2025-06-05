@@ -151,6 +151,7 @@ export class UpdatePromotionDto {
     @ApiProperty({ description: 'The ID of the associated image', required: false })
     @IsOptional()
     @Expose()
+    @Type(() => Number)
     @IsNumber()
     image_id?: number;
 

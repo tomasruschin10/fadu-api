@@ -42,6 +42,8 @@ import { ModalRepository } from 'src/modules/database/repositories/modalReposito
 import { UserModalInteractionRepository } from 'src/modules/database/repositories/userModalInteractionRepository.service';
 import { PromotionRepository } from 'src/modules/database/repositories/promotion.repository';
 import { PromotionInteractionRepository } from 'src/modules/database/repositories/promotionInteraction.repository';
+import { UserInteraction } from 'src/models/userInteraction.entity';
+import { UserInteractionRepository } from 'src/modules/database/repositories/userInteraction.repository';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -87,4 +89,5 @@ export const repositories = [
     UserModalInteractionRepository,
     PromotionRepository,
     PromotionInteractionRepository,
+    UserInteractionRepository,
 ]
