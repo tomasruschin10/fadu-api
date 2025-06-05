@@ -1,6 +1,9 @@
 import { IsNotEmpty, IsNumber, IsString, IsEnum, IsOptional } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { Expose, Transform } from 'class-transformer';
+import { Expose, Transform, Type } from 'class-transformer';
+import { ResponsePromotionDto } from 'src/controllers/promotion/dto/promotion.dto';
+import { noticeDto } from 'src/controllers/notice/dto/NoticeDto.dto';
+import { advertisementDto } from 'src/controllers/advertisement/dto/AdvertisementDto.dto';
 
 export class CreateUserInteractionDto {
   @ApiProperty({ description: 'ID of the user interacting with the content' })
@@ -60,4 +63,19 @@ export class UserInteractionResponseDto {
   @ApiProperty({ description: 'Timestamp of when the interaction occurred' })
   @Expose()
   created_at: Date;
+
+  @ApiProperty({ description: "Promotion affected by the interaction" })
+  @Expose()
+  @Type(() => ResponsePromotionDto)
+  promotion?: ResponsePromotionDto;
+
+  @ApiProperty({ description: "News article affected by the interaction" })
+  @Expose()
+  @Type(() => noticeDto)
+  notice?: noticeDto;
+
+  @ApiProperty({ description: "Advertisement affected by the interaction" })
+  @Expose()
+  @Type(() => advertisementDto)
+  advertisement?: advertisementDto;
 }
