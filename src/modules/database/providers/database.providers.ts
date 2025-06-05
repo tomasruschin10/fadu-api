@@ -44,6 +44,7 @@ import { Modal } from 'src/models/modal.entity';
 import { UserModalInteraction } from 'src/models/user-modal-interaction.entity';
 import { Promotion } from 'src/models/promotion.entity';
 import { PromotionInteraction } from 'src/models/promotionInteraction.entity';
+import { UserInteraction } from 'src/models/userInteraction.entity';
 
 export const databaseProviders = [ 
   {
@@ -266,4 +267,9 @@ export const databaseProviders = [
     useFactory: (connection: Connection) => connection.getRepository(PromotionInteraction),
     inject: ['DbConnectionToken'],
   },
+  {
+    provide: 'USER_INTERACTION_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(UserInteraction),
+    inject: ['DbConnectionToken'],
+  }
 ];

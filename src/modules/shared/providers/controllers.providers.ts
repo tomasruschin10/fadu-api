@@ -40,6 +40,7 @@ import { UserActionModule } from "src/controllers/userAction/userAction.module";
 import { ModalModule } from "src/controllers/modal/modal.module";
 import { UserModalInteractionModule } from "src/controllers/userModalInteraction/user-modal-interaction.module";
 import { PromotionsModule } from "src/controllers/promotion/promotion.module";
+import { UserInteractionsModule } from "src/controllers/userInteractions/user-interactions.module";
 
 export const controllers = [
   AuthModule,
@@ -84,4 +85,5 @@ export const controllers = [
   ModalModule,
   UserModalInteractionModule,
   PromotionsModule,
+  UserInteractionsModule,
 ];

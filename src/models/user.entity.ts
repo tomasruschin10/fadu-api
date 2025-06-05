@@ -22,6 +22,7 @@ import { Comment } from "./comment.entity";
 import { Thread } from "./thread.entity";
 import { UserAction } from './user-action.entity';
 import { PromotionInteraction } from './promotionInteraction.entity';
+import { UserInteraction } from "./userInteraction.entity";
 
 @Entity({ name: "users" })
 export class User {
@@ -168,6 +169,9 @@ export class User {
 
   @OneToMany(() => PromotionInteraction, interaction => interaction.user)
   promotionInteractions: PromotionInteraction[];
+
+  @OneToMany(() => UserInteraction, interaction => interaction.user)
+  interactions: UserInteraction[];
 
   // Custom attribute
   get opinionCount(): number {
