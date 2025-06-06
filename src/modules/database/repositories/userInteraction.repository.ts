@@ -22,13 +22,14 @@ export class UserInteractionRepository {
         return this.userInteractionRepository.find({ where: { user_id: userId } });
     }
 
-    async findByContentTypeAndId(contentType: "promotion" | "news" | "advertisement", contentId: number): Promise<UserInteraction[]> {
+    async findByContentTypeAndId(contentType: "promotion" | "news" | "advertisement" | "modal", contentId: number): Promise<UserInteraction[]> {
         return this.userInteractionRepository.find({
             where: {
                 content_type: contentType,
                 ...(contentType === 'promotion' && { promotion_id: contentId }),
                 ...(contentType === 'news' && { news_id: contentId }),
                 ...(contentType === 'advertisement' && { advertisement_id: contentId }),
+                ...(contentType === 'modal' && { modal_id: contentId }),
             }
         });
     }
@@ -46,7 +47,7 @@ export class UserInteractionRepository {
         return this.userInteractionRepository.count({ where: { content_type: contentType } });
     }
 
-    async getMostInteractedContent(contentType: "promotion" | "news" | "advertisement", limit: number = 10): Promise<any[]> {
+    async getMostInteractedContent(contentType: "promotion" | "news" | "advertisement" | "modal", limit: number = 10): Promise<any[]> {
         const idField = `${contentType}_id`;
         return this.userInteractionRepository
             .createQueryBuilder('interaction')
@@ -71,7 +72,8 @@ export class UserInteractionRepository {
             .leftJoinAndSelect('interaction.user', 'user')
             .leftJoinAndSelect('interaction.promotion', 'promotion')
             .leftJoinAndSelect('interaction.notice', 'notice')
-            .leftJoinAndSelect('interaction.advertisement', 'advertisement');
+            .leftJoinAndSelect('interaction.advertisement', 'advertisement')
+            .leftJoinAndSelect('interaction.modal', 'modal');
         
         if (filters) {
             if (filters.email) {
