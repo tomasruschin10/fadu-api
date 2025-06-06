@@ -22,7 +22,7 @@ export class UserInteractionService {
     if (!interaction) {
       throw new NotFoundException(`Interaction with ID ${id} not found`);
     }
-    const content_id = interaction.promotion_id || interaction.news_id || interaction.advertisement_id;
+    const content_id = interaction.promotion_id || interaction.news_id || interaction.advertisement_id || interaction.modal_id;
     return this.toResponseDto(interaction, content_id);
   }
 
@@ -30,7 +30,7 @@ export class UserInteractionService {
     return this.userInteractionRepository.findByUserId(userId);
   }
 
-  async getContentInteractions(contentType: "promotion" | "news" | "advertisement", contentId: number): Promise<UserInteraction[]> {
+  async getContentInteractions(contentType: "promotion" | "news" | "advertisement" | "modal", contentId: number): Promise<UserInteraction[]> {
     return this.userInteractionRepository.findByContentTypeAndId(contentType, contentId);
   }
 
@@ -43,7 +43,7 @@ export class UserInteractionService {
     return this.userInteractionRepository.getInteractionCountByContentType(contentType);
   }
 
-  async getMostInteractedContent(contentType: "promotion" | "news" | "advertisement", limit: number = 10): Promise<any[]> {
+  async getMostInteractedContent(contentType: "promotion" | "news" | "advertisement" | "modal", limit: number = 10): Promise<any[]> {
     return this.userInteractionRepository.getMostInteractedContent(contentType, limit);
   }
 
@@ -64,6 +64,9 @@ export class UserInteractionService {
       case 'advertisement':
         interactionData.advertisement_id = contentId;
         break;
+      case 'modal':
+        interactionData.modal_id = contentId;
+        break;
       default:
         throw new Error(`Invalid content type: ${contentType}`);
     }
@@ -81,7 +84,7 @@ export class UserInteractionService {
   ) :Promise<PaginationResponseDto<UserInteractionResponseDto[]>> {
     const { interactions, total } = await this.userInteractionRepository.listUserInteractionsForPanel(page, limit, sortBy, order, filters);
     const parsedInteractions = interactions.map(interaction => {
-      const content_id = interaction.promotion_id || interaction.news_id || interaction.advertisement_id;
+      const content_id = interaction.promotion_id || interaction.news_id || interaction.advertisement_id || interaction.modal_id;
       return this.toResponseDto(interaction, content_id);
     });
     return {

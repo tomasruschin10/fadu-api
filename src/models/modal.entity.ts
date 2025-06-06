@@ -1,7 +1,8 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 import { Moment } from 'moment';
 import { Image } from './image.entity';
 import { Career } from './career.entity';
+import { UserInteraction } from './userInteraction.entity';
 
 @Entity({name:'modals'})
 export class Modal {
@@ -57,4 +58,7 @@ export class Modal {
       referencedColumnName: 'id'
   })
   career: Career;
+
+  @OneToMany(() => UserInteraction, interaction => interaction.modal, { onDelete: 'CASCADE' })
+  interactions: UserInteraction[];
 }

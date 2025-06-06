@@ -5,6 +5,7 @@ import { ResponsePromotionDto } from 'src/controllers/promotion/dto/promotion.dt
 import { noticeDto } from 'src/controllers/notice/dto/NoticeDto.dto';
 import { advertisementDto } from 'src/controllers/advertisement/dto/AdvertisementDto.dto';
 import { userDto } from 'src/controllers/user/dto/UserDto.dto';
+import { ModalDto } from 'src/controllers/modal/dto/modal-response.dto';
 
 export class CreateUserInteractionDto {
   @ApiProperty({ description: 'ID of the user interacting with the content' })
@@ -12,10 +13,10 @@ export class CreateUserInteractionDto {
   @IsNumber()
   user_id: number;
 
-  @ApiProperty({ description: 'Type of content being interacted with', enum: ['promotion', 'news', 'advertisement'] })
+  @ApiProperty({ description: 'Type of content being interacted with', enum: ['promotion', 'news', 'advertisement', 'modal'] })
   @IsNotEmpty()
-  @IsEnum(['promotion', 'news', 'advertisement'])
-  content_type: 'promotion' | 'news' | 'advertisement';
+  @IsEnum(['promotion', 'news', 'advertisement', 'modal'])
+  content_type: 'promotion' | 'news' | 'advertisement' | 'modal';
 
   @ApiProperty({ description: 'ID of the content being interacted with' })
   @IsNotEmpty()
@@ -44,7 +45,7 @@ export class UserInteractionResponseDto {
 
   @ApiProperty({ description: 'Type of content interacted with', enum: ['promotion', 'news', 'advertisement'] })
   @Expose()
-  content_type: 'promotion' | 'news' | 'advertisement';
+  content_type: 'promotion' | 'news' | 'advertisement' | 'modal';
 
   @ApiProperty({ description: 'ID of the content interacted with' })
   @Expose()
@@ -56,6 +57,8 @@ export class UserInteractionResponseDto {
         return obj.news_id;
       case 'advertisement':
         return obj.advertisement_id;
+      case 'modal':
+        return obj.modal_id;
       default:
         return null;
     }
@@ -84,4 +87,9 @@ export class UserInteractionResponseDto {
   @Expose()
   @Type(() => advertisementDto)
   advertisement?: advertisementDto;
+
+  @ApiProperty({ description: 'Modal affected by the interaction' })
+  @Expose()
+  @Type(() => ModalDto)
+  modal?: ModalDto
 }
