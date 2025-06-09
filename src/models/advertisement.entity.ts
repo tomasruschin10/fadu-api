@@ -14,6 +14,9 @@ export class Advertisement {
   @Column({nullable: true})
   career_id: number;
 
+  @Column({nullable: false, default: 'titulo default'})
+  title: string;
+
   @Column()
   partner_id: number;
 
