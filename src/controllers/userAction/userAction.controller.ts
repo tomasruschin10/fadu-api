@@ -3,6 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { UserActionService } from './userAction.service';
 import { UserActionResponseDto } from './dto/userAction.dto';
 import { PayloadUserAction } from './interfaces/userAction.interface';
+import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 
 @ApiTags('User Actions')
 @Controller('user-actions')
@@ -20,8 +21,11 @@ export class UserActionController {
   @Get('all')
   @ApiOperation({ summary: 'Get all user actions' })
   @ApiResponse({ status: 200, description: 'Return all user actions.', type: [UserActionResponseDto] })
-  async findAll(): Promise<UserActionResponseDto[]> {
-    return this.userActionService.findAll();
+  async findAll(
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+  ): Promise<PaginationResponseDto<UserActionResponseDto[]>> {
+    return await this.userActionService.findAll(+page, +limit);
   }
 
   @Get(':id')
