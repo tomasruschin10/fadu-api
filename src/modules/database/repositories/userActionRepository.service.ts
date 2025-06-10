@@ -16,11 +16,15 @@ export class UserActionRepository {
     return await this.userActionRepository.save(userAction);
   }
 
-  async findAll(): Promise<UserAction[]> {
-    return await this.userActionRepository.find({
+  async findAll(page: number, limit: number): Promise<{ actions: UserAction[], total: number }> {
+    const [actions, total] = await this.userActionRepository.findAndCount({
       relations: ['user', 'action', 'action.type'],
-      order: { created_at: "DESC" },
+      order: { id: "DESC" },
+      take: limit,
+      skip: (page - 1) * limit,
     });
+  
+    return { actions, total };
   }
 
   async findOne(id: number): Promise<UserAction> {

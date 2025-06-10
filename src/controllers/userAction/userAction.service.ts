@@ -14,6 +14,7 @@ import { ActionRepository } from 'src/modules/database/repositories/actionReposi
 import { UserSubjectRepository } from 'src/modules/database/repositories/userSubjectRepository.service';
 import { SubjectRepository } from 'src/modules/database/repositories/subjectRepository.service';
 import { SubjectCategoryRepository } from 'src/modules/database/repositories/subjectCategoryRepository.service';
+import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 
 @Injectable()
 export class UserActionService {
@@ -61,9 +62,20 @@ export class UserActionService {
     return this.toResponseDto(userAction);
   }
 
-  async findAll(): Promise<UserActionResponseDto[]> {
-    const userActions = await this.userActionRepository.findAll();
-    return userActions.map(userAction => this.toResponseDto(userAction));
+  async findAll(page: number, limit: number): Promise<PaginationResponseDto<UserActionResponseDto[]>> {
+    const { actions, total } = await this.userActionRepository.findAll(page, limit);
+    const responseDtos = actions.map(action => this.toResponseDto(action));
+    return {
+      data: responseDtos,
+      meta: {
+        total_elements: total,
+        current_page: page,
+        per_page: limit,
+        total_pages: Math.ceil(total / limit),
+        next_page: +page < Math.ceil(total / limit)? +page + 1 : null,
+        previous_page: +page > 1 ? +page - 1 : null,
+      } 
+    };
   }
 
   async findOne(id: number): Promise<UserActionResponseDto> {
