@@ -71,6 +71,10 @@ export class advertisementDto {
 
     @ApiProperty()
     @Expose()
+    title: string
+
+    @ApiProperty()
+    @Expose()
     key: string
 
     @ApiProperty()
