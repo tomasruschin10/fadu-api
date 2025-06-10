@@ -25,7 +25,7 @@ export class UserInteractionsController {
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 10,
     @Query('sortBy') sortBy: string = 'created_at',
-    @Query('order') order: 'ASC' | 'DESC' = 'DESC',
+    @Query('order') order: 'ASC' | 'DESC' = 'ASC',
     @Query('email') email?: string,
     @Query('contentType') contentType?: string,
     @Query('interactionType') interactionType?: string
