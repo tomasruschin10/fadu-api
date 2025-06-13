@@ -47,7 +47,7 @@ export class UserInteractionService {
     return this.userInteractionRepository.getMostInteractedContent(contentType, limit);
   }
 
-  async recordInteraction(userId: number, contentType: string, contentId: number, interactionType: string): Promise<UserInteractionResponseDto> {
+  async recordInteraction(userId: number, contentType: string, contentId: number, interactionType: string, section_name?: string): Promise<UserInteractionResponseDto> {
     const interactionData: Partial<UserInteraction> = {
       user_id: userId,
       content_type: contentType,
@@ -67,8 +67,11 @@ export class UserInteractionService {
       case 'modal':
         interactionData.modal_id = contentId;
         break;
+      case 'offer':
+        interactionData.offer_id = contentId;
+        break;
       default:
-        throw new Error(`Invalid content type: ${contentType}`);
+        interactionData.section_name = section_name;
     }
 
     const data = await this.createInteraction(interactionData);

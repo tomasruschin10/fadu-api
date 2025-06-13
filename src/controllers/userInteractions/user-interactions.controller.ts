@@ -81,7 +81,8 @@ export class UserInteractionsController {
       createUserInteractionDto.user_id,
       createUserInteractionDto.content_type,
       createUserInteractionDto.content_id,
-      createUserInteractionDto.interaction_type
+      createUserInteractionDto.interaction_type,
+      createUserInteractionDto.section_name
     );
   }
 }
