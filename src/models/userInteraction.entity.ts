@@ -5,6 +5,7 @@ import { Promotion } from './promotion.entity';
 import { Notice } from './notice.entity';
 import { Advertisement } from './advertisement.entity';
 import { Modal } from './modal.entity';
+import { Offer } from './offer.entity';
 
 @Entity({ name: 'user_interactions' })
 export class UserInteraction {
@@ -26,11 +27,17 @@ export class UserInteraction {
     @Column({ nullable: true })
     modal_id: number;
 
-    @Column({ type: 'enum', enum: ['promotion', 'news', 'advertisement', 'modal'], nullable: false })
+    @Column({ nullable: true })
+    offer_id: number;
+
+    @Column({ type: 'enum', enum: ['promotion', 'news', 'advertisement', 'modal', 'button', 'offer'], nullable: false })
     content_type: string;
 
-    @Column({ type: 'enum', enum: ['view', 'click', 'redeem'], default: 'view' })
+    @Column({ type: 'enum', enum: ['view', 'click', 'redeem', 'view_more', 'contact', 'search'], default: 'view' })
     interaction_type: string;
+
+    @Column({ nullable: true })
+    section_name: string;
 
     @CreateDateColumn({ type: "timestamp" })
     created_at: Moment;
@@ -55,4 +62,8 @@ export class UserInteraction {
     @ManyToOne(() => Modal, modal => modal.interactions)
     @JoinColumn({ name:'modal_id' })
     modal: Modal;
+
+    @ManyToOne(() => Offer, offer => offer.interactions)
+    @JoinColumn({ name: 'offer_id' })
+    offer: Offer;
 }

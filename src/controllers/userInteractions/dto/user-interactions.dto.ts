@@ -6,6 +6,7 @@ import { noticeDto } from 'src/controllers/notice/dto/NoticeDto.dto';
 import { advertisementDto } from 'src/controllers/advertisement/dto/AdvertisementDto.dto';
 import { userDto } from 'src/controllers/user/dto/UserDto.dto';
 import { ModalDto } from 'src/controllers/modal/dto/modal-response.dto';
+import { offerCreateDto, offerDto } from 'src/controllers/offer/dto/OfferDto.dto';
 
 export class CreateUserInteractionDto {
   @ApiProperty({ description: 'ID of the user interacting with the content' })
@@ -13,20 +14,25 @@ export class CreateUserInteractionDto {
   @IsNumber()
   user_id: number;
 
-  @ApiProperty({ description: 'Type of content being interacted with', enum: ['promotion', 'news', 'advertisement', 'modal'] })
+  @ApiProperty({ description: 'Type of content being interacted with', enum: ['promotion', 'news', 'advertisement', 'modal', 'offer', 'button'] })
   @IsNotEmpty()
-  @IsEnum(['promotion', 'news', 'advertisement', 'modal'])
-  content_type: 'promotion' | 'news' | 'advertisement' | 'modal';
+  @IsEnum(['promotion', 'news', 'advertisement', 'modal', 'offer', 'button'])
+  content_type: 'promotion' | 'news' | 'advertisement' | 'modal' | 'offer' | 'button';
 
   @ApiProperty({ description: 'ID of the content being interacted with' })
   @IsNotEmpty()
   @IsNumber()
   content_id: number;
 
-  @ApiProperty({ description: 'Type of interaction', enum: ['view', 'click', 'redeem'] })
+  @ApiProperty({ description: 'Type of interaction', enum: ['view', 'click', 'redeem', 'view_more', 'contact', 'search'] })
   @IsNotEmpty()
-  @IsEnum(['view', 'click', 'redeem'])
-  interaction_type: 'view' | 'click' | 'redeem';
+  @IsEnum(['view', 'click', 'redeem', 'view_more', 'contact', 'search'])
+  interaction_type: 'view' | 'click' | 'redeem' | 'view_more' | 'contact' | 'search';
+
+  @ApiProperty({ description: 'Section name if applicable' })
+  @IsOptional()
+  @IsString()
+  section_name?: string;
 }
 
 export class UserInteractionResponseDto {
@@ -43,9 +49,9 @@ export class UserInteractionResponseDto {
   @Type(() => userDto)
   user: userDto;
 
-  @ApiProperty({ description: 'Type of content interacted with', enum: ['promotion', 'news', 'advertisement'] })
+  @ApiProperty({ description: 'Type of content interacted with', enum: ['promotion', 'news', 'advertisement', 'modal', 'offer', 'button'] })
   @Expose()
-  content_type: 'promotion' | 'news' | 'advertisement' | 'modal';
+  content_type: 'promotion' | 'news' | 'advertisement' | 'modal' | 'button' | 'offer';
 
   @ApiProperty({ description: 'ID of the content interacted with' })
   @Expose()
@@ -59,15 +65,21 @@ export class UserInteractionResponseDto {
         return obj.advertisement_id;
       case 'modal':
         return obj.modal_id;
+      case 'offer':
+        return obj.offer_id;
       default:
         return null;
     }
   })
   content_id: number;
 
-  @ApiProperty({ description: 'Type of interaction', enum: ['view', 'click', 'redeem'] })
+  @ApiProperty({ description: 'Type of interaction', enum: ['view', 'click', 'redeem', 'view_more', 'contact', 'search'] })
   @Expose()
-  interaction_type: 'view' | 'click' | 'redeem';
+  interaction_type: 'view' | 'click' | 'redeem' | 'view_more' | 'contact' | 'search';
+
+  @ApiProperty({ description: 'Section name if applicable' })
+  @Expose()
+  section_name?: string;
 
   @ApiProperty({ description: 'Timestamp of when the interaction occurred' })
   @Expose()
@@ -92,4 +104,9 @@ export class UserInteractionResponseDto {
   @Expose()
   @Type(() => ModalDto)
   modal?: ModalDto
+
+  @ApiProperty({ description: 'Offer affected by the interaction' })
+  @Expose()
+  @Type(() => offerDto)
+  offer?: offerDto;
 }

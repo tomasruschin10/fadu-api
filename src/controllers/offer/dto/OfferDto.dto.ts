@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Expose } from 'class-transformer';
 import { IsDateString, IsNotEmpty, IsString } from 'class-validator';
 
 export class offerCreateDto {
@@ -82,12 +83,15 @@ export class offerUpdateDto {
 
 export class offerDto {
     @ApiProperty()
+    @Expose()
     id: number;
 
     @ApiProperty()
+    @Expose()
     title: string;
 
     @ApiProperty()
+    @Expose()
     point: number;
 
     @ApiProperty()
@@ -97,21 +101,26 @@ export class offerDto {
     partner_id: number
 
     @ApiProperty()
+    @Expose()
     career_id: number
 
     @ApiProperty()
+    @Expose()
     description: string;
 
     @ApiProperty()
+    @Expose()
     url: string;
 
     @ApiProperty()
     image_id: number
   
     @ApiProperty()
+    @Expose()
     created_at: Date
 
     @ApiProperty()
+    @Expose()
     updated_at: Date
 
     @ApiProperty()

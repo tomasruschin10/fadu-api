@@ -22,7 +22,7 @@ export class UserInteractionRepository {
         return this.userInteractionRepository.find({ where: { user_id: userId } });
     }
 
-    async findByContentTypeAndId(contentType: "promotion" | "news" | "advertisement" | "modal", contentId: number): Promise<UserInteraction[]> {
+    async findByContentTypeAndId(contentType: "promotion" | "news" | "advertisement" | "modal", contentId: number, section_name?: string): Promise<UserInteraction[]> {
         return this.userInteractionRepository.find({
             where: {
                 content_type: contentType,
@@ -30,6 +30,7 @@ export class UserInteractionRepository {
                 ...(contentType === 'news' && { news_id: contentId }),
                 ...(contentType === 'advertisement' && { advertisement_id: contentId }),
                 ...(contentType === 'modal' && { modal_id: contentId }),
+                ...(section_name && { section_name }),
             }
         });
     }
@@ -73,7 +74,8 @@ export class UserInteractionRepository {
             .leftJoinAndSelect('interaction.promotion', 'promotion')
             .leftJoinAndSelect('interaction.notice', 'notice')
             .leftJoinAndSelect('interaction.advertisement', 'advertisement')
-            .leftJoinAndSelect('interaction.modal', 'modal');
+            .leftJoinAndSelect('interaction.modal', 'modal')
+            .leftJoinAndSelect('interaction.offer', 'offer');
         
         if (filters) {
             if (filters.email) {
