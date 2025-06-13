@@ -5,6 +5,7 @@ import { Image } from './image.entity';
 import { OfferCategory } from './offerCategory.entity';
 import { Partner } from './partner.entity';
 import { Career } from './career.entity';
+import { UserInteraction } from './userInteraction.entity';
 
 @Entity({ name: 'offers' })
 export class Offer {
@@ -92,4 +93,7 @@ export class Offer {
         referencedColumnName: 'id'
     })
     career: Career;
+
+    @OneToMany(() => UserInteraction, interaction => interaction.offer, { onDelete: 'CASCADE' })
+    interactions: UserInteraction[];
 }
