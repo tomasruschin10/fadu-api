@@ -12,6 +12,8 @@ import { RewardsRequestStatus } from "src/controllers/rewards-requests/enum/stat
 import { UsersPoints } from "src/controllers/user/enums/UsersPoints.enum";
 import { UserAction } from "src/models/user-action.entity";
 import * as moment from 'moment-timezone';
+import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
+import { UserWithcounters } from "src/controllers/user/interfaces/user.interfaces";
 
 @Injectable()
 export class UserRepository {
@@ -280,6 +282,88 @@ export class UserRepository {
     const total = ( pointsFromReferrals + opinionsToPoints + pointsFromActions) - pointsToBeDeducted;
 
     return total;
+  }
+  async getUsersRankedByPoints(
+    page: number = 1,
+    per_page: number = 10,
+    orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' = 'totalPoints'
+  ): Promise<PaginationResponseDto<UserWithcounters[]>> {
+    const offset = (page - 1) * per_page;
+  
+    const query = `
+      SELECT 
+        u.*,
+        (SELECT COUNT(*) FROM opinions o WHERE o.student_id = u.id AND o.created_at < ?) as opinionCount,
+        (SELECT COUNT(*) FROM rewards_requests rr WHERE rr.user_id = u.id) as rewardRequestsCount,
+        (SELECT COUNT(*) FROM referral_history rh WHERE rh.token = u.referral_token AND rh.created_at < ?) as referralCount,
+        COALESCE((SELECT SUM(ua.points_earned) FROM user_actions ua WHERE ua.user_id = u.id), 0) as actionPoints,
+        COALESCE(
+          (SELECT COUNT(*) FROM opinions o WHERE o.student_id = u.id AND o.created_at < ?) * ?
+          +
+          (SELECT COUNT(*) FROM referral_history rh WHERE rh.token = u.referral_token AND rh.created_at < ?) * ?
+          +
+          COALESCE((SELECT SUM(ua.points_earned) FROM user_actions ua WHERE ua.user_id = u.id), 0)
+          -
+          (SELECT COUNT(*) FROM rewards_requests rr WHERE rr.user_id = u.id AND rr.status != ?) * ?,
+          0
+        ) as totalPoints
+      FROM 
+        users u
+      ORDER BY 
+        ${orderBy} DESC
+      LIMIT ? OFFSET ?
+    `;
+  
+    const countQuery = `SELECT COUNT(*) as total FROM users`;
+  
+    try {
+      const cutoffDate = moment('2025-05-01').toDate();
+      const defaultPoints = UsersPoints.DEFAULT;
+      const rejectedStatus = RewardsRequestStatus.REJECTED;
+  
+      const [users, totalCount] = await Promise.all([
+        this.usersRepository.query(query, [
+          cutoffDate,
+          cutoffDate,
+          cutoffDate,
+          defaultPoints,
+          cutoffDate,
+          defaultPoints,
+          rejectedStatus,
+          defaultPoints,
+          per_page,
+          offset
+        ]) as Promise<UserWithcounters[]>,
+        this.usersRepository.query(countQuery)
+      ]);
+  
+      const total = parseInt(totalCount[0].total);
+      const last_page = Math.ceil(total / per_page);
+  
+      return {
+        data: users.map(user => {
+          return {
+            ...user,
+            opinionCount: Number(user.opinionCount),
+            rewardRequestsCount: Number(user.rewardRequestsCount),
+            referralCount: Number(user.referralCount),
+            totalPoints: Number(user.totalPoints),
+            actionPoints: Number(user.actionPoints),
+          }}
+        ),
+        meta: {
+          per_page,
+          total_elements: total,
+          total_pages: last_page,
+          current_page: page,
+          next_page: page < last_page ? page + 1 : null,
+          previous_page: page > 1 ? page - 1 : null,
+        }
+      };
+    } catch (error) {
+      console.error('Error in getUsersRankedByPoints:', error);
+      throw new HttpException('Error al obtener el ranking de usuarios', HttpStatus.INTERNAL_SERVER_ERROR);
+    }
   }
 
   async getReferralToken(user_id: number): Promise<string> {
