@@ -1,8 +1,9 @@
 import { Body, Controller, Get, Delete, Post, UseGuards, Param, ParseIntPipe, Put, Query } from '@nestjs/common';
 import { UserService } from './user.service';
-import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiParam, ApiResponse, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { userDto } from './dto/UserDto.dto';
+import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 
 @ApiTags('User')
 @Controller('user')
@@ -73,4 +74,24 @@ export class UserController {
       return await this.userService.deleteUser(id);
     }
 
+    
+    @Get('ranking/points')
+    @ApiOperation({ summary: 'Get users ranked by points' })
+    @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number' })
+    @ApiQuery({ name: 'per_page', required: false, type: Number, description: 'Items per page' })
+    @ApiQuery({ 
+      name: 'orderBy', 
+      required: false, 
+      enum: ['referralCount', 'opinionCount', 'rewardRequestsCount', 'actionPoints', 'totalPoints'],
+      description: 'Field to order by'
+    })
+    @ApiResponse({ status: 200, description: 'Successful', type: PaginationResponseDto })
+    @ApiResponse({ status: 500, description: 'Server Error' })
+    async getUsersRanking(
+      @Query('page') page: string = '1',
+      @Query('per_page') per_page: string = '10',
+      @Query('orderBy') orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' = 'totalPoints'
+    ) {
+      return await this.userService.getUsersByPoints(+page, +per_page, orderBy);
+    }
 }
