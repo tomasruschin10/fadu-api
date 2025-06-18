@@ -8,6 +8,7 @@ import { userDto } from 'src/controllers/user/dto/UserDto.dto';
 import { plainToClass } from 'class-transformer';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 import { UserActionService } from '../userAction/userAction.service';
+import { UserWithcounters } from './interfaces/user.interfaces';
 
 @Injectable()
 export class UserService {
@@ -90,5 +91,18 @@ export class UserService {
     const response = await this.sharedService.formatPagination(page, per_page, data, repositoty, filters)
 
     return response;
+  }
+
+  async getUsersByPoints(page: number, per_page: number, orderby: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints'): Promise<PaginationResponseDto<userDto[]>> {
+    const data = await this.userRepository.getUsersRankedByPoints(page, per_page, orderby)
+    const parsedData = {
+      data: data.data.map(usr => plainToClass(userDto, usr, { excludeExtraneousValues: true })),
+      meta: data.meta,
+    }
+    return parsedData;
+  }
+
+  getUserPoints(id: number): Promise<number> {
+    return this.userRepository.getOpinionPoints(id);
   }
 }
