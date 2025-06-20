@@ -67,7 +67,7 @@ export class UserInteractionRepository {
         limit: number = 10,
         sortBy: string = 'created_at',
         order: 'ASC' | 'DESC' = 'DESC',
-        filters?: { email?: string; contentType?: string; interactionType?: string }
+        filters?: { email?: string; contentType?: string; interactionType?: string, startDate?:string, endDate?: string}
     ): Promise<{ interactions: UserInteraction[]; total: number }> {
         const query = this.userInteractionRepository.createQueryBuilder('interaction')
             .leftJoinAndSelect('interaction.user', 'user')
@@ -87,6 +87,18 @@ export class UserInteractionRepository {
             if (filters.interactionType) {
             query.andWhere('interaction.interaction_type = :interactionType', { interactionType: filters.interactionType });
             }
+            if (filters.startDate && filters.endDate) {
+                const parseDate = (dateString: string) => {
+                    const [day, month, year] = dateString.split('-').map(Number);
+                    return new Date(year, month - 1, day);
+                };
+
+                const startDate = parseDate(filters.startDate);
+                const endDate = parseDate(filters.endDate);
+                endDate.setHours(23, 59, 59, 999);
+
+                query.andWhere('interaction.created_at BETWEEN :startDate AND :endDate', { startDate, endDate });
+            }
         }
         
         const [interactions, total] = await query
@@ -96,5 +108,42 @@ export class UserInteractionRepository {
             .getManyAndCount();
         
         return { interactions, total };
+    }
+
+
+    async getAllUserInteractionsForExport(filters?: { email?: string; contentType?: string; interactionType?: string; startDate?: string; endDate?: string }): Promise<UserInteraction[]> {
+        const query = this.userInteractionRepository.createQueryBuilder('interaction')
+            .leftJoinAndSelect('interaction.user', 'user')
+            .leftJoinAndSelect('interaction.promotion', 'promotion')
+            .leftJoinAndSelect('interaction.notice', 'notice')
+            .leftJoinAndSelect('interaction.advertisement', 'advertisement')
+            .leftJoinAndSelect('interaction.modal', 'modal')
+            .leftJoinAndSelect('interaction.offer', 'offer');
+
+        if (filters) {
+            if (filters.email) {
+                query.andWhere('user.email = :email', { email: filters.email });
+            }
+            if (filters.contentType) {
+                query.andWhere('interaction.content_type = :contentType', { contentType: filters.contentType });
+            }
+            if (filters.interactionType) {
+                query.andWhere('interaction.interaction_type = :interactionType', { interactionType: filters.interactionType });
+            }
+            if (filters.startDate && filters.endDate) {
+                const parseDate = (dateString: string) => {
+                    const [day, month, year] = dateString.split('-').map(Number);
+                    return new Date(year, month - 1, day);
+                };
+
+                const startDate = parseDate(filters.startDate);
+                const endDate = parseDate(filters.endDate);
+                endDate.setHours(23, 59, 59, 999);
+
+                query.andWhere('interaction.created_at BETWEEN :startDate AND :endDate', { startDate, endDate });
+            }
+        }
+
+        return query.getMany();
     }
 }

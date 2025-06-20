@@ -83,7 +83,7 @@ export class UserInteractionService {
     limit: number,
     sortBy: string,
     order: 'ASC' | 'DESC',
-    filters?: { email?: string; contentType?: string; interactionType?: string }
+    filters?: { email?: string; contentType?: string; interactionType?: string, startDate?:string, endDate?: string }
   ) :Promise<PaginationResponseDto<UserInteractionResponseDto[]>> {
     const { interactions, total } = await this.userInteractionRepository.listUserInteractionsForPanel(page, limit, sortBy, order, filters);
     const parsedInteractions = interactions.map(interaction => {
@@ -101,6 +101,11 @@ export class UserInteractionService {
         previous_page: page > 1? page - 1 : null,
       },
     }
+  }
+
+
+  async getAllUserInteractionsForExport(filters?: { email?: string; contentType?: string; interactionType?: string; startDate?: string; endDate?: string }): Promise<UserInteraction[]> {
+    return this.userInteractionRepository.getAllUserInteractionsForExport(filters);
   }
 
   private toResponseDto(interaction: UserInteraction, content_id:number): UserInteractionResponseDto {
