@@ -28,10 +28,26 @@ export class UserInteractionsController {
     @Query('order') order: 'ASC' | 'DESC' = 'ASC',
     @Query('email') email?: string,
     @Query('contentType') contentType?: string,
-    @Query('interactionType') interactionType?: string
+    @Query('interactionType') interactionType?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
   ) {
-    const filters = { email, contentType, interactionType };
+    const filters = { email, contentType, interactionType, startDate, endDate };
     return this.userInteractionService.listUserInteractionsForPanel(page, limit, sortBy, order, filters);
+  }
+
+  @Get('export')
+  @ApiOperation({ summary: 'Get all user interactions for export' })
+  @ApiResponse({ status: 200, description: 'Return all user interactions for export.' })
+  async getAllUserInteractionsForExport(
+    @Query('email') email?: string,
+    @Query('contentType') contentType?: string,
+    @Query('interactionType') interactionType?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
+    const filters = { email, contentType, interactionType, startDate, endDate };
+    return this.userInteractionService.getAllUserInteractionsForExport(filters);
   }
 
   @Get(':id')
