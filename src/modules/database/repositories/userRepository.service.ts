@@ -286,10 +286,10 @@ export class UserRepository {
   async getUsersRankedByPoints(
     page: number = 1,
     per_page: number = 10,
-    orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' = 'totalPoints'
+    orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' | 'weeklyPoints' | 'monthlyPoints' = 'totalPoints'
   ): Promise<PaginationResponseDto<UserWithcounters[]>> {
     const offset = (page - 1) * per_page;
-  
+
     const query = `
       SELECT 
         u.*,
@@ -306,21 +306,29 @@ export class UserRepository {
           -
           (SELECT COUNT(*) FROM rewards_requests rr WHERE rr.user_id = u.id AND rr.status != ?) * ?,
           0
-        ) as totalPoints
+        ) as totalPoints,
+        COALESCE((SELECT SUM(ua.points_earned) FROM user_actions ua WHERE ua.user_id = u.id AND ua.created_at >= ? AND ua.created_at < ?), 0) as weeklyPoints,
+        COALESCE((SELECT SUM(ua.points_earned) FROM user_actions ua WHERE ua.user_id = u.id AND ua.created_at >= ? AND ua.created_at < ?), 0) as monthlyPoints
       FROM 
         users u
       ORDER BY 
         ${orderBy} DESC
       LIMIT ? OFFSET ?
     `;
-  
+
     const countQuery = `SELECT COUNT(*) as total FROM users`;
-  
+
     try {
       const cutoffDate = moment('2025-05-01').toDate();
       const defaultPoints = UsersPoints.DEFAULT;
       const rejectedStatus = RewardsRequestStatus.REJECTED;
-  
+      
+      const now = moment().tz('America/Argentina/Buenos_Aires');
+      const startOfWeek = now.clone().startOf('week').toDate();
+      const endOfWeek = now.clone().endOf('week').toDate();
+      const startOfMonth = now.clone().startOf('month').toDate();
+      const endOfMonth = now.clone().endOf('month').toDate();
+
       const [users, totalCount] = await Promise.all([
         this.usersRepository.query(query, [
           cutoffDate,
@@ -331,15 +339,19 @@ export class UserRepository {
           defaultPoints,
           rejectedStatus,
           defaultPoints,
+          startOfWeek,
+          endOfWeek,
+          startOfMonth,
+          endOfMonth,
           per_page,
           offset
         ]) as Promise<UserWithcounters[]>,
         this.usersRepository.query(countQuery)
       ]);
-  
+
       const total = parseInt(totalCount[0].total);
       const last_page = Math.ceil(total / per_page);
-  
+
       return {
         data: users.map(user => {
           return {
@@ -349,6 +361,8 @@ export class UserRepository {
             referralCount: Number(user.referralCount),
             totalPoints: Number(user.totalPoints),
             actionPoints: Number(user.actionPoints),
+            weeklyPoints: Number(user.weeklyPoints),
+            monthlyPoints: Number(user.monthlyPoints),
           }}
         ),
         meta: {

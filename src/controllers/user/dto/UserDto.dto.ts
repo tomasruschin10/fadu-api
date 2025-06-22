@@ -53,6 +53,16 @@ export class userDto {
     @Expose()
     @ApiProperty({ required: false })
     @IsNumber()
+    weeklyPoints?: number;
+
+    @Expose()
+    @ApiProperty({ required: false })
+    @IsNumber()
+    monthlyPoints?: number;
+
+    @Expose()
+    @ApiProperty({ required: false })
+    @IsNumber()
     totalPoints?: number;
 
     @Expose()
