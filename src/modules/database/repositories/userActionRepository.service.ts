@@ -3,6 +3,7 @@ import { Repository } from 'typeorm';
 import { UserAction } from 'src/models/user-action.entity';
 import { PayloadUserAction } from 'src/controllers/userAction/interfaces/userAction.interface';
 import { ActionTypeEnum } from 'src/controllers/actionType/ActionType.enum';
+import { Between } from 'typeorm';
 
 @Injectable()
 export class UserActionRepository {
@@ -16,15 +17,66 @@ export class UserActionRepository {
     return await this.userActionRepository.save(userAction);
   }
 
-  async findAll(page: number, limit: number): Promise<{ actions: UserAction[], total: number }> {
-    const [actions, total] = await this.userActionRepository.findAndCount({
+  async findAll(
+    page: number, 
+    limit: number, 
+    startDate?: string, 
+    endDate?: string
+  ): Promise<{ actions: UserAction[], total: number }> {
+    const queryOptions: any = {
       relations: ['user', 'action', 'action.type'],
       order: { id: "DESC" },
       take: limit,
       skip: (page - 1) * limit,
-    });
-  
+    };
+
+    if (startDate && endDate) {
+      const parseDate = (dateString: string) => {
+        const [day, month, year] = dateString.split('-').map(Number);
+        return new Date(year, month - 1, day);
+      };
+
+      const start = parseDate(startDate);
+      const end = parseDate(endDate);
+      end.setHours(23, 59, 59, 999); // Set to end of day
+
+      queryOptions.where = {
+        created_at: Between(start, end)
+      };
+    }
+
+    const [actions, total] = await this.userActionRepository.findAndCount(queryOptions);
+
     return { actions, total };
+  }
+
+  async findAllForExport(
+    startDate?: string, 
+    endDate?: string
+  ): Promise<UserAction[]> {
+    const queryOptions: any = {
+      relations: ['user', 'action', 'action.type'],
+      order: { id: "DESC" },
+    };
+
+    if (startDate && endDate) {
+      const parseDate = (dateString: string) => {
+        const [day, month, year] = dateString.split('-').map(Number);
+        return new Date(year, month - 1, day);
+      };
+
+      const start = parseDate(startDate);
+      const end = parseDate(endDate);
+      end.setHours(23, 59, 59, 999); // Set to end of day
+
+      queryOptions.where = {
+        created_at: Between(start, end)
+      };
+    }
+
+    const actions = await this.userActionRepository.find(queryOptions);
+
+    return actions;
   }
 
   async findOne(id: number): Promise<UserAction> {
