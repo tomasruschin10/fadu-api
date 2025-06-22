@@ -24,8 +24,20 @@ export class UserActionController {
   async findAll(
     @Query('page') page = 1,
     @Query('limit') limit = 10,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
   ): Promise<PaginationResponseDto<UserActionResponseDto[]>> {
-    return await this.userActionService.findAll(+page, +limit);
+    return await this.userActionService.findAll(+page, +limit, startDate, endDate);
+  }
+
+  @Get('all/export')
+  @ApiOperation({ summary: 'Get all user actions' })
+  @ApiResponse({ status: 200, description: 'Return all user actions for export.', type: [UserActionResponseDto] })
+  async findForExport(
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ): Promise<UserActionResponseDto[]> {
+    return await this.userActionService.findForExport(startDate, endDate);
   }
 
   @Get(':id')
