@@ -75,7 +75,14 @@ export class RewardsRequestsRepository {
       query.where('t.status = :status', { status });
     }
     if (startDate && endDate) {
-      query.where('t.created_at BETWEEN :startDate AND :endDate', { startDate, endDate });
+      const parseDate = (dateString: string) => {
+          const [day, month, year] = dateString.split('-').map(Number);
+          return new Date(year, month - 1, day);
+      };
+      query.where('t.created_at BETWEEN :startDate AND :endDate', { 
+        startDate: parseDate(startDate),
+        endDate: parseDate(endDate).setHours(23, 59, 59, 999)
+      });
     }
     const rewardRequests = await query.getMany()
     const parsedData = plainToClass(RewardRequestResponseDto, rewardRequests, { excludeExtraneousValues: true });
