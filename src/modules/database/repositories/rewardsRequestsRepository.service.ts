@@ -78,7 +78,8 @@ export class RewardsRequestsRepository {
       query.where('t.created_at BETWEEN :startDate AND :endDate', { startDate, endDate });
     }
     const rewardRequests = await query.getMany()
-    return rewardRequests;
+    const parsedData = plainToClass(RewardRequestResponseDto, rewardRequests, { excludeExtraneousValues: true });
+    return parsedData;
   }
 
   async findByUser(
