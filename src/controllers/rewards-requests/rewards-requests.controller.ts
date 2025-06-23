@@ -20,9 +20,21 @@ export class RewardsRequestsController {
     async getAll(
       @Query('status') status?: string,
       @Query('page') page: string = "1",
-      @Query('per_page') per_page: string = "10"
+      @Query('per_page') per_page: string = "10",
+      @Query('startDate') startDate?: string,
+      @Query('endDate') endDate?: string
     ) {
-      return await this.rewardsRequestsService.findAll( page, per_page, status );
+      return await this.rewardsRequestsService.findAll( page, per_page, status, startDate, endDate );
+    }
+
+    @Get('export')
+    @ApiResponse({ status: 200, description: 'Correct', type: RewardRequestResponseDto, isArray: true })
+    async getAllForExport(
+      @Query('status') status?: string,
+      @Query('startDate') startDate?: string,
+      @Query('endDate') endDate?: string
+    ) {
+      return await this.rewardsRequestsService.findAllForExport(status, startDate, endDate);
     }
 
     @Get(':id')
