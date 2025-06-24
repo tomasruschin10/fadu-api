@@ -36,7 +36,7 @@ export class UserService {
       }
     }
 
-    async getAllForExport(id: number, page: string, per_page: string, search: string, startDate?: string, endDate?: string):Promise<User[]>{
+    async getAllForExport(id: number, search: string, startDate?: string, endDate?: string):Promise<User[]>{
       const { users } = await this.userRepository.getAllForExport(id, search, startDate, endDate);
       return users;
     }
