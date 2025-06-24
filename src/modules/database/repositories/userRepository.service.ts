@@ -335,9 +335,19 @@ export class UserRepository {
   async getUsersRankedByPoints(
     page: number = 1,
     per_page: number = 10,
-    orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' | 'weeklyPoints' | 'monthlyPoints' = 'totalPoints'
+    orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' | 'weeklyPoints' | 'monthlyPoints' = 'totalPoints',
+    startDate?: string,
+    endDate?: string
   ): Promise<PaginationResponseDto<UserWithcounters[]>> {
     const offset = (page - 1) * per_page;
+
+    let dateFilterClause = '';
+    let dateFilterParams = [];
+
+    if (startDate && endDate) {
+      dateFilterClause = 'AND u.created_at BETWEEN ? AND ?';
+      dateFilterParams = [parseDate(startDate), parseDate(endDate).setHours(23, 59, 59, 999)];
+    }
 
     const query = `
       SELECT 
@@ -360,12 +370,13 @@ export class UserRepository {
         COALESCE((SELECT SUM(ua.points_earned) FROM user_actions ua WHERE ua.user_id = u.id AND ua.created_at >= ? AND ua.created_at < ?), 0) as monthlyPoints
       FROM 
         users u
+      WHERE 1=1 ${dateFilterClause}
       ORDER BY 
         ${orderBy} DESC
       LIMIT ? OFFSET ?
     `;
 
-    const countQuery = `SELECT COUNT(*) as total FROM users`;
+    const countQuery = `SELECT COUNT(*) as total FROM users ${dateFilterClause ? `WHERE ${dateFilterClause}` : ''}`;
 
     try {
       const cutoffDate = moment('2025-05-01').toDate();
@@ -378,24 +389,27 @@ export class UserRepository {
       const startOfMonth = now.clone().startOf('month').toDate();
       const endOfMonth = now.clone().endOf('month').toDate();
 
+      const queryParams = [
+        cutoffDate,
+        cutoffDate,
+        cutoffDate,
+        defaultPoints,
+        cutoffDate,
+        defaultPoints,
+        rejectedStatus,
+        defaultPoints,
+        startOfWeek,
+        endOfWeek,
+        startOfMonth,
+        endOfMonth,
+        ...dateFilterParams,
+        per_page,
+        offset
+      ];
+
       const [users, totalCount] = await Promise.all([
-        this.usersRepository.query(query, [
-          cutoffDate,
-          cutoffDate,
-          cutoffDate,
-          defaultPoints,
-          cutoffDate,
-          defaultPoints,
-          rejectedStatus,
-          defaultPoints,
-          startOfWeek,
-          endOfWeek,
-          startOfMonth,
-          endOfMonth,
-          per_page,
-          offset
-        ]) as Promise<UserWithcounters[]>,
-        this.usersRepository.query(countQuery)
+        this.usersRepository.query(query, queryParams) as Promise<UserWithcounters[]>,
+        this.usersRepository.query(countQuery, dateFilterParams)
       ]);
 
       const total = parseInt(totalCount[0].total);
@@ -423,6 +437,89 @@ export class UserRepository {
           previous_page: page > 1 ? page - 1 : null,
         }
       };
+    } catch (error) {
+      console.error('Error in getUsersRankedByPoints:', error);
+      throw new HttpException('Error al obtener el ranking de usuarios', HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  }
+
+  async getUsersRankedByPointsForExport(
+    orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' | 'weeklyPoints' | 'monthlyPoints' = 'totalPoints',
+    startDate?: string,
+    endDate?: string
+  ): Promise<UserWithcounters[]> {
+
+    let dateFilterClause = '';
+    let dateFilterParams = [];
+
+    if (startDate && endDate) {
+      dateFilterClause = 'AND u.created_at BETWEEN ? AND ?';
+      dateFilterParams = [parseDate(startDate), parseDate(endDate).setHours(23, 59, 59, 999)];
+    }
+
+    const query = `
+      SELECT 
+        u.*,
+        (SELECT COUNT(*) FROM opinions o WHERE o.student_id = u.id AND o.created_at < ?) as opinionCount,
+        (SELECT COUNT(*) FROM rewards_requests rr WHERE rr.user_id = u.id) as rewardRequestsCount,
+        (SELECT COUNT(*) FROM referral_history rh WHERE rh.token = u.referral_token AND rh.created_at < ?) as referralCount,
+        COALESCE((SELECT SUM(ua.points_earned) FROM user_actions ua WHERE ua.user_id = u.id), 0) as actionPoints,
+        COALESCE(
+          (SELECT COUNT(*) FROM opinions o WHERE o.student_id = u.id AND o.created_at < ?) * ?
+          +
+          (SELECT COUNT(*) FROM referral_history rh WHERE rh.token = u.referral_token AND rh.created_at < ?) * ?
+          +
+          COALESCE((SELECT SUM(ua.points_earned) FROM user_actions ua WHERE ua.user_id = u.id), 0)
+          -
+          (SELECT COUNT(*) FROM rewards_requests rr WHERE rr.user_id = u.id AND rr.status != ?) * ?,
+          0
+        ) as totalPoints,
+        COALESCE((SELECT SUM(ua.points_earned) FROM user_actions ua WHERE ua.user_id = u.id AND ua.created_at >= ? AND ua.created_at < ?), 0) as weeklyPoints,
+        COALESCE((SELECT SUM(ua.points_earned) FROM user_actions ua WHERE ua.user_id = u.id AND ua.created_at >= ? AND ua.created_at < ?), 0) as monthlyPoints
+      FROM 
+        users u
+      WHERE 1=1 ${dateFilterClause}
+      ORDER BY 
+        ${orderBy} DESC
+    `;
+
+    const countQuery = `SELECT COUNT(*) as total FROM users ${dateFilterClause ? `WHERE ${dateFilterClause}` : ''}`;
+
+    try {
+      const cutoffDate = moment('2025-05-01').toDate();
+      const defaultPoints = UsersPoints.DEFAULT;
+      const rejectedStatus = RewardsRequestStatus.REJECTED;
+      
+      const now = moment().tz('America/Argentina/Buenos_Aires');
+      const startOfWeek = now.clone().startOf('week').toDate();
+      const endOfWeek = now.clone().endOf('week').toDate();
+      const startOfMonth = now.clone().startOf('month').toDate();
+      const endOfMonth = now.clone().endOf('month').toDate();
+
+      const queryParams = [
+        cutoffDate,
+        cutoffDate,
+        cutoffDate,
+        defaultPoints,
+        cutoffDate,
+        defaultPoints,
+        rejectedStatus,
+        defaultPoints,
+        startOfWeek,
+        endOfWeek,
+        startOfMonth,
+        endOfMonth,
+        ...dateFilterParams,
+      ];
+
+      const [users, totalCount] = await Promise.all([
+        this.usersRepository.query(query, queryParams) as Promise<UserWithcounters[]>,
+        this.usersRepository.query(countQuery, dateFilterParams)
+      ]);
+
+      const total = parseInt(totalCount[0].total);
+
+      return users
     } catch (error) {
       console.error('Error in getUsersRankedByPoints:', error);
       throw new HttpException('Error al obtener el ranking de usuarios', HttpStatus.INTERNAL_SERVER_ERROR);

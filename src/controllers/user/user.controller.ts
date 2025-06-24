@@ -105,8 +105,30 @@ export class UserController {
     async getUsersRanking(
       @Query('page') page: string = '1',
       @Query('per_page') per_page: string = '10',
+      @Query('startDate') startDate?: string,
+      @Query('endDate') endDate?: string,
       @Query('orderBy') orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' = 'totalPoints'
     ) {
-      return await this.userService.getUsersByPoints(+page, +per_page, orderBy);
+      return await this.userService.getUsersByPoints(+page, +per_page, orderBy, startDate, endDate);
+    }
+
+    @Get('ranking/points')
+    @ApiOperation({ summary: 'Get users ranked by points' })
+    @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number' })
+    @ApiQuery({ name: 'per_page', required: false, type: Number, description: 'Items per page' })
+    @ApiQuery({ 
+      name: 'orderBy', 
+      required: false, 
+      enum: ['referralCount', 'opinionCount', 'rewardRequestsCount', 'actionPoints', 'totalPoints'],
+      description: 'Field to order by'
+    })
+    @ApiResponse({ status: 200, description: 'Successful', type: userDto, isArray: true })
+    @ApiResponse({ status: 500, description: 'Server Error' })
+    async getUsersRankingForExport(
+      @Query('startDate') startDate?: string,
+      @Query('endDate') endDate?: string,
+      @Query('orderBy') orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' = 'totalPoints'
+    ) {
+      return await this.userService.getUsersByPointsForExport(orderBy, startDate, endDate);
     }
 }
