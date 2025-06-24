@@ -21,25 +21,25 @@ export class UserService {
       private readonly userActionService: UserActionService,
     ) {}
 
-    async getAll(id: number, page: string, per_page: string, search: string){
-        const users = await this.userRepository.getAll(id, page, per_page, search)
-
-      const filters = {
-        filtersQueries: [
-          'ur.role_id = :role_id',
-          '( t.username LIKE :search OR t.name LIKE :search OR t.lastname LIKE :search OR t.email LIKE :search )'
-        ],
-        filtersValues: { 
-          role_id: id ? id : '',
-          search: `%${search}%`
+    async getAll(id: number, page: string, per_page: string, search: string, startDate?: string, endDate?: string):Promise<PaginationResponseDto<User[]>>{
+      const { users, total } = await this.userRepository.getAll(id, page, per_page, search, startDate, endDate);
+      return {
+        data: users,
+        meta: {
+          current_page: +page,
+          total_elements: total,
+          per_page: +per_page,
+          total_pages: Math.ceil(total / +per_page),
+          next_page: +page < Math.ceil(total / +per_page)? +page + 1 : null,
+          previous_page: +page > 1? +page - 1 : null,
         },
-      };
+      }
+    }
 
-      const repository = this.userRepository.getRepository();
-      const relations = [{name: 'userRole', abreviation: 'ur'}]
-      const response = await this.sharedService.formatPagination(page, per_page, users, repository, filters, 0, relations )
-      return response;
-     }
+    async getAllForExport(id: number, page: string, per_page: string, search: string, startDate?: string, endDate?: string):Promise<User[]>{
+      const { users } = await this.userRepository.getAllForExport(id, search, startDate, endDate);
+      return users;
+    }
 
      async findById(id:number){
         const user = await this.userRepository.findById(id)

@@ -21,8 +21,23 @@ export class UserController {
       @Query('search') search: string = '',
       @Query('page') page: string = "1",
       @Query('per_page') per_page: string = "10",
+      @Query('startDate') startDate?: string,
+      @Query('endDate') endDate?: string,
     ) {
-      return await this.userService.getAll(id, page, per_page, search)
+      return await this.userService.getAll(id, page, per_page, search, startDate, endDate);
+    }
+
+    @Get('export/:id?')
+    @ApiParam({name: 'id', required: true, description: 'Role identifier (optional)'})
+    @ApiResponse({status: 500, description: 'Server Error'})
+    @ApiResponse({status: 200, description: 'Correct', type: userDto})
+    async getUsersForExport(
+      @Param('id') id: number,
+      @Query('search') search: string = '',
+      @Query('startDate') startDate?: string,
+      @Query('endDate') endDate?: string,
+    ) {
+      return await this.userService.getAllForExport(id, search, startDate, endDate);
     }
 
     @Get('search')

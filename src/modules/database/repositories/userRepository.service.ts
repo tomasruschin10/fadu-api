@@ -14,6 +14,7 @@ import { UserAction } from "src/models/user-action.entity";
 import * as moment from 'moment-timezone';
 import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
 import { UserWithcounters } from "src/controllers/user/interfaces/user.interfaces";
+import { parseDate } from "src/utils/helpers";
 
 @Injectable()
 export class UserRepository {
@@ -115,11 +116,13 @@ export class UserRepository {
     id: number,
     page: string,
     per_page: string,
-    search: string
-  ): Promise<User[]> {
+    search: string,
+    startDate?: string,
+    endDate?: string
+  ): Promise<{ users: User[], total: number}> {
 
     const offset = (parseInt(page) - 1) * parseInt(per_page);
-    const users = await this.usersRepository
+    const queryBuilder = this.usersRepository
       .createQueryBuilder("u")
       .leftJoinAndSelect("u.userRole", "ur")
       .innerJoinAndSelect("ur.role", "r")
@@ -131,13 +134,59 @@ export class UserRepository {
           .orWhere('u.lastname LIKE :search', { search: `%${search}%` })
           .orWhere('u.email LIKE :search', { search: `%${search}%` })
           .orWhere('u.username LIKE :search', { search: `%${search}%` });
-      }))
+      }));
+
+    // Añadir filtro por fecha de creación si se proporcionan ambas fechas
+    if (startDate && endDate) {
+      queryBuilder.andWhere('u.created_at BETWEEN :startDate AND :endDate', {
+        startDate: parseDate(startDate),
+        endDate: parseDate(endDate).setHours(23, 59, 59, 999)
+      });
+    }
+
+    const [users, total] = await queryBuilder
       .orderBy("u.id", "DESC")
       .skip(offset)
       .take(parseInt(per_page))
-      .getMany();
+      .getManyAndCount();
 
-      return users;
+    return { users, total };
+  }
+
+    async getAllForExport(
+    id: number,
+    search: string,
+    startDate?: string,
+    endDate?: string
+  ): Promise<{ users: User[], total: number}> {
+
+    const queryBuilder = this.usersRepository
+      .createQueryBuilder("u")
+      .leftJoinAndSelect("u.userRole", "ur")
+      .innerJoinAndSelect("ur.role", "r")
+      .leftJoinAndSelect("u.career", "uc")
+      .leftJoinAndSelect("u.image", "ui")
+      .where(id ? `ur.role_id = ${id}` : "")
+      .andWhere(new Brackets(qb => {
+        qb.where('u.name LIKE :search', { search: `%${search}%` })
+          .orWhere('u.lastname LIKE :search', { search: `%${search}%` })
+          .orWhere('u.email LIKE :search', { search: `%${search}%` })
+          .orWhere('u.username LIKE :search', { search: `%${search}%` });
+      }));
+
+    // Añadir filtro por fecha de creación si se proporcionan ambas fechas
+    if (startDate && endDate) {
+      queryBuilder.andWhere('u.created_at BETWEEN :startDate AND :endDate', {
+        startDate: parseDate(startDate),
+        endDate: parseDate(endDate).setHours(23, 59, 59, 999)
+      });
+    }
+
+    const [users, total] = await queryBuilder
+      .orderBy("u.id", "DESC")
+      .getManyAndCount();
+
+    return { users, total };
   }
 
   async findById(id): Promise<User | string | any> {
