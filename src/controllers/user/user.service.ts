@@ -97,10 +97,11 @@ export class UserService {
     page: number,
     per_page: number,
     orderby: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints',
+    orderDirection: 'ASC' | 'DESC' = 'DESC',
     startDate?: string,
     endDate?: string,
   ): Promise<PaginationResponseDto<userDto[]>> {
-    const data = await this.userRepository.getUsersRankedByPoints(page, per_page, orderby, startDate, endDate)
+    const data = await this.userRepository.getUsersRankedByPoints(page, per_page, orderby, orderDirection, startDate, endDate)
     const parsedData = {
       data: data.data.map(usr => plainToClass(userDto, usr, { excludeExtraneousValues: true })),
       meta: data.meta,
@@ -109,11 +110,12 @@ export class UserService {
   }
 
   async getUsersByPointsForExport(
+    orderDirection: 'ASC' | 'DESC',
     orderby: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints',
     startDate?: string,
     endDate?: string,
   ): Promise<userDto[]> {
-    const data = await this.userRepository.getUsersRankedByPointsForExport(orderby, startDate, endDate)
+    const data = await this.userRepository.getUsersRankedByPointsForExport(orderDirection, orderby, startDate, endDate)
     const parsedData = data.map(usr => plainToClass(userDto, usr, { excludeExtraneousValues: true }))
     return parsedData;
   }

@@ -107,9 +107,10 @@ export class UserController {
       @Query('per_page') per_page: string = '10',
       @Query('startDate') startDate?: string,
       @Query('endDate') endDate?: string,
+      @Query('order') order: 'DESC' | 'ASC' = 'DESC',
       @Query('orderBy') orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' = 'totalPoints'
     ) {
-      return await this.userService.getUsersByPoints(+page, +per_page, orderBy, startDate, endDate);
+      return await this.userService.getUsersByPoints(+page, +per_page, orderBy, order, startDate, endDate);
     }
 
     @Get('ranking/points')
@@ -127,8 +128,9 @@ export class UserController {
     async getUsersRankingForExport(
       @Query('startDate') startDate?: string,
       @Query('endDate') endDate?: string,
+      @Query('order') order: 'DESC' | 'ASC' = 'DESC',
       @Query('orderBy') orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' = 'totalPoints'
     ) {
-      return await this.userService.getUsersByPointsForExport(orderBy, startDate, endDate);
+      return await this.userService.getUsersByPointsForExport(order, orderBy, startDate, endDate);
     }
 }

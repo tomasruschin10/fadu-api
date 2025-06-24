@@ -336,6 +336,7 @@ export class UserRepository {
     page: number = 1,
     per_page: number = 10,
     orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' | 'weeklyPoints' | 'monthlyPoints' = 'totalPoints',
+    order: 'DESC' | 'ASC' = 'DESC',
     startDate?: string,
     endDate?: string
   ): Promise<PaginationResponseDto<UserWithcounters[]>> {
@@ -372,7 +373,7 @@ export class UserRepository {
         users u
       WHERE 1=1 ${dateFilterClause}
       ORDER BY 
-        ${orderBy} DESC
+        ${orderBy} ${order}
       LIMIT ? OFFSET ?
     `;
 
@@ -444,6 +445,7 @@ export class UserRepository {
   }
 
   async getUsersRankedByPointsForExport(
+    order: 'DESC' | 'ASC' = 'DESC',
     orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' | 'weeklyPoints' | 'monthlyPoints' = 'totalPoints',
     startDate?: string,
     endDate?: string
@@ -480,7 +482,7 @@ export class UserRepository {
         users u
       WHERE 1=1 ${dateFilterClause}
       ORDER BY 
-        ${orderBy} DESC
+        ${orderBy} ${order}
     `;
 
     const countQuery = `SELECT COUNT(*) as total FROM users ${dateFilterClause ? `WHERE ${dateFilterClause}` : ''}`;
