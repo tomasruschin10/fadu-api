@@ -27,6 +27,8 @@ export class RewardsRequestsRepository {
     page: string,
     per_page: string,
     status?: string,
+    startDate?: string,
+    endDate?: string 
   ): Promise<PaginationResponseDto> {
     const offset = (parseInt(page) - 1) * parseInt(per_page);
      const query = this.rewardRequestRepository.createQueryBuilder('t')
@@ -46,11 +48,45 @@ export class RewardsRequestsRepository {
         query.where(filtersQueries.join(' AND '), filtersValues)
       }
 
+      if (startDate && endDate) {
+        filtersQueries.push(`t.created_at BETWEEN :startDate AND :endDate`)
+        filtersValues['startDate'] = startDate ;
+        filtersValues['endDate'] = endDate ; 
+      }
+
       const queryResult = await query.getMany()
       const data = plainToClass(RewardRequestResponseDto, queryResult, { excludeExtraneousValues: true });
 
       const filters = {filtersQueries, filtersValues}
       return await this.sharedService.formatPagination(page, per_page, data, this.rewardRequestRepository, filters)
+  }
+
+  async getAllForExport(
+    status?: string,
+    startDate?: string,
+    endDate?: string
+  ) {
+    const query = this.rewardRequestRepository.createQueryBuilder('t')
+      .leftJoinAndSelect('t.user', 'user')
+      .leftJoinAndSelect('t.reward', 'reward')
+      .orderBy('t.id', 'DESC');
+
+    if (status) {
+      query.where('t.status = :status', { status });
+    }
+    if (startDate && endDate) {
+      const parseDate = (dateString: string) => {
+          const [day, month, year] = dateString.split('-').map(Number);
+          return new Date(year, month - 1, day);
+      };
+      query.where('t.created_at BETWEEN :startDate AND :endDate', { 
+        startDate: parseDate(startDate),
+        endDate: parseDate(endDate).setHours(23, 59, 59, 999)
+      });
+    }
+    const rewardRequests = await query.getMany()
+    const parsedData = plainToClass(RewardRequestResponseDto, rewardRequests, { excludeExtraneousValues: true });
+    return parsedData;
   }
 
   async findByUser(
