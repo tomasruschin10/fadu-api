@@ -113,7 +113,7 @@ export class UserController {
       return await this.userService.getUsersByPoints(+page, +per_page, orderBy, order, startDate, endDate);
     }
 
-    @Get('ranking/points')
+    @Get('ranking/points/export')
     @ApiOperation({ summary: 'Get users ranked by points' })
     @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number' })
     @ApiQuery({ name: 'per_page', required: false, type: Number, description: 'Items per page' })
