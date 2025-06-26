@@ -52,7 +52,7 @@ export class RewardsRequestsRepository {
       if (startDate && endDate) {
         filtersQueries.push(`t.created_at BETWEEN :startDate AND :endDate`)
         filtersValues['startDate'] = parseDate(startDate) ;
-        filtersValues['endDate'] = parseDate(endDate); 
+        filtersValues['endDate'] = parseDate(endDate).setHours(23, 59, 59, 999); 
       }
 
       const queryResult = await query.getMany()
