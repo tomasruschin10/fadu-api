@@ -45,7 +45,13 @@ export class PromotionService {
     async update(id: number, promotionData: Partial<Promotion>, image?: {url:string, name:string}): Promise<ResponsePromotionDto> {
         const promotion = await this.promotionRepository.findById(id);
         if (image) {
-            promotionData.image_id = (await this.imageRepository.create(image)).id;
+            if (promotion.image_id) {
+                await this.imageRepository.update(promotion.image_id, image);
+                promotionData.image_id = promotion.image_id;
+            } else {
+                const newImage = await this.imageRepository.create(image);
+                promotionData.image_id = newImage.id;
+            }
         } else {
             promotionData.image_id = promotion.image_id ?? null;
         }
