@@ -138,9 +138,12 @@ export class UserRepository {
 
     // Añadir filtro por fecha de creación si se proporcionan ambas fechas
     if (startDate && endDate) {
+      const parsedStartDate = parseDate(startDate);
+      const parsedEndDate = parseDate(endDate);
+      parsedEndDate.setHours(23, 59, 59, 999);    
       queryBuilder.andWhere('u.created_at BETWEEN :startDate AND :endDate', {
-        startDate: parseDate(startDate),
-        endDate: parseDate(endDate).setHours(23, 59, 59, 999)
+        startDate: parsedStartDate,
+        endDate: parsedEndDate
       });
     }
 
@@ -174,13 +177,16 @@ export class UserRepository {
           .orWhere('u.username LIKE :search', { search: `%${search}%` });
       }));
 
-    // Añadir filtro por fecha de creación si se proporcionan ambas fechas
     if (startDate && endDate) {
+      const parsedStartDate = parseDate(startDate);
+      const parsedEndDate = parseDate(endDate);
+      parsedEndDate.setHours(23, 59, 59, 999);    
       queryBuilder.andWhere('u.created_at BETWEEN :startDate AND :endDate', {
-        startDate: parseDate(startDate),
-        endDate: parseDate(endDate).setHours(23, 59, 59, 999)
+        startDate: parsedStartDate,
+        endDate: parsedEndDate
       });
     }
+
 
     const [users, total] = await queryBuilder
       .orderBy("u.id", "DESC")

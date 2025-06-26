@@ -78,6 +78,11 @@ export class OpinionService {
     return opinions;
   }
 
+  async getAllForExport(data) {
+    const opinions = await this.opinionRepository.getAllForExport(data);
+    return opinions;
+  }
+
   async getById(id: number) {
     const opinion = await this.opinionRepository.getById(id);
     return opinion;

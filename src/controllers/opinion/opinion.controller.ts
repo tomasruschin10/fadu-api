@@ -32,9 +32,22 @@ export class OpinionController {
   @ApiResponse({ status: 200, description: 'Correct', type: opinionDto })
   async getAll(@Query() query: {
      tags: any, student_id: number, subject_id: number,
-     limit: number, offset: number, search: string, career_id: number | null
+     limit: number, offset: number, search: string, career_id: number | null,
+     startDate?: string, endDate?: string,
   }) {    
     return await this.opinionService.getAll(query);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('all/export')
+  @ApiResponse({ status: 500, description: 'Server Error' })
+  @ApiResponse({ status: 200, description: 'Correct', type: opinionDto })
+  async getAllForExport(@Query() query: {
+     tags: any, student_id: number, subject_id: number,
+     limit: number, offset: number, search: string, career_id: number | null,
+     startDate?: string, endDate?: string,
+  }) {    
+    return await this.opinionService.getAllForExport(query);
   }
 
 
