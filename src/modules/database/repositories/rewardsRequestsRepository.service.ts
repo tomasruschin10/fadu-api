@@ -12,6 +12,7 @@ import { RewardsRequestStatus } from 'src/controllers/rewards-requests/enum/stat
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 import { RewardRequestResponseDto } from 'src/controllers/rewards-requests/dto/reward-request-response.dto';
 import { plainToClass } from 'class-transformer';
+import { parseDate } from 'src/utils/helpers';
 
 @Injectable()
 export class RewardsRequestsRepository {
@@ -50,8 +51,8 @@ export class RewardsRequestsRepository {
 
       if (startDate && endDate) {
         filtersQueries.push(`t.created_at BETWEEN :startDate AND :endDate`)
-        filtersValues['startDate'] = startDate ;
-        filtersValues['endDate'] = endDate ; 
+        filtersValues['startDate'] = parseDate(startDate) ;
+        filtersValues['endDate'] = parseDate(endDate); 
       }
 
       const queryResult = await query.getMany()
