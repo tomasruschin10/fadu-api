@@ -70,6 +70,11 @@ export class SubjectService {
     return subjects;
   }
 
+  async getMany() {
+    const subjects = await this.subjectRepository.getMany();
+    return subjects;
+  }
+
   async getById(id: number) {
     const subject = await this.subjectRepository.getById(id);
     return subject;
