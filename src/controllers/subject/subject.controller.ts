@@ -34,10 +34,10 @@ export class SubjectController {
       return await this.subjectService.getAll(data.userData.career_id);
     }
 
-    @Get('all')
+    @Get('all/web')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: subjectDto})
-    async getmany() {
+    async getMany() {
       return await this.subjectService.getMany();
     }
 
