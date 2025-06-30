@@ -50,6 +50,27 @@ export class CareerController {
       }
     }
 
+    @Get('all/web')
+    @ApiResponse ({status: 500, description: 'Server Error'})
+    @ApiResponse({status: 200, description: 'Correct', type: careerDto})
+    async getAllForWeb(@Body() req, @Headers() header, @Response() res, @Query('filterByUser') filterByUserRole) {
+      const data: any = jwt.decode(header.authorization.replace('Bearer ', ''));
+      req.user_id = data.userData.id
+
+      try {
+        const role = data.userData.userRole[0].role.name
+        console.log(role)
+
+
+        const careers = await this.careerService.getAll({role, filterByUserRole});
+        return res.json(careers);
+
+      } catch (error) {
+        console.log("ERROR: ", error)
+        return res.status(401).json({message: "rol no encontrado"});
+      }
+    }
+
     
     // @UseGuards(JwtAuthGuard)
     @Get(':id')
