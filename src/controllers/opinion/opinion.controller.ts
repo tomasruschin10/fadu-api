@@ -70,6 +70,15 @@ export class OpinionController {
   async getById(@Param('id', ParseIntPipe) id: number) {
     return await this.opinionService.getById(id);
   }
+  
+  @Get(':id/web')
+  @ApiParam({ name: 'id', required: true, description: 'Record Identifier' })
+  @ApiResponse({ status: 500, description: 'Server Error' })
+  @ApiResponse({ status: 404, description: 'Record not found' })
+  @ApiResponse({ status: 200, description: 'Correct', type: opinionDto })
+  async getByIdWeb(@Param('id', ParseIntPipe) id: number) {
+    return await this.opinionService.getById(id);
+  }
 
 
   @UseGuards(JwtAuthGuard)
