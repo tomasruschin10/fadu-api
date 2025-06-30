@@ -34,6 +34,13 @@ export class SubjectController {
       return await this.subjectService.getAll(data.userData.career_id);
     }
 
+    @Get('all')
+    @ApiResponse ({status: 500, description: 'Server Error'})
+    @ApiResponse({status: 200, description: 'Correct', type: subjectDto})
+    async getmany() {
+      return await this.subjectService.getMany();
+    }
+
     @UseGuards(JwtAuthGuard)
     @Get('career/:id')
     @ApiResponse ({status: 500, description: 'Server Error'})

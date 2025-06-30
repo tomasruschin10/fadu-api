@@ -29,6 +29,14 @@ export class SubjectRepository {
             .getMany()
     }
 
+    async getMany() {
+        return await this.subjectsRepository.createQueryBuilder('s')
+            .innerJoinAndSelect('s.subjectCategory', 'ss')
+            .loadRelationCountAndMap("s.opinionsCount", "s.opinions")
+            .orderBy('s.id', 'DESC')
+            .getMany()
+    }
+
     async getManyByCategory(categoryId:number): Promise<Subject[]> {
         const subjects = await this.subjectsRepository.find({ subject_category_id: categoryId });
         return subjects;
