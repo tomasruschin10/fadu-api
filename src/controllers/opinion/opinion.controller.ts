@@ -46,7 +46,7 @@ export class OpinionController {
      limit: number, offset: number, search: string, career_id: number | null,
      startDate?: string, endDate?: string,
   }) {    
-    return await this.opinionService.getAll(query);
+    return await this.opinionService.getAllForWeb(query);
   }
   @UseGuards(JwtAuthGuard)
   @Get('all/export')

@@ -69,6 +69,49 @@ export class OpinionRepository {
         return [];
     }
 
+    async getAllForWeb(data: any): Promise<{ total: number; opinions: Opinion[] }> {
+        const { query, params } = this.makeQuery(data);
+        const page = parseInt(data.page) || 1;
+        const per_page = parseInt(data.per_page) || 10;
+
+        // Consulta para obtener el total de resultados
+        const totalQuery = this.opinionRepository.createQueryBuilder('o')
+            .leftJoin('o.opinionTags', 'ot')
+            .innerJoin('o.student', 's')
+            .where(query, params)
+            .distinct(true);
+
+        const total = await totalQuery.getCount();
+
+        // Consulta paginada para obtener las opiniones
+        let opinionQuery = this.opinionRepository.createQueryBuilder('o')
+            .leftJoinAndSelect('o.opinionTags', 'ot')
+            .leftJoinAndSelect('ot.tag', 't')
+            .innerJoinAndSelect('o.subject', 'os')
+            .innerJoinAndSelect('o.student', 's')
+            .innerJoinAndSelect('s.image', 'si')
+            .where(query, params)
+            .loadRelationCountAndMap("o.answersCount", "o.answers")
+            .orderBy('o.id', 'DESC')
+            .skip((page - 1) * per_page)
+            .take(per_page);
+
+        if (data.career_id && data.career_id.trim() !== '') {
+            opinionQuery = opinionQuery.andWhere('s.career_id = :careerId', { careerId: data.career_id });
+        }
+
+        if (data.startDate && data.endDate) {
+            opinionQuery = opinionQuery.andWhere('o.created_at BETWEEN :startDate AND :endDate', {
+                startDate: parseDate(data.startDate),
+                endDate: parseDate(data.endDate).setHours(23, 59, 59, 999)
+            });
+        }
+
+        const opinions = await opinionQuery.getMany();
+
+        return { total, opinions };
+    }
+
     async getAllForExport(data: any): Promise<Opinion[] | any> {
         const { query, params } = this.makeQuery(data);
     
