@@ -10,6 +10,8 @@ import { SubjectRepository } from "src/modules/database/repositories/subjectRepo
 import { TagRepository } from "src/modules/database/repositories/tagRepository.service";
 import { OpinionRepository } from "../../modules/database/repositories/opinionRepository.service";
 import { UserActionService } from "../userAction/userAction.service";
+import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
+import { Opinion } from "src/models/opinion.entity";
 @Injectable()
 export class OpinionService {
   constructor(
@@ -76,6 +78,21 @@ export class OpinionService {
   async getAll(data) {
     let opinions = await this.opinionRepository.getAll(data);
     return opinions;
+  }
+
+  async getAllForWeb(data):Promise<PaginationResponseDto<Opinion[]>> {
+    const { total, opinions } = await this.opinionRepository.getAllForWeb(data);
+    return {
+      data: opinions,
+      meta: {
+        total_elements: total,
+        current_page: 1,
+        per_page: 20,
+        total_pages: 1,
+        next_page: null,
+        previous_page: null,
+      },
+    };
   }
 
   async getAllForExport(data) {
