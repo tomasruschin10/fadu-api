@@ -15,6 +15,7 @@ export class AdvertisementService {
       request.image_id = (await this.imageRepository.create(file)).id
 
       request.career_id = request.career_id == 'null' ?  null : request.career_id
+      request.promotion_id = request.promotion_id == 'null' ?  null : +request.promotion_id
 
       const advertisement = await this.advertisementRepository.create(request)
       if (!advertisement) throw new BadRequestException(['incorrect data'])     
@@ -40,6 +41,7 @@ export class AdvertisementService {
    async update(id:number, request: any, file) {
 
       request.career_id = request.career_id == 'null' ?  null : request.career_id
+      request.promotion_id = request.promotion_id == 'null' ?  null : +request.promotion_id
       const advertisement = await this.advertisementRepository.update(id, request)
 
       if (file) {

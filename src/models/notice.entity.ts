@@ -3,6 +3,7 @@ import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateCol
 import { Moment } from 'moment';
 import { Image } from './image.entity';
 import { UserInteraction } from './userInteraction.entity';
+import { Promotion } from './promotion.entity';
 
 @Entity({name:'notices'})
 export class Notice {
@@ -17,6 +18,9 @@ export class Notice {
 
   @Column()
   image_id: number;
+
+  @Column({nullable: true})
+  promotion_id: number;
 
   @Column({type: 'datetime'})
   date_start: Date;
@@ -37,6 +41,13 @@ export class Notice {
       referencedColumnName: 'id'
   })
   image: Image;
+
+  @ManyToOne(() => Promotion, promotion => promotion.id, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'promotion_id',
+      referencedColumnName: 'id'
+  })
+  promotion: Promotion;
 
   @OneToMany(() => UserInteraction, interaction => interaction.notice)
   interactions: UserInteraction[];
