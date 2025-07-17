@@ -53,6 +53,7 @@ export class AdvertisementRepository {
             .innerJoinAndSelect('a.image', 'ai')
             .innerJoinAndSelect('a.partner', 'ap')
             .leftJoinAndSelect('a.career', 'ac')
+            .leftJoinAndSelect('a.promotion', 'apr')
             .where(`a.id = ${id}`)
             .getOne()
         if (!advertisement) {
