@@ -2,6 +2,7 @@ import { HttpStatus, Injectable, HttpException, BadRequestException } from '@nes
 import { ImageRepository } from 'src/modules/database/repositories/imageRepository.service';
 import { NoticeRepository } from '../../modules/database/repositories/noticeRepository.service';
 import { FirestorageService } from '../firestorage/firestorage.service';
+import { Promotion } from 'src/models/promotion.entity';
 @Injectable()
 export class NoticeService {
 
@@ -13,7 +14,11 @@ export class NoticeService {
 
    async create(request: any, image) {
       request.image_id = (await this.imageRepository.create(image)).id
-      request.promotion_id = request.promotion_id == 'null' ?  null : +request.promotion_id
+      if (request.promotion_id && request.promotion_id !== null) {
+         request.promotion_id = request.promotion_id === 'null' ?  null : +request.promotion_id
+      } else {
+         request.promotion_id = null
+      }
       const notice = await this.noticeRepository.create(request)
       if (!notice) throw new BadRequestException(['incorrect data'])
 
@@ -31,6 +36,11 @@ export class NoticeService {
    }
 
    async update(id: number, request: any, file) {
+      if (request.promotion_id && request.promotion_id !== null) {
+         request.promotion_id = request.promotion_id === 'null' ?  null : +request.promotion_id
+      } else {
+         request.promotion_id = null
+      }
       let notice = await this.noticeRepository.update(id, request)
       if (file) {
          await this.deleteFirebase(notice.image_id)
