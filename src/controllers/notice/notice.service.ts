@@ -36,6 +36,11 @@ export class NoticeService {
    }
 
    async update(id: number, request: any, file) {
+      if (request.promotion_id && request.promotion_id !== null) {
+         request.promotion_id = request.promotion_id === 'null' ?  null : +request.promotion_id
+      } else {
+         request.promotion_id = null
+      }
       let notice = await this.noticeRepository.update(id, request)
       if (file) {
          await this.deleteFirebase(notice.image_id)
