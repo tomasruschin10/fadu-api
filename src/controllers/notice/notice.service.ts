@@ -13,6 +13,7 @@ export class NoticeService {
 
    async create(request: any, image) {
       request.image_id = (await this.imageRepository.create(image)).id
+      request.promotion_id = request.promotion_id == 'null' ?  null : +request.promotion_id
       const notice = await this.noticeRepository.create(request)
       if (!notice) throw new BadRequestException(['incorrect data'])
 
