@@ -1,9 +1,9 @@
-
 import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, OneToMany, JoinColumn, ManyToOne } from 'typeorm';
 import { Moment } from 'moment';
 import { Image } from './image.entity';
 import { Event } from './event.entity';
 import { Thread } from './thread.entity';
+import { Faculty } from './faculty.entity';
 
 @Entity({name:'careers'})
 export class Career {
@@ -19,6 +19,9 @@ export class Career {
   @Column()
   image_id: number;
 
+  @Column()
+  faculty_id: number;
+
   @CreateDateColumn({type: "timestamp"})
   created_at: Moment
 
@@ -32,6 +35,13 @@ export class Career {
       referencedColumnName: 'id'
   })
   image: Image;
+
+  @ManyToOne(() => Faculty, faculty => faculty.careers, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'faculty_id',
+      referencedColumnName: 'id'
+  })
+  faculty: Faculty;
 
   @OneToMany(() => Event, event => event.career)
   events: Event[];

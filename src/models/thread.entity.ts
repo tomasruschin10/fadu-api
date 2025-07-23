@@ -4,6 +4,7 @@ import { Moment } from 'moment';
 import { User } from './user.entity';
 import { Career } from './career.entity';
 import { Image } from './image.entity';
+import { Faculty } from './faculty.entity';
 
 @Entity({ name: 'threads' })
 export class Thread {
@@ -18,6 +19,9 @@ export class Thread {
 
   @Column({ nullable: true })
   image_id: number;
+
+  @Column()
+  faculty_id: number;
 
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Moment;
@@ -57,6 +61,13 @@ export class Thread {
       referencedColumnName: 'id'
   })
   image: Image;
+
+  @ManyToOne(() => Faculty, faculty => faculty.threads, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'faculty_id',
+      referencedColumnName: 'id'
+  })
+  faculty: Faculty;
 
 
   // Método para cálculo dinámico de posts

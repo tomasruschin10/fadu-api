@@ -3,6 +3,7 @@ import { Moment } from 'moment';
 import { Image } from './image.entity';
 import { Career } from './career.entity';
 import { UserInteraction } from './userInteraction.entity';
+import { Faculty } from './faculty.entity';
 
 @Entity({name:'modals'})
 export class Modal {
@@ -39,6 +40,9 @@ export class Modal {
   @Column({ default: 0 })
   display_frequency: number; // 0 = always, 1 = once per session, 2 = once per day.
 
+  @Column()
+  faculty_id: number;
+
   @CreateDateColumn({type: "timestamp"})
   created_at: Moment
 
@@ -61,4 +65,11 @@ export class Modal {
 
   @OneToMany(() => UserInteraction, interaction => interaction.modal, { onDelete: 'CASCADE' })
   interactions: UserInteraction[];
+
+  @ManyToOne(() => Faculty, faculty => faculty.modals, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'faculty_id',
+      referencedColumnName: 'id'
+  })
+  faculty: Faculty;
 }

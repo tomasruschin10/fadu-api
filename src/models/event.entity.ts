@@ -1,5 +1,6 @@
 import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
 import { Career } from './career.entity';
+import { Faculty } from './faculty.entity';
 
 @Entity({ name: 'events' })
 export class Event {
@@ -15,6 +16,9 @@ export class Event {
   @Column({ type: 'text' })
   description: string;
 
+  @Column()
+  faculty_id: number;
+
   @ManyToOne(() => Career, career => career.events, { nullable: true })
   @JoinColumn({ name: 'career_id' })
   career: Career;
@@ -24,4 +28,11 @@ export class Event {
 
   @UpdateDateColumn({ type: 'timestamp' })
   updatedAt: Date;
+
+  @ManyToOne(() => Faculty, faculty => faculty.events, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+    @JoinColumn({
+        name: 'faculty_id',
+        referencedColumnName: 'id'
+    })
+    faculty: Faculty;
 }
