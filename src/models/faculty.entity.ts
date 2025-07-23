@@ -1,5 +1,6 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
 import { Moment } from 'moment';
+import { Image } from './image.entity';
 
 @Entity({ name: 'faculties' })
 export class Faculty {
@@ -13,7 +14,14 @@ export class Faculty {
   description: string;
 
   @Column({ nullable: true })
-  logo: string;
+  image_id: string;
+
+  @ManyToOne(() => Image, image => image.id, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'image_id',
+      referencedColumnName: 'id'
+  })
+  image: Image;
 
   @CreateDateColumn({ type: "timestamp" })
   created_at: Moment;
