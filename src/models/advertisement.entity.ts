@@ -43,7 +43,7 @@ export class Advertisement {
   @Column({default: 0})
   order: number;
 
-  @Column()
+  @Column({nullable:true})
   faculty_id: number;
 
   @CreateDateColumn({type: "timestamp"})

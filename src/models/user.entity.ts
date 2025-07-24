@@ -81,7 +81,7 @@ export class User {
   @Column({ nullable: true })
   resetCode: string;
 
-  @Column()
+  @Column({nullable:true})
   faculty_id: number;
 
   @CreateDateColumn({ type: "timestamp" })

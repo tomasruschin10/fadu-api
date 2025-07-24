@@ -21,7 +21,7 @@ export class SubjectCategory {
   @Column({type: "numeric", default: 0 })
   year: number;
 
-  @Column()
+  @Column({nullable:true})
   faculty_id: number;
 
   @CreateDateColumn({type: "timestamp"})

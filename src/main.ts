@@ -48,7 +48,9 @@ async function bootstrap() {
   
   const port = process.env.PORT || parseInt(config.get("server.port"));
 
-  app.enableCors();
+  app.enableCors({
+    origin: '*',
+  });
   app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
   app.useGlobalPipes(new ValidationPipe());
 

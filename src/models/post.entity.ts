@@ -28,7 +28,7 @@ export class Post {
   @Column({ default: false })
   is_deleted: boolean;
 
-  @Column()
+  @Column({nullable:true})
   faculty_id: number;
 
   @CreateDateColumn({ type: 'timestamp' })

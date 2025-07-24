@@ -19,7 +19,7 @@ export class Career {
   @Column()
   image_id: number;
 
-  @Column()
+  @Column({nullable:true})
   faculty_id: number;
 
   @CreateDateColumn({type: "timestamp"})

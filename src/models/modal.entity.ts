@@ -40,7 +40,7 @@ export class Modal {
   @Column({ default: 0 })
   display_frequency: number; // 0 = always, 1 = once per session, 2 = once per day.
 
-  @Column()
+  @Column({nullable:true})
   faculty_id: number;
 
   @CreateDateColumn({type: "timestamp"})
