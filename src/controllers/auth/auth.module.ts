@@ -12,6 +12,7 @@ import { MailPasswordHtml } from 'src/utils/html/mail_password';
 import { MailPasswordCodeHtml } from 'src/utils/html/mail_password_code';
 import { EmailService } from '../email/email.service';
 import { UserActionService } from '../userAction/userAction.service';
+import { UserInteractionService } from '../userInteractions/user-interactions.service';
 
 @Module({
     controllers: [AuthController],
@@ -20,7 +21,7 @@ import { UserActionService } from '../userAction/userAction.service';
             secret: config.get("keys.jwtKey"),
             signOptions: { expiresIn: config.get("globals.expJWT") },
         }), SharedModule],
-    providers: [AuthService, LocalStrategy, JwtStrategy, FirestorageService, MailPasswordHtml, MailPasswordCodeHtml, EmailService, UserActionService],
+    providers: [AuthService, LocalStrategy, JwtStrategy, FirestorageService, MailPasswordHtml, MailPasswordCodeHtml, EmailService, UserActionService, UserInteractionService],
     exports:[JwtStrategy]
 })
 export class AuthModule {}
