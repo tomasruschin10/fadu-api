@@ -138,4 +138,9 @@ export class UserActionRepository {
     
     return result.totalPoints || 0;
   }
+
+  async deleteActionsForUser(userId: number): Promise<void> {
+    await this.userActionRepository.delete({ user_id: userId });
+    return;
+  }
 }
