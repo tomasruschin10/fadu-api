@@ -108,6 +108,10 @@ export class UserInteractionService {
     return this.userInteractionRepository.getAllUserInteractionsForExport(filters);
   }
 
+  async deleteInteractionsForUser(userId: number): Promise<void> {
+    await this.userInteractionRepository.deleteInteractionsForUser(userId);
+  }
+
   private toResponseDto(interaction: UserInteraction, content_id:number): UserInteractionResponseDto {
     return plainToClass(UserInteractionResponseDto, {...interaction, content_id }, { excludeExtraneousValues: true, });
   }

@@ -146,4 +146,8 @@ export class UserInteractionRepository {
 
         return query.getMany();
     }
+
+    async deleteInteractionsForUser(userId: number): Promise<void> {
+        await this.userInteractionRepository.delete({ user_id: userId });
+    }
 }
