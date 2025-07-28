@@ -21,6 +21,7 @@ import { EmailService } from "../email/email.service";
 import { FromEmails } from "../email/fromEmails.enum";
 import { UserActionService } from "../userAction/userAction.service";
 import { ActionTypeEnum } from "../actionType/ActionType.enum";
+import { UserInteractionService } from "../userInteractions/user-interactions.service";
 
 @Injectable()
 export class AuthService {
@@ -35,7 +36,8 @@ export class AuthService {
     private mailPasswordCodeHtml: MailPasswordCodeHtml,
     private firestorageService: FirestorageService,
     private emailService: EmailService,
-    private userActionService: UserActionService
+    private userActionService: UserActionService,
+    private userInteractionService: UserInteractionService
   ) { }
 
   private logInfo(method: string, message: string, data?: any) {
@@ -296,7 +298,9 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
   }
 
   async delete(id: number | string) {
-    const user = await this.userRepository.delete(id);
+    const user = await this.userRepository.findById(id);
+    await this.userInteractionService.deleteInteractionsForUser(user.id);
+    await this.userRepository.delete(id);
     user.image_id != 1 ? await this.deleteFirebase(user.image_id) : null;
 
     return { statusCode: 200, message: "removed" };
