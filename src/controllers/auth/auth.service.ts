@@ -300,6 +300,7 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
   async delete(id: number | string) {
     const user = await this.userRepository.findById(id);
     await this.userInteractionService.deleteInteractionsForUser(user.id);
+    await this.userActionService.deleteActionsByUserId(user.id);
     await this.userRepository.delete(id);
     user.image_id != 1 ? await this.deleteFirebase(user.image_id) : null;
 
