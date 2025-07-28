@@ -163,6 +163,11 @@ export class UserActionService {
     return { created: false, message: `Action ${type} cannot be performed at this time` };
   }
 
+  async deleteActionsByUserId(userId: number): Promise<void> {
+    await this.userActionRepository.deleteActionsForUser(userId);
+    return;
+  }
+
   private async checkAction(type: keyof typeof ActionTypeEnum, userId: number, subject_id?:number): Promise<boolean> {
     switch (type) {
       case "LOGIN":
