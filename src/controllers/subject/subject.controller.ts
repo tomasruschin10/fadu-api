@@ -1,11 +1,11 @@
-import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, Headers} from '@nestjs/common';
+import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, Headers, UsePipes, ValidationPipe} from '@nestjs/common';
 
 import { SubjectService } from './subject.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { subjectBody, subjectUpdateBody } from './interfaces/subject.interfaces';
-import { subjectDto, subjectCreateDto, subjectUpdateDto } from './dto/SubjectDto.dto';
+import { BodySubjects, subjectBody, subjectUpdateBody } from './interfaces/subject.interfaces';
 import * as jwt from 'jsonwebtoken';
+import { CreateSubjectsPayloadDto, SubjectResponseDto } from './dto/SubjectDto.dto';
 
 @ApiTags('Subject')
 @Controller('subject')
@@ -18,17 +18,29 @@ export class SubjectController {
     @Post('create')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 400, description: 'Incorrect Data'})
-    @ApiResponse({status: 200, description: 'Correct Registration', type: subjectDto})
-    async create(@Body() req : subjectCreateDto) {
+    @ApiResponse({status: 200, description: 'Correct Registration', type: SubjectResponseDto})
+    async create(@Body() req : any) {
       const createBody: subjectBody = req;
       return await this.subjectService.create(createBody);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('createMany')
+    @ApiResponse ({status: 500, description: 'Server Error'})
+    @ApiResponse({status: 400, description: 'Incorrect Data'})
+    @ApiResponse({status: 200, description: 'Correct Registration', type: CreateSubjectsPayloadDto})
+    async createMany(@Body() body: CreateSubjectsPayloadDto) {
+      if (!body.data || body.data.length === 0) {
+        throw new HttpException('No subjects provided', HttpStatus.BAD_REQUEST);
+      }
+      return await this.subjectService.createMany(body.data);
     }
 
     
     @UseGuards(JwtAuthGuard)
     @Get('all')
     @ApiResponse ({status: 500, description: 'Server Error'})
-    @ApiResponse({status: 200, description: 'Correct', type: subjectDto})
+    @ApiResponse({status: 200, description: 'Correct', type: SubjectResponseDto})
     async getAll(@Headers() header) {
       const data : any = jwt.decode(header.authorization.replace('Bearer ', ''));
       return await this.subjectService.getAll(data.userData.career_id);
@@ -36,7 +48,7 @@ export class SubjectController {
 
     @Get('all/web')
     @ApiResponse ({status: 500, description: 'Server Error'})
-    @ApiResponse({status: 200, description: 'Correct', type: subjectDto})
+    @ApiResponse({status: 200, description: 'Correct', type: SubjectResponseDto})
     async getMany() {
       return await this.subjectService.getMany();
     }
@@ -44,7 +56,7 @@ export class SubjectController {
     @UseGuards(JwtAuthGuard)
     @Get('career/:id')
     @ApiResponse ({status: 500, description: 'Server Error'})
-    @ApiResponse({status: 200, description: 'Correct', type: subjectDto})
+    // @ApiResponse({status: 200, description: 'Correct', type: SubjectResponseDto})
     async getByCareer(@Headers() header, @Param('id', ParseIntPipe) id: number) {
       const data : any = jwt.decode(header.authorization.replace('Bearer ', ''));
       return await this.subjectService.getAll(id);
@@ -55,7 +67,7 @@ export class SubjectController {
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 404, description: 'Record not found'})
-    @ApiResponse({status: 200, description: 'Correct', type: subjectDto})
+    @ApiResponse({status: 200, description: 'Correct', type: SubjectResponseDto})
     async getById(@Param('id', ParseIntPipe) id: number) {
       return await this.subjectService.getById(id);
     }
@@ -67,8 +79,8 @@ export class SubjectController {
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 400, description: 'Incorrect Data'})
     @ApiResponse({status: 404, description: 'Record not found'})
-    @ApiResponse({status: 200, description: 'Updated Registration', type: subjectDto})
-    async update(@Body() req : subjectUpdateDto) {
+    @ApiResponse({status: 200, description: 'Updated Registration', type: SubjectResponseDto})
+    async update(@Body() req : any) {
       const updateBody: subjectUpdateBody = req;
       return await this.subjectService.update(updateBody);
     }
@@ -79,7 +91,7 @@ export class SubjectController {
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 404, description: 'Record not found'})
-    @ApiResponse({status: 200, description: 'Record Removed', type: subjectDto})
+    @ApiResponse({status: 200, description: 'Record Removed', type: SubjectResponseDto})
     async delete(@Param('id', ParseIntPipe) id: number) {
       return await this.subjectService.delete(id);
     }
