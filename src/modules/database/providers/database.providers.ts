@@ -45,6 +45,7 @@ import { UserModalInteraction } from 'src/models/user-modal-interaction.entity';
 import { Promotion } from 'src/models/promotion.entity';
 import { PromotionInteraction } from 'src/models/promotionInteraction.entity';
 import { UserInteraction } from 'src/models/userInteraction.entity';
+import { Faculty } from 'src/models/faculty.entity';
 
 export const databaseProviders = [ 
   {
@@ -270,6 +271,11 @@ export const databaseProviders = [
   {
     provide: 'USER_INTERACTION_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(UserInteraction),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'FACULTY_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(Faculty),
     inject: ['DbConnectionToken'],
   }
 ];

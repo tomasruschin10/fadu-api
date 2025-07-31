@@ -20,15 +20,16 @@ export class CareerRepository {
         return career
     }
 
-    async getAll(): Promise<Career[] | string> {
-        return await this.careersRepository.createQueryBuilder('c')
-            .innerJoinAndSelect('c.image', 'ci')
-            .orderBy('c.id', 'DESC')
-            .getMany()
+    async getAll( faculty_id ?: number): Promise<Career[] | string> {
+        const query = this.careersRepository.find({
+            where: { faculty_id: faculty_id || 0 },
+            relations: ['image']
+        })
+        return await query;
     }
 
 
-    async getById(id): Promise<Career | string> {
+    async getById(id): Promise<Career> {
         const career = await this.careersRepository.createQueryBuilder('c')
             .innerJoinAndSelect('c.image', 'ci')
             .where(`c.id = ${id}`)
@@ -40,16 +41,9 @@ export class CareerRepository {
     }
 
 
-    async update(id: number, request): Promise<any> {
-        let career = await this.careersRepository.findOne(id);
-        if (!career)
-            throw new HttpException('error! record not found',HttpStatus.NOT_FOUND); 
-        
-        career = await this.sharedService.updateObject(career, request)
-
-        await this.careersRepository.save(career);
-
-        return career;
+    async update(id: number, request): Promise<Career> {
+        await this.careersRepository.update(id, request);
+        return await this.careersRepository.findOne(id, { relations: ['image'] });
     }
 
     async delete(id): Promise<any> {

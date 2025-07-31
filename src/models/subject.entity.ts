@@ -14,6 +14,7 @@ import { UserSubject } from "./userSubject.entity";
 import { Opinion } from "./opinion.entity";
 import { SubjectParent } from "./subjectParent.entity";
 import { Event } from "./event.entity";
+import { Faculty } from "./faculty.entity";
 
 @Entity({ name: "subjects" })
 export class Subject {
@@ -49,6 +50,9 @@ export class Subject {
 
   @Column()
   subject_category_id: number;
+
+  @Column({nullable:true})
+  faculty_id: number;
 
   @CreateDateColumn({ type: "timestamp" })
   created_at: Moment;
@@ -91,4 +95,11 @@ export class Subject {
     referencedColumnName: "subject_id",
   })
   subjectParent: SubjectParent[];
+
+  @ManyToOne(() => Faculty, faculty => faculty.subjects, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'faculty_id',
+      referencedColumnName: 'id'
+  })
+  faculty: Faculty;
 }

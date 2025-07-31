@@ -2,6 +2,10 @@ import { HttpStatus, Injectable } from "@nestjs/common";
 import { SubjectParentRepository } from "src/modules/database/repositories/subjectParentRepository.service";
 import { SubjectRepository } from "../../modules/database/repositories/subjectRepository.service";
 import { SubjectCategoryRepository } from "src/modules/database/repositories/subjectCategoryRepository.service";
+import { BodySubjects, PayloadSubject } from "./interfaces/subject.interfaces";
+import { Subject } from "src/models/subject.entity";
+import { CreateSubjectDto } from "./dto/SubjectDto.dto";
+import { PayloadSubjectparent } from "./interfaces/subjectParent.interface";
 
 @Injectable()
 export class SubjectService {
@@ -63,6 +67,21 @@ export class SubjectService {
     }
 
     return { statusCode: HttpStatus.OK, message: created };
+  }
+
+  async createMany(subjects: CreateSubjectDto[]):Promise<Subject[]>  {
+    const subjectParentsMap = new Map(
+      subjects.map(subject => [subject.name, subject.subjectParent.map((el) => ({...el, subject_id: 0})) || [] ])
+    );
+
+    const subjectsToCreate = subjects.map(subject => ({
+      ...subject,
+      subjectParent: []
+    }))
+    const createdSubjects = await this.subjectRepository.createMany(subjectsToCreate);
+
+    await this.createSubjectParents(createdSubjects, subjectParentsMap);
+    return this.subjectRepository.getManyByIds(createdSubjects.map(s => s.id));
   }
 
   async getAll(career) {
@@ -131,5 +150,21 @@ export class SubjectService {
     const subject = await this.subjectRepository.delete(id);
 
     return { statusCode: 200, message: "removed" };
+  }
+
+  private async createSubjectParents(
+    createdSubjects: Subject[],
+    subjectParentsMap: Map<string, PayloadSubjectparent[]>
+  ): Promise<void> {
+    for (const createdSubject of createdSubjects) {
+      const parents = subjectParentsMap.get(createdSubject.name) || [];
+      for (const parent of parents) {
+        await this.subjectParentRepository.create({
+          subject_id: createdSubject.id,
+          subject_parent_id: parent.subject_parent_id,
+          orCorrelative: parent.orCorrelative || [] // Usamos el orCorrelative del DTO o un array vacío por defecto
+        });
+      }
+    }
   }
 }

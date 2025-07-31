@@ -6,6 +6,7 @@ import { Moment } from 'moment';
 import { Thread } from './thread.entity';
 import { Image } from './image.entity';
 import { getRepository } from 'typeorm';
+import { Faculty } from './faculty.entity';
 
 @Entity({ name: 'posts' })
 export class Post {
@@ -26,6 +27,9 @@ export class Post {
 
   @Column({ default: false })
   is_deleted: boolean;
+
+  @Column({nullable:true})
+  faculty_id: number;
 
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Moment;
@@ -64,6 +68,13 @@ export class Post {
 
   @Column({ default: false })
   is_published: boolean;
+
+  @ManyToOne(() => Faculty, faculty => faculty.posts, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'faculty_id',
+      referencedColumnName: 'id'
+  })
+  faculty: Faculty;
 
   // Métodos para cálculo dinámico
   async commentsCount(): Promise<number> {
