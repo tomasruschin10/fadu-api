@@ -30,9 +30,9 @@ export class Event {
   updatedAt: Date;
 
   @ManyToOne(() => Faculty, faculty => faculty.events, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
-    @JoinColumn({
-        name: 'faculty_id',
-        referencedColumnName: 'id'
+  @JoinColumn({
+      name: 'faculty_id',
+      referencedColumnName: 'id'
     })
     faculty: Faculty;
 }
