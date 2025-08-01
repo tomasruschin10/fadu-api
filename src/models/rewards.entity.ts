@@ -3,7 +3,7 @@ import { Moment } from 'moment';
 import { Offer } from './offer.entity';
 import { Advertisement } from './advertisement.entity';
 import { RewardRequest } from './rewards-requests.entity';
-import { RewardsRequestStatus } from 'src/controllers/rewards-requests/enum/status.enum';
+import { RewardsRequestStatus } from '@/controllers/rewards-requests/enum/status.enum';
 
 @Entity({ name: 'rewards' })
 export class Reward {

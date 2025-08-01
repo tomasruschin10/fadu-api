@@ -16,8 +16,8 @@ export class Event {
   @Column({ type: 'text' })
   description: string;
 
-  @Column({nullable:true})
-  faculty_id: number;
+  @Column({nullable:true, default: null, type: 'int'})
+  faculty_id: number | null;
 
   @ManyToOne(() => Career, career => career.events, { nullable: true })
   @JoinColumn({ name: 'career_id' })

@@ -28,8 +28,8 @@ export class Post {
   @Column({ default: false })
   is_deleted: boolean;
 
-  @Column({nullable:true})
-  faculty_id: number;
+  @Column({nullable:true, default: null, type: 'int'})
+  faculty_id: number | null;
 
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Moment;

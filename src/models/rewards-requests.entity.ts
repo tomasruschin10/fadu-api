@@ -4,7 +4,7 @@ import { Offer } from './offer.entity';
 import { Advertisement } from './advertisement.entity';
 import { Reward } from './rewards.entity';
 import { User } from './user.entity';
-import { RewardsRequestStatus } from 'src/controllers/rewards-requests/enum/status.enum';
+import { RewardsRequestStatus } from '@/controllers/rewards-requests/enum/status.enum';
 
 
 @Entity({ name: 'rewards_requests' })
