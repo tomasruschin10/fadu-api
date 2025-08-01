@@ -119,4 +119,8 @@ export class SubjectRepository {
 
       return subjects;
     }
+
+    async getManyByFaculty(facultyId: number): Promise<Subject[]> {
+        return await this.subjectsRepository.find({ faculty_id: facultyId });
+    }
 }

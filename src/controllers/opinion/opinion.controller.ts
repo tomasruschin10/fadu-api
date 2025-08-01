@@ -3,8 +3,8 @@ import { Body, Controller, Get, HttpException, HttpStatus, Post, Request, Respon
 import { OpinionService } from './opinion.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { opinionBody } from './interfaces/opinion.interfaces';
-import { opinionDto, opinionCreateDto, opinionUpdateDto } from './dto/OpinionDto.dto';
+import { opinionBody, OpinionQueryParams } from './interfaces/opinion.interfaces';
+import { OpinionDto, opinionCreateDto, opinionUpdateDto } from './dto/OpinionDto.dto';
 import * as jwt from 'jsonwebtoken';
 
 @ApiTags('Opinion')
@@ -18,7 +18,7 @@ export class OpinionController {
   @Post('create')
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 400, description: 'Incorrect Data' })
-  @ApiResponse({ status: 200, description: 'Correct Registration', type: opinionDto })
+  @ApiResponse({ status: 200, description: 'Correct Registration', type: OpinionDto })
   async create(@Body() req: opinionCreateDto, @Headers() header) {
     const data: any = jwt.decode(header.authorization.replace('Bearer ', ''));
     const createBody: opinionBody = req;
@@ -29,7 +29,7 @@ export class OpinionController {
   @UseGuards(JwtAuthGuard)
   @Get('all/')
   @ApiResponse({ status: 500, description: 'Server Error' })
-  @ApiResponse({ status: 200, description: 'Correct', type: opinionDto })
+  @ApiResponse({ status: 200, description: 'Correct', type: OpinionDto })
   async getAll(@Query() query: {
      tags: any, student_id: number, subject_id: number,
      limit: number, offset: number, search: string, career_id: number | null,
@@ -40,18 +40,14 @@ export class OpinionController {
 
   @Get('all/web')
   @ApiResponse({ status: 500, description: 'Server Error' })
-  @ApiResponse({ status: 200, description: 'Correct', type: opinionDto })
-  async getAllForWeb(@Query() query: {
-     tags: any, student_id: number, subject_id: number,
-     limit: number, offset: number, search: string, career_id: number | null,
-     startDate?: string, endDate?: string,
-  }) {    
+  @ApiResponse({ status: 200, description: 'Correct', type: OpinionDto })
+  async getAllForWeb(@Query() query: OpinionQueryParams) {    
     return await this.opinionService.getAllForWeb(query);
   }
   @UseGuards(JwtAuthGuard)
   @Get('all/export')
   @ApiResponse({ status: 500, description: 'Server Error' })
-  @ApiResponse({ status: 200, description: 'Correct', type: opinionDto })
+  @ApiResponse({ status: 200, description: 'Correct', type: OpinionDto })
   async getAllForExport(@Query() query: {
      tags: any, student_id: number, subject_id: number,
      limit: number, offset: number, search: string, career_id: number | null,
@@ -66,7 +62,7 @@ export class OpinionController {
   @ApiParam({ name: 'id', required: true, description: 'Record Identifier' })
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 404, description: 'Record not found' })
-  @ApiResponse({ status: 200, description: 'Correct', type: opinionDto })
+  @ApiResponse({ status: 200, description: 'Correct', type: OpinionDto })
   async getById(@Param('id', ParseIntPipe) id: number) {
     return await this.opinionService.getById(id);
   }
@@ -75,7 +71,7 @@ export class OpinionController {
   @ApiParam({ name: 'id', required: true, description: 'Record Identifier' })
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 404, description: 'Record not found' })
-  @ApiResponse({ status: 200, description: 'Correct', type: opinionDto })
+  @ApiResponse({ status: 200, description: 'Correct', type: OpinionDto })
   async getByIdWeb(@Param('id', ParseIntPipe) id: number) {
     return await this.opinionService.getById(id);
   }
@@ -87,7 +83,7 @@ export class OpinionController {
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 400, description: 'Incorrect Data' })
   @ApiResponse({ status: 404, description: 'Record not found' })
-  @ApiResponse({ status: 200, description: 'Updated Registration', type: opinionDto })
+  @ApiResponse({ status: 200, description: 'Updated Registration', type: OpinionDto })
   async update(@Param('id', ParseIntPipe) id: number, @Body() req: opinionUpdateDto) {
     const updateBody: opinionBody = req;
     return await this.opinionService.update(id, updateBody);
@@ -99,7 +95,7 @@ export class OpinionController {
   @ApiParam({ name: 'id', required: true, description: 'Record Identifier' })
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 404, description: 'Record not found' })
-  @ApiResponse({ status: 200, description: 'Record Removed', type: opinionDto })
+  @ApiResponse({ status: 200, description: 'Record Removed', type: OpinionDto })
   async delete(@Param('id', ParseIntPipe) id: number) {
     return await this.opinionService.delete(id);
   }

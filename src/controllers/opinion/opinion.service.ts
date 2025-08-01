@@ -12,6 +12,9 @@ import { OpinionRepository } from "../../modules/database/repositories/opinionRe
 import { UserActionService } from "../userAction/userAction.service";
 import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
 import { Opinion } from "src/models/opinion.entity";
+import { OpinionQueryParams } from "./interfaces/opinion.interfaces";
+import { classToPlain, instanceToPlain, plainToClass } from "class-transformer";
+import { OpinionDto } from "./dto/OpinionDto.dto";
 @Injectable()
 export class OpinionService {
   constructor(
@@ -80,10 +83,15 @@ export class OpinionService {
     return opinions;
   }
 
-  async getAllForWeb(data):Promise<PaginationResponseDto<Opinion[]>> {
-    const { total, opinions } = await this.opinionRepository.getAllForWeb(data);
+  async getAllForWeb(query: OpinionQueryParams):Promise<PaginationResponseDto<OpinionDto[]>> {
+    let subjectIds = [];
+    if (!query.subject_id && query.faculty_id) {
+      const subjects = await this.subjectRepository.getManyByFaculty(+query.faculty_id);
+      subjectIds = subjects.map((subject) => subject.id);
+    }
+    const { total, opinions } = await this.opinionRepository.getAllForWeb(query, subjectIds || null);
     return {
-      data: opinions,
+      data: opinions.map(opinion => this.toDto(opinion)),
       meta: {
         total_elements: total,
         current_page: 1,
@@ -128,5 +136,9 @@ export class OpinionService {
     const opinion = await this.opinionRepository.delete(id);
 
     return { statusCode: 200, message: "removed" };
+  }
+
+  private toDto(opinion: Opinion) {
+    return plainToClass(OpinionDto, opinion, { excludeExtraneousValues: true });
   }
 }
