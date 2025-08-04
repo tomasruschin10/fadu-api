@@ -3,6 +3,7 @@ import { Repository } from "typeorm";
 import { Opinion } from '../../../models/opinion.entity';
 import { SharedService } from 'src/modules/shared/shared.service';
 import { parseDate } from 'src/utils/helpers';
+import { OpinionQueryParams } from '@/controllers/opinion/interfaces/opinion.interfaces';
 @Injectable()
 export class OpinionRepository {
     constructor(
@@ -69,7 +70,7 @@ export class OpinionRepository {
         return [];
     }
 
-    async getAllForWeb(data: any): Promise<{ total: number; opinions: Opinion[] }> {
+    async getAllForWeb(data: OpinionQueryParams, subjectsToFilter: number[] | null): Promise<{ total: number; opinions: Opinion[] }> {
         const { query, params } = this.makeQuery(data);
         const page = parseInt(data.page) || 1;
         const per_page = parseInt(data.per_page) || 10;
@@ -79,9 +80,8 @@ export class OpinionRepository {
             .leftJoin('o.opinionTags', 'ot')
             .innerJoin('o.student', 's')
             .where(query, params)
+            .select(['o.id'])
             .distinct(true);
-
-        const total = await totalQuery.getCount();
 
         // Consulta paginada para obtener las opiniones
         let opinionQuery = this.opinionRepository.createQueryBuilder('o')
@@ -107,7 +107,10 @@ export class OpinionRepository {
             });
         }
 
-        const opinions = await opinionQuery.getMany();
+        const [total, opinions] = await Promise.all([
+            totalQuery.getCount(),
+            opinionQuery.getMany()
+        ]);
 
         return { total, opinions };
     }

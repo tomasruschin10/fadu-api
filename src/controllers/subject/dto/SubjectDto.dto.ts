@@ -1,7 +1,6 @@
-
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsNumber, IsOptional, IsBoolean, IsArray, ValidateNested } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Type, Expose } from 'class-transformer';
 import { Moment } from 'moment';
 import { SubjectCategory } from 'src/models/subjectCategory.entity';
 import { UserSubject } from 'src/models/userSubject.entity';
@@ -143,56 +142,74 @@ export class CreateSubjectsPayloadDto {
 
 export class SubjectResponseDto {
   @ApiProperty()
+  @Expose()
   id: number;
 
   @ApiProperty()
+  @Expose()
   name: string;
 
   @ApiProperty({ required: false })
+  @Expose()
   label?: string;
 
   @ApiProperty({ required: false })
+  @Expose()
   info?: string;
 
   @ApiProperty({ required: false })
+  @Expose()
   prefix?: string;
 
   @ApiProperty({ required: false })
+  @Expose()
   selective?: boolean;
 
   @ApiProperty({ type: [String], required: false })
+  @Expose()
   selectiveSubjects?: string[];
 
   @ApiProperty({ type: [String], required: false })
+  @Expose()
   chairs?: string[];
 
   @ApiProperty({ required: false })
+  @Expose()
   conditions?: any;
 
   @ApiProperty({ required: false })
+  @Expose()
   url?: string;
 
   @ApiProperty()
+  @Expose()
   subject_category_id: number;
 
   @ApiProperty({ required: false })
+  @Expose()
   faculty_id?: number;
 
   @ApiProperty()
+  @Expose()
   created_at: Moment;
 
   @ApiProperty({ required: false })
+  @Expose()
   updated_at?: Moment;
 
   @ApiProperty({ type: () => SubjectCategory })
+  @Expose()
   subjectCategory: SubjectCategory;
 
   @ApiProperty({ type: () => [UserSubject] })
+  @Expose()
   userSubject: UserSubject[];
 
   @ApiProperty({ type: () => [SubjectParent] })
+  @Expose()
   subjectParent: SubjectParent[];
 
   @ApiProperty({ type: () => Faculty })
+  @Expose()
   faculty: Faculty;
 }
