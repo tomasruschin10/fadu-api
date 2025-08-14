@@ -22,7 +22,7 @@ export class CareerRepository {
 
     async getAll( faculty_id ?: number): Promise<Career[] | string> {
         const query = this.careersRepository.find({
-            where: { faculty_id: faculty_id || 0 },
+            where: { faculty_id: faculty_id || null },
             relations: ['image']
         })
         return await query;
