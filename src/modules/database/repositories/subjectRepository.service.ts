@@ -35,7 +35,8 @@ export class SubjectRepository {
             .innerJoinAndSelect('s.subjectCategory', 'ss')
             .where(career ? `ss.career_id = ${career}`:'')
             .loadRelationCountAndMap("s.opinionsCount", "s.opinions")
-            .leftJoinAndSelect("s.subjectParent", "s.subjectParent")
+            .leftJoinAndSelect("s.subjectParent", "sp")
+            .leftJoinAndSelect("sp.parent", "parent")
             .orderBy('s.id', 'DESC')
             .getMany()
     }
