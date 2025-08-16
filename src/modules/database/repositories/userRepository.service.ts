@@ -117,8 +117,9 @@ export class UserRepository {
     page: string,
     per_page: string,
     search: string,
+    faculty_id: number | null,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ): Promise<{ users: User[], total: number}> {
 
     const offset = (parseInt(page) - 1) * parseInt(per_page);
@@ -136,7 +137,12 @@ export class UserRepository {
           .orWhere('u.username LIKE :search', { search: `%${search}%` });
       }));
 
-    // Añadir filtro por fecha de creación si se proporcionan ambas fechas
+    // Filtrar por faculty_id si está presente
+    if (faculty_id !== null && faculty_id !== undefined) {
+      queryBuilder.andWhere('u.faculty_id = :faculty_id', { faculty_id });
+    }
+
+    // A&ntilde;adir filtro por fecha de creaci&oacute;n si se proporcionan ambas fechas
     if (startDate && endDate) {
       const parsedStartDate = parseDate(startDate);
       const parsedEndDate = parseDate(endDate);
@@ -159,6 +165,7 @@ export class UserRepository {
     async getAllForExport(
     id: number,
     search: string,
+    faculty_id: number | null,
     startDate?: string,
     endDate?: string
   ): Promise<{ users: User[], total: number}> {
@@ -177,6 +184,11 @@ export class UserRepository {
           .orWhere('u.username LIKE :search', { search: `%${search}%` });
       }));
 
+    // Filtrar por faculty_id si está presente
+    if (faculty_id !== null && faculty_id !== undefined) {
+      queryBuilder.andWhere('u.faculty_id = :faculty_id', { faculty_id });
+    }
+
     if (startDate && endDate) {
       const parsedStartDate = parseDate(startDate);
       const parsedEndDate = parseDate(endDate);
@@ -186,7 +198,6 @@ export class UserRepository {
         endDate: parsedEndDate
       });
     }
-
 
     const [users, total] = await queryBuilder
       .orderBy("u.id", "DESC")

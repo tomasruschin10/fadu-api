@@ -21,8 +21,8 @@ export class UserService {
       private readonly userActionService: UserActionService,
     ) {}
 
-    async getAll(id: number, page: string, per_page: string, search: string, startDate?: string, endDate?: string):Promise<PaginationResponseDto<User[]>>{
-      const { users, total } = await this.userRepository.getAll(id, page, per_page, search, startDate, endDate);
+    async getAll(id: number, page: string, per_page: string, search: string, faculty_id: number | null, startDate?: string, endDate?: string):Promise<PaginationResponseDto<User[]>>{
+      const { users, total } = await this.userRepository.getAll(id, page, per_page, search, faculty_id, startDate, endDate);
       return {
         data: users,
         meta: {
@@ -36,8 +36,8 @@ export class UserService {
       }
     }
 
-    async getAllForExport(id: number, search: string, startDate?: string, endDate?: string):Promise<User[]>{
-      const { users } = await this.userRepository.getAllForExport(id, search, startDate, endDate);
+    async getAllForExport(id: number, search: string, faculty_id: number | null, startDate?: string, endDate?: string):Promise<User[]>{
+      const { users } = await this.userRepository.getAllForExport(id, search, faculty_id, startDate, endDate);
       return users;
     }
 
