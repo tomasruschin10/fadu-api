@@ -24,10 +24,10 @@ export class OpinionRepository {
 
     // proximamente mas de un tag
     //
-    async getAll(data: any): Promise<Opinion[] | any> {
+    async getAll(data: any, faculty_id: number | null): Promise<Opinion[] | any> {
         const { query, params } = this.makeQuery(data);
-    
-        let sql = await this.opinionRepository.createQueryBuilder('o')
+
+        let sqlQueryBuilder = this.opinionRepository.createQueryBuilder('o')
             .leftJoinAndSelect('o.opinionTags', 'ot')
             .innerJoinAndSelect('o.student', 's')
             .select(['o.id'])
@@ -35,26 +35,32 @@ export class OpinionRepository {
             .distinct(true)
             .orderBy('o.id', 'DESC')
             .limit(data.limit)
-            .offset(data.offset)
-            .getMany();
-    
+            .offset(data.offset);
+        
+        // Filtrar por faculty_id si está presente
+        if (faculty_id !== null && faculty_id !== undefined) {
+            sqlQueryBuilder.andWhere('s.faculty_id = :facultyId', { facultyId: faculty_id });
+        }
+        
+        let sql = await sqlQueryBuilder.getMany();
+
         if (sql.length > 0) {
             const ids = sql.map(a => a.id);
             let finalQuery = `o.id IN (:...ids)`;
             let finalParams: any = { ids };
-    
+
             if (data.career_id && data.career_id.trim() !== '') {
                 finalQuery += ` AND s.career_id = :careerId`;
                 finalParams.careerId = data.career_id;
             }
-    
+
             if (data.startDate && data.endDate) {
                 finalQuery += ` AND o.created_at BETWEEN :startDate AND :endDate`;
                 finalParams.startDate = parseDate(data.startDate);
                 finalParams.endDate = parseDate(data.endDate);
                 finalParams.endDate.setHours(23, 59, 59, 999);
             }
-    
+
             let queryBuilder = this.opinionRepository.createQueryBuilder('o')
                 .leftJoinAndSelect('o.opinionTags', 'ot')
                 .leftJoinAndSelect('ot.tag', 't')
@@ -64,13 +70,13 @@ export class OpinionRepository {
                 .where(finalQuery, finalParams)
                 .loadRelationCountAndMap("o.answersCount", "o.answers")
                 .orderBy('o.id', 'DESC');
-    
+
             return await queryBuilder.getMany();
         }
         return [];
     }
 
-    async getAllForWeb(data: OpinionQueryParams, subjectsToFilter: number[] | null): Promise<{ total: number; opinions: Opinion[] }> {
+    async getAllForWeb(data: OpinionQueryParams, subjectsToFilter: number[] | null, faculty_id: number | null): Promise<{ total: number; opinions: Opinion[] }> {
         const { query, params } = this.makeQuery(data);
         const page = parseInt(data.page) || 1;
         const per_page = parseInt(data.per_page) || 10;
@@ -96,6 +102,12 @@ export class OpinionRepository {
             .skip((page - 1) * per_page)
             .take(per_page);
 
+        // Filtrar por faculty_id si está presente
+        if (faculty_id !== null && !isNaN(faculty_id)) {
+            totalQuery.andWhere('s.faculty_id = :facultyId', { facultyId: faculty_id });
+            opinionQuery.andWhere('s.faculty_id = :facultyId', { facultyId: faculty_id });
+        }
+
         if (data.career_id && data.career_id.trim() !== '') {
             opinionQuery = opinionQuery.andWhere('s.career_id = :careerId', { careerId: data.career_id });
         }
@@ -115,35 +127,47 @@ export class OpinionRepository {
         return { total, opinions };
     }
 
-    async getAllForExport(data: any): Promise<Opinion[] | any> {
+    async getAllForExport(data: any, faculty_id: number | null): Promise<Opinion[] | any> {
         const { query, params } = this.makeQuery(data);
-    
-        let sql = await this.opinionRepository.createQueryBuilder('o')
+
+        let sqlQueryBuilder = this.opinionRepository.createQueryBuilder('o')
             .leftJoinAndSelect('o.opinionTags', 'ot')
             .innerJoinAndSelect('o.student', 's')
             .select(['o.id'])
             .where(query, params)
             .distinct(true)
-            .orderBy('o.id', 'DESC')
-            .getMany();
-    
+            .orderBy('o.id', 'DESC');
+        
+        // Filtrar por faculty_id si está presente
+        if (faculty_id !== null && !isNaN(faculty_id)) {
+            sqlQueryBuilder.andWhere('s.faculty_id = :facultyId', { facultyId: faculty_id });
+        }
+        
+        let sql = await sqlQueryBuilder.getMany();
+
         if (sql.length > 0) {
             const ids = sql.map(a => a.id);
             let finalQuery = `o.id IN (:...ids)`;
             let finalParams: any = { ids };
-    
+
             if (data.career_id && data.career_id.trim() !== '') {
                 finalQuery += ` AND s.career_id = :careerId`;
                 finalParams.careerId = data.career_id;
             }
-    
+
             if (data.startDate && data.endDate) {
                 finalQuery += ` AND o.created_at BETWEEN :startDate AND :endDate`;
                 finalParams.startDate = parseDate(data.startDate);
                 finalParams.endDate = parseDate(data.endDate);
                 finalParams.endDate.setHours(23, 59, 59, 999);
             }
-    
+
+            // Añadir filtro de facultad a la consulta final si está presente
+            if (faculty_id !== null && !isNaN(faculty_id)) {
+                finalQuery += ` AND s.faculty_id = :facultyId`;
+                finalParams.facultyId = faculty_id;
+            }
+
             let queryBuilder = this.opinionRepository.createQueryBuilder('o')
                 .leftJoinAndSelect('o.opinionTags', 'ot')
                 .leftJoinAndSelect('ot.tag', 't')
@@ -153,7 +177,7 @@ export class OpinionRepository {
                 .where(finalQuery, finalParams)
                 .loadRelationCountAndMap("o.answersCount", "o.answers")
                 .orderBy('o.id', 'DESC');
-    
+
             return await queryBuilder.getMany();
         }
         return [];

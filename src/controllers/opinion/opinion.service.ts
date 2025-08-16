@@ -78,8 +78,8 @@ export class OpinionService {
     return tag;
   }
 
-  async getAll(data) {
-    let opinions = await this.opinionRepository.getAll(data);
+  async getAll(data, faculty_id: number | null) {
+    let opinions = await this.opinionRepository.getAll(data, faculty_id);
     return opinions;
   }
 
@@ -89,7 +89,7 @@ export class OpinionService {
       const subjects = await this.subjectRepository.getManyByFaculty(+query.faculty_id);
       subjectIds = subjects.map((subject) => subject.id);
     }
-    const { total, opinions } = await this.opinionRepository.getAllForWeb(query, subjectIds || null);
+    const { total, opinions } = await this.opinionRepository.getAllForWeb(query, subjectIds || null, null);
     return {
       data: opinions.map(opinion => this.toDto(opinion)),
       meta: {
@@ -103,8 +103,8 @@ export class OpinionService {
     };
   }
 
-  async getAllForExport(data) {
-    const opinions = await this.opinionRepository.getAllForExport(data);
+  async getAllForExport(data, faculty_id: number | null) {
+    const opinions = await this.opinionRepository.getAllForExport(data, faculty_id);
     return opinions;
   }
 

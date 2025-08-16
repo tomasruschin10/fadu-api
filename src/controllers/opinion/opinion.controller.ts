@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Headers, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Headers, Query, Req } from '@nestjs/common';
 
 import { OpinionService } from './opinion.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -30,12 +30,15 @@ export class OpinionController {
   @Get('all/')
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 200, description: 'Correct', type: OpinionDto })
-  async getAll(@Query() query: {
+  async getAll(
+    @Req() req,
+    @Query() query: {
      tags: any, student_id: number, subject_id: number,
      limit: number, offset: number, search: string, career_id: number | null,
      startDate?: string, endDate?: string,
-  }) {    
-    return await this.opinionService.getAll(query);
+  }) {
+    const faculty_id = req['facultyId'];
+    return await this.opinionService.getAll(query, +faculty_id || null);
   }
 
   @Get('all/web')
@@ -48,12 +51,15 @@ export class OpinionController {
   @Get('all/export')
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 200, description: 'Correct', type: OpinionDto })
-  async getAllForExport(@Query() query: {
+  async getAllForExport(
+    @Req() req,
+    @Query() query: {
      tags: any, student_id: number, subject_id: number,
      limit: number, offset: number, search: string, career_id: number | null,
      startDate?: string, endDate?: string,
-  }) {    
-    return await this.opinionService.getAllForExport(query);
+  }) {
+    const faculty_id = req['facultyId'];
+    return await this.opinionService.getAllForExport(query, +faculty_id || null);
   }
 
 
