@@ -192,8 +192,11 @@ export class OfferRepository {
           .leftJoinAndSelect('o.images', 'oi')
           .leftJoinAndSelect('o.partner', 'op')
           .leftJoinAndSelect('o.career', 'os')
-          .where('o.offer_category_id NOT IN (:...categories)', { categories: [1, 2] })
-          .andWhere('o.faculty_id = :facultyId', { facultyId: faculty_id });
+          .where('o.offer_category_id NOT IN (:...categories)', { categories: [1, 2] });
+
+        if (faculty_id) {
+          queryBuilder.andWhere('o.faculty_id = :facultyId', { facultyId: faculty_id });
+        }
       
         if (search) {
           const searchQuery = search.trim();
