@@ -9,6 +9,6 @@ import { CareerService } from '../career/career.service';
     controllers: [OfferCategoryController],
     imports: [PassportModule,
          SharedModule],
-    providers: [OfferCategoryService, CareerService],
+    providers: [OfferCategoryService],
 })
 export class OfferCategoryModule {}
