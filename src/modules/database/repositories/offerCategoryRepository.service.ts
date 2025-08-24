@@ -50,7 +50,8 @@ export class OfferCategoryRepository {
 
     async getAll(
       career_id: number,
-      search: string
+      search: string,
+      faculty_id: number | null,
     ): Promise<OfferCategory[] | string> {
       // Inicializar el constructor de consultas
       const queryBuilder = this.offerCategorysRepository
@@ -67,6 +68,10 @@ export class OfferCategoryRepository {
       // Filtrar por career_id si se proporciona
       if (career_id) {
         queryBuilder.andWhere("(oo.career_id = :career_id OR oo.career_id IS NULL)", { career_id });
+      }
+
+      if (faculty_id) {
+        queryBuilder.andWhere("o.faculty_id = :faculty_id", { faculty_id });
       }
 
     

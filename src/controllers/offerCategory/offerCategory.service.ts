@@ -1,10 +1,12 @@
 import { HttpStatus, Injectable, HttpException, BadRequestException } from '@nestjs/common';
 import { OfferCategoryRepository } from '../../modules/database/repositories/offerCategoryRepository.service';
+import { CareerService } from '../career/career.service';
 @Injectable()
 export class OfferCategoryService {
 
     constructor(
-        private readonly offerCategoryRepository: OfferCategoryRepository
+        private readonly offerCategoryRepository: OfferCategoryRepository,
+        private careerService: CareerService
     ) {}
 
     async create(request: any){
@@ -16,7 +18,8 @@ export class OfferCategoryService {
    }
 
    async getAll(career_id, search){
-      const offerCategorys = await this.offerCategoryRepository.getAll(career_id, search)
+      const career = await this.careerService.getById(career_id)
+      const offerCategorys = await this.offerCategoryRepository.getAll(career_id, search, career.faculty_id)
       return offerCategorys;
    }
 
