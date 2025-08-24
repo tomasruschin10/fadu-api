@@ -25,8 +25,8 @@ export class NoticeService {
       return await this.noticeRepository.getById(notice.id);
    }
 
-   async getAll(active) {
-      const notices = await this.noticeRepository.getAll(active)
+   async getAll(active, faculty_id: number | null) {
+      const notices = await this.noticeRepository.getAll(active, faculty_id)
       return notices;
    }
 
