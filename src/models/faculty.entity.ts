@@ -11,6 +11,7 @@ import { Thread } from './thread.entity';
 import { Post } from './post.entity';
 import { Subject } from './subject.entity';
 import { SubjectCategory } from './subjectCategory.entity';
+import { Notice } from './notice.entity';
 
 @Entity({ name: 'faculties' })
 export class Faculty {
@@ -69,5 +70,8 @@ export class Faculty {
 
   @OneToMany(() => SubjectCategory, subjectCategory => subjectCategory.faculty)
   subjectsCategories: SubjectCategory[];
+
+  @OneToMany(() => Notice, notice => notice.faculty)
+  notices: Notice[];
 
 }
