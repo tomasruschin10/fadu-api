@@ -1,4 +1,4 @@
-import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Query} from '@nestjs/common';
+import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Query, Req} from '@nestjs/common';
 
 import { AdvertisementService } from './advertisement.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -31,9 +31,10 @@ export class AdvertisementController {
     @Get('all/:active?')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: advertisementDto})
-    async getAll(@Param('active') active: string, @Query('key') key: string, @Query('career_id') career_id: string) {
+    async getAll(@Param('active') active: string, @Query('key') key: string, @Query('career_id') career_id: string, @Req() req) {
       if (key) return await this.advertisementService.getByKey(key, career_id);
-      return await this.advertisementService.getAll(active);
+      const faculty_id = req['facultyId'];
+      return await this.advertisementService.getAll(active, faculty_id);
     }
 
     
