@@ -1,4 +1,4 @@
-import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile} from '@nestjs/common';
+import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, Req} from '@nestjs/common';
 
 import { NoticeService } from './notice.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -35,8 +35,9 @@ export class NoticeController {
     @Get('all/:active?')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: noticeDto})
-    async getAll(@Param('active') active: string) {
-      return await this.noticeService.getAll(active);
+    async getAll(@Param('active') active: string, @Req() req) {
+      const faculty_id = req['facultyId'];
+      return await this.noticeService.getAll(active, faculty_id || null);
     }
 
     

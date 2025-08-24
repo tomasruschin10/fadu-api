@@ -28,6 +28,9 @@ export class Notice {
   @Column({type: 'datetime'})
   date_end: Date;
 
+  @Column({nullable:true, default: null, type: 'int'})
+  faculty_id: number | null;
+
   @CreateDateColumn({type: "timestamp"})
   created_at: Moment
 
