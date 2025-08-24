@@ -133,8 +133,8 @@ export class OfferService {
     const offers = await this.offerRepository.getAdminWorkOffers(search);
     return offers;
   }
-  async getAdminAll(search) {
-    const offers = await this.offerRepository.getAdminAll(search);
+  async getAdminAll(search, faculty_id: number | null) {
+    const offers = await this.offerRepository.getAdminAll(search, faculty_id);
     return offers;
   }
   async deleteFirebase(image_id) {

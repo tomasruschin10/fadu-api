@@ -186,13 +186,14 @@ export class OfferRepository {
         }
       }
 
-      async getAdminAll(search: string): Promise<Offer[] | string> {
+      async getAdminAll(search: string, faculty_id: null | number): Promise<Offer[] | string> {
         const queryBuilder = this.offersRepository.createQueryBuilder('o')
           .innerJoinAndSelect('o.offerCategory', 'oo')
           .leftJoinAndSelect('o.images', 'oi')
           .leftJoinAndSelect('o.partner', 'op')
           .leftJoinAndSelect('o.career', 'os')
-          .where('o.offer_category_id NOT IN (:...categories)', { categories: [1, 2] });
+          .where('o.offer_category_id NOT IN (:...categories)', { categories: [1, 2] })
+          .andWhere('o.faculty_id = :facultyId', { facultyId: faculty_id });
       
         if (search) {
           const searchQuery = search.trim();
