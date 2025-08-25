@@ -323,13 +323,13 @@ export class UserRepository {
       .getMany();
   }
 
-  async getOpinionPoints(id: number) :  Promise<number> {
+  async getOpinionPoints(userId: number) :  Promise<number> {
     const cutoffDate = moment('2025-05-01').toDate();
     const user = await this.usersRepository.createQueryBuilder('user')
       .leftJoinAndSelect('user.opinions', 'opinion', 'opinion.created_at < :cutoffDate', { cutoffDate })
       .leftJoinAndSelect('user.rewardRequests', 'rewardRequest', 'rewardRequest.status <> :status', { status: RewardsRequestStatus.REJECTED })
       .leftJoinAndSelect('user.referralHistory', 'referralHistory', 'referralHistory.created_at < :cutoffDate', { cutoffDate })
-      .where('user.id = :id', { id })
+      .where('user.id = :id', { userId })
       .getOne();
 
     if(!user) throw new HttpException('error! record not found',HttpStatus.NOT_FOUND);
@@ -342,7 +342,7 @@ export class UserRepository {
 
     const pointsFromReferrals = user.referralHistory ? user.referralHistory.length * UsersPoints.DEFAULT : 0;
 
-    const actionsByUser = await this.userActionRepository.find({ where: { user_id: id } });
+    const actionsByUser = await this.userActionRepository.find({ where: { user_id: userId } });
     const pointsFromActions = actionsByUser.reduce((acc, curr) => acc + curr.points_earned, 0);
 
     const total = ( pointsFromReferrals + opinionsToPoints + pointsFromActions) - pointsToBeDeducted;

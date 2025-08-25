@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { rewardCreateDto } from './dto/create-reward.dto';
 import { RewardsService } from './rewards.service';
@@ -23,14 +23,18 @@ export class RewardsController {
       @Query('orderBy') order_by: string = 'id',
       @Query('orderDirection') order_direction: 'ASC' | 'DESC' = 'ASC',
 
-      @Query('search') search: string = ''
+      @Query('search') search: string = '',
+
+      @Req() req
     ) {
+      const faculty_id = req['facultyId'];
       const rewards = await this.rewardsService.getAll(
         page,
         per_page,
         order_by,
         order_direction,
-        search
+        search,
+        faculty_id || null
       )
 
       return rewards;
