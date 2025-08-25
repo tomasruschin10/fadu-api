@@ -21,8 +21,8 @@ export class RewardsRequestsService {
     private readonly userService: UserService,
   ) { }
 
-  async findAll( page: string, per_page: string, status: string, startDate?: string, endDate?: string) {
-    return this.rewardsRequestsRepository.getAll( page, per_page, status, startDate, endDate);
+  async findAll( page: string, per_page: string, status: string, faculty_id: number | null, startDate?: string, endDate?: string) {
+    return this.rewardsRequestsRepository.getAll( page, per_page, faculty_id, status, startDate, endDate);
   }
 
   async findAllForExport(status: string, startDate?:string, endDate?: string) {
