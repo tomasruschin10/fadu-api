@@ -4,6 +4,7 @@ import { Offer } from './offer.entity';
 import { Advertisement } from './advertisement.entity';
 import { RewardRequest } from './rewards-requests.entity';
 import { RewardsRequestStatus } from '@/controllers/rewards-requests/enum/status.enum';
+import { Faculty } from './faculty.entity';
 
 @Entity({ name: 'rewards' })
 export class Reward {
@@ -22,6 +23,9 @@ export class Reward {
 
     @Column({ nullable: true, default: null })
     amount: number
+
+    @Column({nullable:true, default: null, type: 'int'})
+    faculty_id: number | null;
 
     @CreateDateColumn({ type: "timestamp" })
     created_at: Moment
@@ -43,4 +47,11 @@ export class Reward {
 
       return this.amount - notApprovedRequestsAmount.length;
     }
+
+    @ManyToOne(() => Faculty, faculty => faculty.rewards, { nullable: true })
+    @JoinColumn({
+        name: 'faculty_id',
+        referencedColumnName: 'id'
+    })
+    faculty: Faculty;
 }
