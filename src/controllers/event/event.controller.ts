@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards, Request, Put, Param, Delete, Get, Query } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards, Request, Put, Param, Delete, Get, Query, Req } from '@nestjs/common';
 import { ApiResponse, ApiTags, ApiQuery, ApiParam } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
@@ -18,9 +18,11 @@ export class EventsController {
     @ApiQuery({ name: 'per_page', required: false, type: Number })
     async getAll(
         @Query('page') page: string = "1",
-        @Query('per_page') per_page: string = "10"
+        @Query('per_page') per_page: string = "10",
+        @Req() req
     ): Promise<PaginationResponseDto> {
-        return await this.eventsService.getAllEvents(page, per_page);
+        const faculty_id = req['facultyId'];
+        return await this.eventsService.getAllEvents(page, per_page, faculty_id || null);
     }
 
     @Get(':id')
@@ -32,7 +34,9 @@ export class EventsController {
 
     @Post('create')
     @ApiResponse({ status: 201, description: 'Created', type: EventResponseDto })
-    async createEvent(@Body() eventData: PayloadEvent): Promise<EventResponseDto> {
+    async createEvent(@Body() eventData: PayloadEvent, @Req() req): Promise<EventResponseDto> {
+        const faculty_id = req['facultyId'];
+        eventData.faculty_id = faculty_id;
         return await this.eventsService.createEvent(eventData);
     }
 
@@ -70,9 +74,11 @@ export class EventsController {
     @ApiQuery({ name: 'limit', required: false, type: Number })
     async getUpcomingEvents(
         @Param('careerId') careerId: number,
-        @Query('limit') limit: number = 5
+        @Query('limit') limit: number = 5,
+        @Req() req
     ): Promise<EventResponseDto[]> {
-        return await this.eventsService.getUpcomingEvents(limit, careerId);
+        const faculty_id = req['facultyId'];
+        return await this.eventsService.getUpcomingEvents(limit, careerId, faculty_id || null);
     }
 }
 
