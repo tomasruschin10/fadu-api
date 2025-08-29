@@ -28,9 +28,9 @@ export class ThreadService {
     this.logger.error(`[${method}] ${message}`, error, data);
   }
 
-  async getAllThreads(page: string, per_page: string, showUnpublished:boolean): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
+  async getAllThreads(page: string, per_page: string, showUnpublished:boolean, faculty_id: number | null): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
     try {
-      const result = await this.threadRepository.getAllThreads(page, per_page, showUnpublished);
+      const result = await this.threadRepository.getAllThreads(page, per_page, showUnpublished, faculty_id);
       this.logInfo('getAllThreads', `Threads retrieved successfully`, result);
       return result;
     } catch (error) {
@@ -42,7 +42,11 @@ export class ThreadService {
   async getAllThreadsForUser(page:string, per_page: string, user_id: number): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
     try {
       const carrer_id = await this.getCareerUser(user_id);
-      const result = await this.threadRepository.getAllThreadsForUser(page, per_page, carrer_id);
+      if (!carrer_id) {
+        throw new NotFoundException('Invalid career user');
+      }
+      const career = await this.careerRespository.getById(carrer_id);
+      const result = await this.threadRepository.getAllThreadsForUser(page, per_page, carrer_id, career.faculty_id);
       this.logInfo('getAllThreadsForUser', `Threads retrieved successfully for user: ${user_id}`, result);
       return result;
     } catch (error) {

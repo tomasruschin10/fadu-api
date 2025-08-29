@@ -8,6 +8,7 @@ import { plainToClass } from 'class-transformer';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 import { ImageRepository } from 'src/modules/database/repositories/imageRepository.service';
 import { UserActionService } from '../userAction/userAction.service';
+import { ThreadRepository } from '@/modules/database/repositories/threadRepository.service';
 
 @Injectable()
 export class PostService {
@@ -18,7 +19,7 @@ export class PostService {
     private readonly userRepository: UserRepository,
     private readonly imageRepository: ImageRepository,
     private readonly userActionService: UserActionService,
-    
+    private readonly threadRepository: ThreadRepository,
   ) {}
 
   private logInfo(method: string, message: string, data?: any) {
@@ -46,6 +47,8 @@ export class PostService {
       } else {
         postData.image_id = null;
       }
+      const Thread = await this.threadRepository.getById(postData.thread_id);
+      postData.faculty_id = Thread.faculty_id;
       const newPost = await this.postRepository.create(postData);
       await this.userActionService.checkAndCreateAction('PARTICIPATE_FORUM', postData.user_id);
       this.logInfo('createPost', 'Post created successfully', newPost);
@@ -56,9 +59,9 @@ export class PostService {
     }
   }
 
-  async getAllPosts(page:string, per_page:string, showDeleted:boolean, showUnpublished: boolean): Promise<PaginationResponseDto<PostResponseDto[]>> {
+  async getAllPosts(page:string, per_page:string, showDeleted:boolean, showUnpublished: boolean, faculty_id: number | null): Promise<PaginationResponseDto<PostResponseDto[]>> {
     try {
-      const posts = await this.postRepository.getAll(page, per_page, showDeleted, showUnpublished);
+      const posts = await this.postRepository.getAll(page, per_page, showDeleted, showUnpublished, faculty_id);
       this.logInfo('getAllPosts', `Retrieved ${posts.data.length} posts`);
       return posts;
     } catch (error) {
@@ -177,7 +180,8 @@ export class PostService {
   async getRecentPosts(limit: number = 10, userId: number): Promise<PostResponseDto[]> {
     try {
       const career_id = await this.getCareerUser(userId);
-      const recentPosts = await this.postRepository.getRecentPosts(limit, career_id);
+      const career = await this.threadRepository.getById(career_id);
+      const recentPosts = await this.postRepository.getRecentPosts(limit, career_id, career.faculty_id);
       this.logInfo('getRecentPosts', `Retrieved ${recentPosts.length} recent posts`);
       const postWithcounters = await this.addCountersToPosts(recentPosts);
       return postWithcounters.map(post => this.toResponseDto(post));
@@ -198,9 +202,9 @@ export class PostService {
     }
   }
 
-  async searchPosts(searchTerm: string): Promise<PostResponseDto[]> {
+  async searchPosts(searchTerm: string, faculty_id: number | null): Promise<PostResponseDto[]> {
     try {
-      const searchResults = await this.postRepository.searchPosts(searchTerm);
+      const searchResults = await this.postRepository.searchPosts(searchTerm, faculty_id);
       this.logInfo('searchPosts', `Found ${searchResults.length} posts matching search term: ${searchTerm}`);
       return searchResults.map(post => this.toResponseDto(post));
     } catch (error) {
