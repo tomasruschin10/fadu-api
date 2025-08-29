@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Delete, Put, HttpCode, HttpStatus, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Put, HttpCode, HttpStatus, Query, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UserActionService } from './userAction.service';
 import { UserActionResponseDto } from './dto/userAction.dto';
@@ -22,22 +22,26 @@ export class UserActionController {
   @ApiOperation({ summary: 'Get all user actions' })
   @ApiResponse({ status: 200, description: 'Return all user actions.', type: [UserActionResponseDto] })
   async findAll(
+    @Req() req,
     @Query('page') page = 1,
     @Query('limit') limit = 10,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
   ): Promise<PaginationResponseDto<UserActionResponseDto[]>> {
-    return await this.userActionService.findAll(+page, +limit, startDate, endDate);
+    const faculty_id = req['facultyId'];
+    return await this.userActionService.findAll(+page, +limit, faculty_id || null, startDate, endDate);
   }
 
   @Get('all/export')
   @ApiOperation({ summary: 'Get all user actions' })
   @ApiResponse({ status: 200, description: 'Return all user actions for export.', type: [UserActionResponseDto] })
   async findForExport(
+    @Req() req,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
   ): Promise<UserActionResponseDto[]> {
-    return await this.userActionService.findForExport(startDate, endDate);
+    const faculty_id = req['facultyId'];
+    return await this.userActionService.findForExport(faculty_id, startDate, endDate);
   }
 
   @Get(':id')
