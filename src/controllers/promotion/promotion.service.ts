@@ -29,8 +29,8 @@ export class PromotionService {
         return this.toResponseDto(promotion);
     }
 
-    async getAll(): Promise<ResponsePromotionDto[]> {
-        const promotions = await this.promotionRepository.findAll()
+    async getAll(faculty_id: number | null): Promise<ResponsePromotionDto[]> {
+        const promotions = await this.promotionRepository.findAll(faculty_id)
         return promotions.map(promotion => this.toResponseDto(promotion));
     }
 
@@ -73,8 +73,8 @@ export class PromotionService {
         return promotions.map(promotion => this.toResponseDto(promotion));
     }
 
-    async getActivePromotions(): Promise<ResponsePromotionDto[]> {
-      const promotions = await this.promotionRepository.findActive()
+    async getActivePromotions(faculty_id: number | null): Promise<ResponsePromotionDto[]> {
+      const promotions = await this.promotionRepository.findActive(faculty_id)
       return promotions.map(promotion => this.toResponseDto(promotion));
     }
 

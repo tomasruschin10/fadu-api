@@ -85,6 +85,13 @@ export class CreatePromotionDto {
     })
     @IsBoolean()
     is_featured?: boolean;
+
+    @ApiProperty({ description: 'The ID of the faculty associated with the promotion', required: false })
+    @IsOptional()
+    @Expose()
+    @Type(() => Number)
+    @IsNumber()
+    faculty_id?: number;
 }
 
 export class UpdatePromotionDto {
