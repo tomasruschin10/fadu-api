@@ -11,9 +11,13 @@ export class ModalRepository {
     private modalRepository: Repository<Modal>,
   ) {}
 
-  async findAll(): Promise<Modal[]> {
+  async findAll(faculty_id: number | null): Promise<Modal[]> {
     return this.modalRepository.find({
       relations: ['image', 'career'],
+      where: { faculty_id: faculty_id || null },
+      order: {
+        id: 'DESC'
+      }
     });
   }
 
@@ -42,20 +46,22 @@ export class ModalRepository {
     }
   }
 
-  async getActiveModals(careerId: number | null, currentDate: Date = new Date()): Promise<Modal[]> {
+  async getActiveModals(careerId: number | null, faculty_id: number | null, currentDate: Date = new Date()): Promise<Modal[]> {
     return this.modalRepository.find({
       where: [
         {
           is_active: true,
           date_start: LessThanOrEqual(currentDate),
           date_end: MoreThanOrEqual(currentDate),
-          career_id: IsNull()
+          career_id: IsNull(),
+          faculty_id: faculty_id
         },
         {
           is_active: true,
           date_start: LessThanOrEqual(currentDate),
           date_end: MoreThanOrEqual(currentDate),
-          career_id: careerId
+          career_id: careerId,
+          faculty_id: faculty_id
         }
       ],
       relations: ['image', 'career'],
