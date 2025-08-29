@@ -62,8 +62,8 @@ export class UserActionService {
     return this.toResponseDto(userAction);
   }
 
-  async findAll(page: number, limit: number, startDate?: string, endDate?: string): Promise<PaginationResponseDto<UserActionResponseDto[]>> {
-    const { actions, total } = await this.userActionRepository.findAll(page, limit, startDate, endDate);
+  async findAll(page: number, limit: number, faculty_id: number | null, startDate?: string, endDate?: string): Promise<PaginationResponseDto<UserActionResponseDto[]>> {
+    const { actions, total } = await this.userActionRepository.findAll(page, limit, faculty_id, startDate, endDate);
     const responseDtos = actions.map(action => this.toResponseDto(action));
     return {
       data: responseDtos,
@@ -78,8 +78,8 @@ export class UserActionService {
     };
   }
 
-  async findForExport(startDate?: string, endDate?: string): Promise<UserActionResponseDto[]> {
-    const userActions = await this.userActionRepository.findAllForExport(startDate, endDate);
+  async findForExport(faculty_id: number | null, startDate?: string, endDate?: string): Promise<UserActionResponseDto[]> {
+    const userActions = await this.userActionRepository.findAllForExport(faculty_id, startDate, endDate);
     return userActions.map(userAction => this.toResponseDto(userAction));
   }
 
