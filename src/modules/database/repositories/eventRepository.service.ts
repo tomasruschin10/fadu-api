@@ -22,6 +22,7 @@ export class EventRepository {
   async getAllEvents(
       page: string,
       per_page: string,
+      faculty_id: number | null,
       career_id?: number,
   ): Promise<PaginationResponseDto> {
       const offset = (parseInt(page) - 1) * parseInt(per_page);
@@ -39,6 +40,11 @@ export class EventRepository {
           filtersValues['careerId'] = career_id;
 
           query.where(filtersQueries.join(' AND '), filtersValues)
+      }
+
+      if (faculty_id) {
+          filtersQueries.push('e.faculty_id = :facultyId')
+          filtersValues['facultyId'] = faculty_id;
       }
 
       const queryResult = await query.getMany();
@@ -123,12 +129,12 @@ export class EventRepository {
     return plainToInstance(EventResponseDto, events);
   }
 
-  async getUpcomingEvents(limit: number = 5, career_id: number): Promise<EventResponseDto[]> {
+  async getUpcomingEvents(limit: number = 5, career_id: number, faculty_id: number | null): Promise<EventResponseDto[]> {
     const currentDateBuenosAires = moment().tz('America/Argentina/Buenos_Aires').toDate();
     const events = await this.eventRepository.find({
       where: [
-        { date: MoreThanOrEqual(currentDateBuenosAires), career: { id: career_id } },
-        { date: MoreThanOrEqual(currentDateBuenosAires), career: null }
+        { date: MoreThanOrEqual(currentDateBuenosAires), career: { id: career_id }, faculty_id: faculty_id },
+        { date: MoreThanOrEqual(currentDateBuenosAires), career: null, faculty_id: faculty_id  },
       ],
       take: limit,
       order: { date: 'ASC' },

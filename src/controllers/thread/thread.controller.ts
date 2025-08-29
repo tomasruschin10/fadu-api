@@ -22,11 +22,13 @@ export class ThreadController {
   @ApiOperation({ summary: 'Get all threads' })
   @ApiResponse({ status: 200, description: 'Return all threads.', type: PaginationResponseDto })
   async getAllThreads(
+    @Req() req,
     @Query('page') page: string = '1',
     @Query('per_page') per_page: string = '10',
     @Query('showUnpublished', ParseBoolPipe) showUnpublished: boolean = false,
   ): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
-    return this.threadService.getAllThreads(page, per_page, showUnpublished);
+    const faculty_id = req['facultyId'];
+    return this.threadService.getAllThreads(page, per_page, showUnpublished, faculty_id || null);
   }
 
   @Get('user')
@@ -57,6 +59,8 @@ export class ThreadController {
   async createThread(@Body() threadData: PayloadThread, @Req() req, @UploadedFile() file: Express.Multer.File): Promise<ThreadResponseDto> {
     threadData.user_id = req.user.userId;
     const fileUploaded = await this.uploadFile(file)
+    const faculty_id = req['facultyId'];
+    threadData.faculty_id = faculty_id || null;
     return this.threadService.createThread(threadData, fileUploaded);
   }
 

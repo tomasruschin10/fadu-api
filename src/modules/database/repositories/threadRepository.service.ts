@@ -24,6 +24,7 @@ export class ThreadRepository {
         page: string,
         per_page: string,
         showUnpublished: boolean = false,
+        faculty_id: number | null,
     ): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
         const offset = (parseInt(page) - 1) * parseInt(per_page);
         const query = this.threadRepository.createQueryBuilder('t')
@@ -41,6 +42,11 @@ export class ThreadRepository {
         if (!showUnpublished) {
             filtersQueries.push('t.is_published = :isPublished');
             filtersValues['isPublished'] = true;
+        }
+
+        if (faculty_id) {
+            filtersQueries.push('t.faculty_id = :faculty_id OR t.faculty_id IS NULL');
+            filtersValues['faculty_id'] = faculty_id;
         }
 
         if (filtersQueries.length > 0) {
@@ -65,6 +71,7 @@ export class ThreadRepository {
         page: string,
         per_page: string,
         career_id: number,
+        faculty_id: number | null,
     ): Promise<PaginationResponseDto<ThreadResponseDto[]>> {
         const offset = (parseInt(page) - 1) * parseInt(per_page);
         const query = this.threadRepository.createQueryBuilder('t')
@@ -84,6 +91,11 @@ export class ThreadRepository {
 
         filtersQueries.push('t.career_id = :career_id OR t.career_id IS NULL');
         filtersValues['career_id'] = career_id;
+
+        if (faculty_id) {
+            filtersQueries.push('t.faculty_id = :faculty_id');
+            filtersValues['faculty_id'] = faculty_id;
+        }
 
         if (filtersQueries.length > 0) {
             query.where(filtersQueries.join(' AND '), filtersValues);

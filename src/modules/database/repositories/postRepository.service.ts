@@ -29,6 +29,7 @@ export class PostRepository {
         per_page: string,
         showDeleted: boolean = false,
         showUnpublished: boolean = false,
+        faculty_id: number | null,
     ): Promise<PaginationResponseDto<PostResponseDto[]>> {
         const offset = (parseInt(page) - 1) * parseInt(per_page);
         const query = this.postRepository.createQueryBuilder('t')
@@ -51,6 +52,11 @@ export class PostRepository {
         if (!showUnpublished) {
             filtersQueries.push('t.is_published = :isPublished');
             filtersValues['isPublished'] = true;
+        }
+
+        if (faculty_id) {
+            filtersQueries.push('t.faculty_id = :facultyId')
+            filtersValues['facultyId'] = faculty_id;
         }
 
         if (filtersQueries.length > 0) {
@@ -153,8 +159,8 @@ export class PostRepository {
         await this.postRepository.update(id, { last_activity_at: new Date() });
     }
 
-    async getRecentPosts(limit: number = 10, career_id: number | null): Promise<Post[]> {
-        return await this.postRepository.createQueryBuilder('post')
+    async getRecentPosts(limit: number = 10, career_id: number | null, faculty_id: number | null): Promise<Post[]> {
+        const query = this.postRepository.createQueryBuilder('post')
             .leftJoinAndSelect('post.user', 'user')
             .leftJoinAndSelect('post.thread', 'thread')
             .leftJoinAndSelect('post.comments', 'comments')
@@ -168,8 +174,13 @@ export class PostRepository {
             }))
             .andWhere('thread.is_published = :isPublished', { isPublished: true })
             .orderBy('post.created_at', 'DESC')
-            .take(limit)
-            .getMany();
+            .take(limit);
+        
+        if (faculty_id) {
+            query.andWhere('post.faculty_id = :faculty_id', { faculty_id });
+        }
+        
+        return await query.getMany();
     }
 
     async countPostsByThreadId(threadId: number): Promise<number> {
@@ -178,16 +189,21 @@ export class PostRepository {
         });
     }
 
-    async searchPosts(searchTerm: string): Promise<Post[]> {
-        return await this.postRepository.createQueryBuilder('post')
+    async searchPosts(searchTerm: string, faculty_id: number | null): Promise<Post[]> {
+        const query = this.postRepository.createQueryBuilder('post')
             .where('post.is_deleted = :isDeleted', { isDeleted: false })
             .andWhere('(post.title LIKE :searchTerm OR post.content LIKE :searchTerm)', { searchTerm: `%${searchTerm}%` })
             .andHaving('post.is_published = :isPublished', { isPublished: true })
             .leftJoinAndSelect('post.user', 'user')
             .leftJoinAndSelect('post.thread', 'thread')
             .leftJoinAndSelect('post.image', 'image')
-            .orderBy('post.last_activity_at', 'DESC')
-            .getMany();
+            .orderBy('post.last_activity_at', 'DESC');
+
+        if (faculty_id) {
+            query.andWhere('post.faculty_id = :faculty_id', { faculty_id });
+        }
+
+        return await query.getMany();
     }
 
     async getCountsCommentsAndVotes(post: Post) {
