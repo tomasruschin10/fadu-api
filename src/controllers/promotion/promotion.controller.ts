@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, HttpStatus, HttpException, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, HttpStatus, HttpException, UseInterceptors, UploadedFile, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { PromotionService } from './promotion.service';
 import { Promotion } from '../../models/promotion.entity';
@@ -21,16 +21,19 @@ export class PromotionController {
   @ApiOperation({ summary: 'Create a new promotion' })
   @ApiResponse({ status: 201, description: 'The promotion has been successfully created.', type: Promotion })
   @UseInterceptors(FileInterceptor('image'))
-  async create(@Body() createPromotionDto: CreatePromotionDto, @UploadedFile() file: Express.Multer.File): Promise<ResponsePromotionDto> {
+  async create(@Body() createPromotionDto: CreatePromotionDto, @UploadedFile() file: Express.Multer.File, @Req() req): Promise<ResponsePromotionDto> {
     const fileUploaded = await this.uploadFile(file)
+    const faculty_id = req['facultyId'];
+    createPromotionDto.faculty_id = faculty_id || null;
     return this.promotionService.create(createPromotionDto, fileUploaded);
   }
 
   @Get('all')
   @ApiOperation({ summary: 'Get all promotions' })
   @ApiResponse({ status: 200, description: 'Return all promotions.', type: [Promotion] })
-  async findAll(): Promise<ResponsePromotionDto[]> {
-    return this.promotionService.getAll();
+  async findAll(@Req() req): Promise<ResponsePromotionDto[]> {
+    const faculty_id = req['facultyId'];
+    return this.promotionService.getAll(faculty_id || null);
   }
 
   @Get('featured')
@@ -43,8 +46,9 @@ export class PromotionController {
   @Get('active')
   @ApiOperation({ summary: 'Get active promotions' })
   @ApiResponse({ status: 200, description: 'Return active promotions.', type: [Promotion] })
-  async getActive(): Promise<ResponsePromotionDto[]> {
-    return this.promotionService.getActivePromotions();
+  async getActive(@Req() req): Promise<ResponsePromotionDto[]> {
+    const faculty_id = req['facultyId'];
+    return this.promotionService.getActivePromotions(faculty_id || null);
   }
 
   @Get(':id')
