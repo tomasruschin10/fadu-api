@@ -71,7 +71,7 @@ export class OfferCategoryRepository {
       }
 
       if (faculty_id) {
-        queryBuilder.andWhere("o.faculty_id = :faculty_id", { faculty_id });
+        queryBuilder.andWhere("oo.faculty_id = :faculty_id", { faculty_id });
       }
 
     
