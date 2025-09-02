@@ -89,7 +89,8 @@ export class OpinionService {
       const subjects = await this.subjectRepository.getManyByFaculty(+query.faculty_id);
       subjectIds = subjects.map((subject) => subject.id);
     }
-    const { total, opinions } = await this.opinionRepository.getAllForWeb(query, subjectIds || null, null);
+    const facultadId = query.faculty_id || null;
+    const { total, opinions } = await this.opinionRepository.getAllForWeb(query, subjectIds || null, facultadId ? +facultadId : null);
     return {
       data: opinions.map(opinion => this.toDto(opinion)),
       meta: {
