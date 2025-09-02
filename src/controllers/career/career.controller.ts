@@ -50,10 +50,11 @@ export class CareerController {
     @Get('all/web')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: careerDto})
-    async getAllForWeb(@Res() res) {
+    async getAllForWeb(@Res() res, @Req() req) {
 
       try {
-        const careers = await this.careerService.getAll();
+        const faculty_id = req['facultyId'];
+        const careers = await this.careerService.getAll(faculty_id || null);
         return res.json(careers);
 
       } catch (error) {
