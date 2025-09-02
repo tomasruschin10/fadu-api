@@ -1,5 +1,4 @@
-import { Body, Controller, Post, UseGuards, Request, Put, Param, Delete, Get, Query } from '@nestjs/common';
-import { Request as Req } from 'express'
+import { Body, Controller, Post, UseGuards, Request, Put, Param, Delete, Get, Query, Req } from '@nestjs/common';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { createDto, rewardRequestCreateDto, rewardRequestUpdateDto } from './dto/createRewardRequest.dto';
@@ -18,13 +17,15 @@ export class RewardsRequestsController {
     @Get('')
     @ApiResponse({ status: 200, description: 'Correct', type: PaginationResponseDto })
     async getAll(
+      @Req() req,
       @Query('status') status?: string,
       @Query('page') page: string = "1",
       @Query('per_page') per_page: string = "10",
       @Query('startDate') startDate?: string,
       @Query('endDate') endDate?: string
     ) {
-      return await this.rewardsRequestsService.findAll( page, per_page, status, startDate, endDate );
+      const faculty_id = req['facultyId'];
+      return await this.rewardsRequestsService.findAll( page, per_page, status, faculty_id, startDate, endDate );
     }
 
     @Get('export')

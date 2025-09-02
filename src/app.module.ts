@@ -1,4 +1,4 @@
-import {HttpModule, Module} from '@nestjs/common';
+import {HttpModule, MiddlewareConsumer, Module} from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { WinstonModule,winstonConsoleFormat } from '@payk/nestjs-winston';
@@ -12,6 +12,7 @@ import { controllers } from './modules/shared/providers/controllers.providers';
 import { APP_GUARD } from '@nestjs/core';
 import { FirestorageModule } from './controllers/firestorage/firestorage.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { FacultyFilterMiddleware } from './middlewares/faculty-filter.middleware';
 
 @Module({
   imports: [
@@ -65,6 +66,12 @@ import { ScheduleModule } from '@nestjs/schedule';
 })
 export class AppModule {
   constructor(private connection: Connection) {
+  }
+
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(FacultyFilterMiddleware)
+      .forRoutes('*'); // Aplica el middleware a todas las rutas
   }
 
 }

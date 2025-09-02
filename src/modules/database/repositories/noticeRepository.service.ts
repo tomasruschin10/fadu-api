@@ -20,13 +20,18 @@ export class NoticeRepository {
         return notice
     }
 
-    async getAll(active): Promise<Notice[] | string> {
+    async getAll(active, faculty_id: null | number): Promise<Notice[] | string> {
         let date = new Date(Date.now()).toISOString()
-        return await this.noticesRepository.createQueryBuilder('n')
+        const query = this.noticesRepository.createQueryBuilder('n')
             .innerJoinAndSelect('n.image', 'ni')
             .where(active && active == 'active' ? `n.date_start <= '${date}' && n.date_end >= '${date}'`:'')
             .orderBy('n.id', 'DESC')
-            .getMany()
+        
+        if (faculty_id) {
+            query.andWhere('n.faculty_id = :faculty_id', { faculty_id });
+        }
+
+        return await query.getMany();
     }
 
 

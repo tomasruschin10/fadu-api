@@ -117,8 +117,9 @@ export class UserRepository {
     page: string,
     per_page: string,
     search: string,
+    faculty_id: number | null,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ): Promise<{ users: User[], total: number}> {
 
     const offset = (parseInt(page) - 1) * parseInt(per_page);
@@ -136,7 +137,12 @@ export class UserRepository {
           .orWhere('u.username LIKE :search', { search: `%${search}%` });
       }));
 
-    // Añadir filtro por fecha de creación si se proporcionan ambas fechas
+    // Filtrar por faculty_id si está presente
+    if (faculty_id !== null && faculty_id !== undefined) {
+      queryBuilder.andWhere('u.faculty_id = :faculty_id', { faculty_id });
+    }
+
+    // A&ntilde;adir filtro por fecha de creaci&oacute;n si se proporcionan ambas fechas
     if (startDate && endDate) {
       const parsedStartDate = parseDate(startDate);
       const parsedEndDate = parseDate(endDate);
@@ -159,6 +165,7 @@ export class UserRepository {
     async getAllForExport(
     id: number,
     search: string,
+    faculty_id: number | null,
     startDate?: string,
     endDate?: string
   ): Promise<{ users: User[], total: number}> {
@@ -177,6 +184,11 @@ export class UserRepository {
           .orWhere('u.username LIKE :search', { search: `%${search}%` });
       }));
 
+    // Filtrar por faculty_id si está presente
+    if (faculty_id !== null && faculty_id !== undefined) {
+      queryBuilder.andWhere('u.faculty_id = :faculty_id', { faculty_id });
+    }
+
     if (startDate && endDate) {
       const parsedStartDate = parseDate(startDate);
       const parsedEndDate = parseDate(endDate);
@@ -186,7 +198,6 @@ export class UserRepository {
         endDate: parsedEndDate
       });
     }
-
 
     const [users, total] = await queryBuilder
       .orderBy("u.id", "DESC")
@@ -312,13 +323,13 @@ export class UserRepository {
       .getMany();
   }
 
-  async getOpinionPoints(id: number) :  Promise<number> {
+  async getOpinionPoints(userId: number) :  Promise<number> {
     const cutoffDate = moment('2025-05-01').toDate();
     const user = await this.usersRepository.createQueryBuilder('user')
       .leftJoinAndSelect('user.opinions', 'opinion', 'opinion.created_at < :cutoffDate', { cutoffDate })
       .leftJoinAndSelect('user.rewardRequests', 'rewardRequest', 'rewardRequest.status <> :status', { status: RewardsRequestStatus.REJECTED })
       .leftJoinAndSelect('user.referralHistory', 'referralHistory', 'referralHistory.created_at < :cutoffDate', { cutoffDate })
-      .where('user.id = :id', { id })
+      .where('user.id = :id', { userId })
       .getOne();
 
     if(!user) throw new HttpException('error! record not found',HttpStatus.NOT_FOUND);
@@ -331,7 +342,7 @@ export class UserRepository {
 
     const pointsFromReferrals = user.referralHistory ? user.referralHistory.length * UsersPoints.DEFAULT : 0;
 
-    const actionsByUser = await this.userActionRepository.find({ where: { user_id: id } });
+    const actionsByUser = await this.userActionRepository.find({ where: { user_id: userId } });
     const pointsFromActions = actionsByUser.reduce((acc, curr) => acc + curr.points_earned, 0);
 
     const total = ( pointsFromReferrals + opinionsToPoints + pointsFromActions) - pointsToBeDeducted;

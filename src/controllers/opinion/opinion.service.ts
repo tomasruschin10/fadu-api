@@ -12,6 +12,9 @@ import { OpinionRepository } from "../../modules/database/repositories/opinionRe
 import { UserActionService } from "../userAction/userAction.service";
 import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
 import { Opinion } from "src/models/opinion.entity";
+import { OpinionQueryParams } from "./interfaces/opinion.interfaces";
+import { classToPlain, instanceToPlain, plainToClass } from "class-transformer";
+import { OpinionDto } from "./dto/OpinionDto.dto";
 @Injectable()
 export class OpinionService {
   constructor(
@@ -75,15 +78,21 @@ export class OpinionService {
     return tag;
   }
 
-  async getAll(data) {
-    let opinions = await this.opinionRepository.getAll(data);
+  async getAll(data, faculty_id: number | null) {
+    let opinions = await this.opinionRepository.getAll(data, faculty_id);
     return opinions;
   }
 
-  async getAllForWeb(data):Promise<PaginationResponseDto<Opinion[]>> {
-    const { total, opinions } = await this.opinionRepository.getAllForWeb(data);
+  async getAllForWeb(query: OpinionQueryParams):Promise<PaginationResponseDto<OpinionDto[]>> {
+    let subjectIds = [];
+    if (!query.subject_id && query.faculty_id) {
+      const subjects = await this.subjectRepository.getManyByFaculty(+query.faculty_id);
+      subjectIds = subjects.map((subject) => subject.id);
+    }
+    const facultadId = query.faculty_id || null;
+    const { total, opinions } = await this.opinionRepository.getAllForWeb(query, subjectIds || null, facultadId ? +facultadId : null);
     return {
-      data: opinions,
+      data: opinions.map(opinion => this.toDto(opinion)),
       meta: {
         total_elements: total,
         current_page: 1,
@@ -95,8 +104,8 @@ export class OpinionService {
     };
   }
 
-  async getAllForExport(data) {
-    const opinions = await this.opinionRepository.getAllForExport(data);
+  async getAllForExport(data, faculty_id: number | null) {
+    const opinions = await this.opinionRepository.getAllForExport(data, faculty_id);
     return opinions;
   }
 
@@ -128,5 +137,9 @@ export class OpinionService {
     const opinion = await this.opinionRepository.delete(id);
 
     return { statusCode: 200, message: "removed" };
+  }
+
+  private toDto(opinion: Opinion) {
+    return plainToClass(OpinionDto, opinion, { excludeExtraneousValues: true });
   }
 }

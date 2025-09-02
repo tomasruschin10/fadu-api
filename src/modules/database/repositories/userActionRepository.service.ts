@@ -19,17 +19,21 @@ export class UserActionRepository {
 
   async findAll(
     page: number, 
-    limit: number, 
+    limit: number,
+    faculty_id: number | null,
     startDate?: string, 
     endDate?: string
   ): Promise<{ actions: UserAction[], total: number }> {
-    const queryOptions: any = {
-      relations: ['user', 'action', 'action.type'],
-      order: { id: "DESC" },
-      take: limit,
-      skip: (page - 1) * limit,
-    };
+    // Usar QueryBuilder en lugar de opciones simples para tener más flexibilidad
+    const queryBuilder = this.userActionRepository.createQueryBuilder('userAction')
+      .leftJoinAndSelect('userAction.user', 'user')
+      .leftJoinAndSelect('userAction.action', 'action')
+      .leftJoinAndSelect('action.type', 'type')
+      .orderBy('userAction.id', 'DESC')
+      .skip((page - 1) * limit)
+      .take(limit);
 
+    // Aplicar filtro de fecha si se proporciona
     if (startDate && endDate) {
       const parseDate = (dateString: string) => {
         const [day, month, year] = dateString.split('-').map(Number);
@@ -40,25 +44,34 @@ export class UserActionRepository {
       const end = parseDate(endDate);
       end.setHours(23, 59, 59, 999); // Set to end of day
 
-      queryOptions.where = {
-        created_at: Between(start, end)
-      };
+      queryBuilder.andWhere('userAction.created_at BETWEEN :start AND :end', {
+        start,
+        end
+      });
     }
 
-    const [actions, total] = await this.userActionRepository.findAndCount(queryOptions);
+    // Aplicar filtro de facultad si se proporciona
+    if (faculty_id) {
+      queryBuilder.andWhere('user.faculty_id = :faculty_id', { faculty_id });
+    }
+
+    const [actions, total] = await queryBuilder.getManyAndCount();
 
     return { actions, total };
   }
 
   async findAllForExport(
+    faculty_id: number | null,
     startDate?: string, 
     endDate?: string
   ): Promise<UserAction[]> {
-    const queryOptions: any = {
-      relations: ['user', 'action', 'action.type'],
-      order: { id: "DESC" },
-    };
+    const queryBuilder = this.userActionRepository.createQueryBuilder('userAction')
+      .leftJoinAndSelect('userAction.user', 'user')
+      .leftJoinAndSelect('userAction.action', 'action')
+      .leftJoinAndSelect('action.type', 'type')
+      .orderBy('userAction.id', 'DESC');
 
+    // Aplicar filtro de fecha si se proporciona
     if (startDate && endDate) {
       const parseDate = (dateString: string) => {
         const [day, month, year] = dateString.split('-').map(Number);
@@ -69,14 +82,18 @@ export class UserActionRepository {
       const end = parseDate(endDate);
       end.setHours(23, 59, 59, 999); // Set to end of day
 
-      queryOptions.where = {
-        created_at: Between(start, end)
-      };
+      queryBuilder.andWhere('userAction.created_at BETWEEN :start AND :end', {
+        start,
+        end
+      });
     }
 
-    const actions = await this.userActionRepository.find(queryOptions);
+    // Aplicar filtro de facultad si se proporciona
+    if (faculty_id) {
+      queryBuilder.andWhere('user.faculty_id = :faculty_id', { faculty_id });
+    }
 
-    return actions;
+    return await queryBuilder.getMany();
   }
 
   async findOne(id: number): Promise<UserAction> {

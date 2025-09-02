@@ -3,8 +3,8 @@ import { Body, Controller, Get, HttpException, HttpStatus, Post, Request, Respon
 import { SubjectCategoryService } from './subjectCategory.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { subjectCategoryBody } from './interfaces/subjectCategory.interfaces';
-import { subjectCategoryDto, subjectCategoryCreateDto, subjectCategoryUpdateDto } from './dto/SubjectCategoryDto.dto';
+import { PayloadSubjectCategory, PayloadUpdateSubjectCategory, subjectCategoryBody } from './interfaces/subjectCategory.interfaces';
+import { CreateSubjectCategoryDto, subjectCategoryDto, } from './dto/SubjectCategoryDto.dto';
 import * as jwt from 'jsonwebtoken';
 
 @ApiTags('SubjectCategory')
@@ -19,9 +19,8 @@ export class SubjectCategoryController {
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 400, description: 'Incorrect Data' })
   @ApiResponse({ status: 200, description: 'Correct Registration', type: subjectCategoryDto })
-  async create(@Body() req: subjectCategoryCreateDto) {
-    const createBody: subjectCategoryBody = req;
-    return await this.subjectCategoryService.create(createBody);
+  async create(@Body() body: CreateSubjectCategoryDto) {
+    return await this.subjectCategoryService.create(body);
   }
 
 
@@ -53,9 +52,8 @@ export class SubjectCategoryController {
   @ApiResponse({ status: 400, description: 'Incorrect Data' })
   @ApiResponse({ status: 404, description: 'Record not found' })
   @ApiResponse({ status: 200, description: 'Updated Registration', type: subjectCategoryDto })
-  async update(@Param('id', ParseIntPipe) id: number, @Body() req: subjectCategoryUpdateDto) {
-    const updateBody: subjectCategoryBody = req;
-    return await this.subjectCategoryService.update(id, updateBody);
+  async update(@Param('id', ParseIntPipe) id: number, @Body() body: PayloadUpdateSubjectCategory) {
+    return await this.subjectCategoryService.update(id, body);
   }
 
 

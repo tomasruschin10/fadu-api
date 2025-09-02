@@ -2,6 +2,7 @@ import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateCol
 import { Moment } from 'moment';
 import { Career } from './career.entity';
 import { Subject } from './subject.entity';
+import { Faculty } from './faculty.entity';
 
 @Entity({name:'subject_categories'})
 export class SubjectCategory {
@@ -19,6 +20,9 @@ export class SubjectCategory {
 
   @Column({type: "numeric", default: 0 })
   year: number;
+
+  @Column({nullable:true, default: null, type: 'int'})
+  faculty_id: number | null;
 
   @CreateDateColumn({type: "timestamp"})
   created_at: Moment
@@ -41,4 +45,11 @@ export class SubjectCategory {
       referencedColumnName: 'subject_category_id'
   })
   subject: Subject[];
+
+  @ManyToOne(() => Faculty, faculty => faculty.subjectsCategories, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'faculty_id',
+      referencedColumnName: 'id'
+  })
+  faculty: Faculty;
 }

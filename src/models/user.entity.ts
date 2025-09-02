@@ -23,6 +23,7 @@ import { Thread } from "./thread.entity";
 import { UserAction } from './user-action.entity';
 import { PromotionInteraction } from './promotionInteraction.entity';
 import { UserInteraction } from "./userInteraction.entity";
+import { Faculty } from "./faculty.entity";
 
 @Entity({ name: "users" })
 export class User {
@@ -79,6 +80,9 @@ export class User {
 
   @Column({ nullable: true })
   resetCode: string;
+
+  @Column({nullable:true, default: null, type: 'int'})
+  faculty_id: number | null;
 
   @CreateDateColumn({ type: "timestamp" })
   created_at: Moment;
@@ -172,6 +176,13 @@ export class User {
 
   @OneToMany(() => UserInteraction, interaction => interaction.user)
   interactions: UserInteraction[];
+
+  @ManyToOne(() => Faculty, faculty => faculty.users, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'faculty_id',
+      referencedColumnName: 'id'
+  })
+  faculty: Faculty;
 
   // Custom attribute
   get opinionCount(): number {

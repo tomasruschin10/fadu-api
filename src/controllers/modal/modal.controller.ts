@@ -20,8 +20,9 @@ export class ModalController {
   @Get('all')
   @ApiOperation({ summary: 'Get all modals' })
   @ApiResponse({ status: 200, description: 'Return all modals.', type: [Modal] })
-  async findAll() {
-    return this.modalService.findAll();
+  async findAll(@Req() req) {
+    const facultyId = req['facultyId'];
+    return this.modalService.findAll(facultyId);
   }
 
   @Get('active')
@@ -47,8 +48,10 @@ export class ModalController {
   @ApiResponse({ status: 201, description: 'The modal has been successfully created.', type: Modal })
   @ApiResponse({ status: 400, description: 'Bad Request.' })
   @UseInterceptors(FileInterceptor('image'))
-  async create(@Body() createModalDto: PayloadModal, @UploadedFile() file: Express.Multer.File) {
+  async create(@Body() createModalDto: PayloadModal, @UploadedFile() file: Express.Multer.File, @Req() req) {
     const fileUploaded = await this.uploadFile(file)
+    const facultyId = req['facultyId'];
+    createModalDto.faculty_id = facultyId;
     return this.modalService.create(createModalDto, fileUploaded);
   }
 

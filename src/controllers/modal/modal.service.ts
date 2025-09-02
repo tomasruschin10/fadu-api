@@ -7,6 +7,7 @@ import { UserRepository } from 'src/modules/database/repositories/userRepository
 import { Modal } from 'src/models/modal.entity';
 import { ModalDto } from './dto/modal-response.dto';
 import { plainToClass } from 'class-transformer';
+import { CareerRepository } from '@/modules/database/repositories/careerRepository.service';
 
 @Injectable()
 export class ModalService {
@@ -17,10 +18,11 @@ export class ModalService {
     private readonly userModalInteractionRepository: UserModalInteractionRepository,
     private readonly imageRepository: ImageRepository,
     private readonly userRepository: UserRepository,
+    private readonly careerRepository: CareerRepository,
   ) {}
 
-  findAll() {
-    return this.modalRepository.findAll();
+  findAll(faculty_id: number | null) {
+    return this.modalRepository.findAll(faculty_id);
   }
 
   findOne(id: number) {
@@ -86,8 +88,9 @@ export class ModalService {
 
   async getActiveModalsForUser(userId: number): Promise<ModalDto> {
     const careerId = await this.getCareerUser(userId);
+    const career = await this.careerRepository.getById(careerId);
 
-    const activeModals = await this.modalRepository.getActiveModals(careerId);
+    const activeModals = await this.modalRepository.getActiveModals(careerId, career.faculty_id);
     const filteredModals = [];
 
     for (const modal of activeModals) {

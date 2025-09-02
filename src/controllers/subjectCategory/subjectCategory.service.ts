@@ -1,6 +1,7 @@
 import { HttpStatus, Injectable, HttpException, BadRequestException } from '@nestjs/common';
 import { UserSubjectRepository } from 'src/modules/database/repositories/userSubjectRepository.service';
 import { SubjectCategoryRepository } from '../../modules/database/repositories/subjectCategoryRepository.service';
+import { PayloadSubjectCategory, PayloadUpdateSubjectCategory, subjectCategoryBody } from './interfaces/subjectCategory.interfaces';
 @Injectable()
 export class SubjectCategoryService {
 
@@ -9,9 +10,9 @@ export class SubjectCategoryService {
       private readonly userSubjectRepository: UserSubjectRepository
    ) { }
 
-   async create(request: any) {
+   async create(body: subjectCategoryBody) {
 
-      const subjectCategory = await this.subjectCategoryRepository.create(request)
+      const subjectCategory = await this.subjectCategoryRepository.create(body)
       if (!subjectCategory) throw new BadRequestException(['incorrect data'])
 
       return subjectCategory;
@@ -25,24 +26,24 @@ export class SubjectCategoryService {
       return subjectCategorys;
    }
 
-   async getById(id: number) {
+    async getById(id: number) {
       const subjectCategory = await this.subjectCategoryRepository.getById(id)
       return subjectCategory;
-   }
+    }
 
-   async update(id: number, request: any) {
+  async update(id: number, request: PayloadUpdateSubjectCategory) {
+    const subjectCategory = await this.subjectCategoryRepository.getById(id);
+    const payload = Object.assign(subjectCategory, request);
+    const updatedSubjectCategory = await this.subjectCategoryRepository.update(id, payload)
+    return updatedSubjectCategory;
+  }
 
-      const subjectCategory = await this.subjectCategoryRepository.update(id, request)
-
-      return subjectCategory;
-   }
-
-   async delete(id: number) {
-      const subjectCategory = await this.subjectCategoryRepository.delete(id)
+  async delete(id: number) {
+    const subjectCategory = await this.subjectCategoryRepository.delete(id)
 
 
-      return { statusCode: 200, message: 'removed' }
-   }
+    return { statusCode: 200, message: 'removed' }
+  }
 
    async addStudentExtraInfo(userData, data) {
       let res = { data: [], total: null, on: null, prom: null, count: null };

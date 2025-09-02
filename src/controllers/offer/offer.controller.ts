@@ -1,4 +1,4 @@
-import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Headers, Query, Patch, UploadedFiles} from '@nestjs/common';
+import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Headers, Query, Patch, UploadedFiles, Req} from '@nestjs/common';
 
 import { OfferService } from './offer.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -128,8 +128,9 @@ export class OfferController {
     @Get('all/admin')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: offerDto})
-    async getAdminAll(@Headers() header, @Query() query: {search: string}) {
-      return await this.offerService.getAdminAll(query.search);
+    async getAdminAll(@Headers() header, @Query() query: {search: string}, @Req() req) {
+      const faculty_id = req['facultyId'];
+      return await this.offerService.getAdminAll(query.search, faculty_id || null);
     }
 
     async uploadFile(file) {

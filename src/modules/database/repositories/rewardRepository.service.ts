@@ -19,7 +19,8 @@ export class RewardRepository {
     per_page: string,
     order_by: string,
     order_direction: 'ASC' | 'DESC',
-    search: string
+    search: string,
+    faculty_id: number | null,
   ): Promise<Reward[] | string | PaginationResponseDto> {
 
     const valid_order_by_options: string[] = ['id', 'points_to_be_claimed'];
@@ -33,15 +34,20 @@ export class RewardRepository {
 
     const offset = (parseInt(page) - 1) * parseInt(per_page);
     const query = await this.rewardRepository.createQueryBuilder('t')
-        .leftJoinAndSelect('t.rewardRequests', 'rewardRequests')
-        .where('t.name LIKE :searchTerm', { searchTerm: `%${search}%` })
-        .orWhere('t.description LIKE :searchTerm', { searchTerm: `%${search}%` })
-        .orderBy(`t.${order_by}`, order_direction)
-        .skip(offset)
-        .take(parseInt(per_page))
-        .getMany()
+      .leftJoinAndSelect('t.rewardRequests', 'rewardRequests')
+      .where('t.name LIKE :searchTerm', { searchTerm: `%${search}%` })
+      .orWhere('t.description LIKE :searchTerm', { searchTerm: `%${search}%` })
+      .orderBy(`t.${order_by}`, order_direction)
+      .skip(offset)
+      .take(parseInt(per_page));
+      
+    if (faculty_id) {
+        query.andWhere('t.faculty_id = :faculty_id', { faculty_id });
+    }
+    
+    const results = await query.getMany()
 
-    const addParameter = query.map(reward => ({ ...reward, amount_available: reward.amount_available }));
+    const addParameter = results.map(reward => ({ ...reward, amount_available: reward.amount_available }));
     const rewardsUnavailable = addParameter.filter(reward => reward.amount_available == 0).length;
     const filteredRewards = addParameter.filter(reward =>  +reward.amount_available > 0);
     const data = plainToClass(RewardResponseDto, filteredRewards, { excludeExtraneousValues: true });
@@ -72,12 +78,17 @@ export class RewardRepository {
             .getOne();
     }
 
-    async findNextReward(opinionPoints: number): Promise<Reward | null> {
-      const rewards = await this.rewardRepository.createQueryBuilder('reward')
+    async findNextReward(opinionPoints: number, faculty_id: number | null): Promise<Reward | null> {
+      const rewardsQuery = this.rewardRepository.createQueryBuilder('reward')
         .leftJoinAndSelect('reward.rewardRequests', 'rewardRequests')
         .where('reward.points_to_be_claimed > :opinionPoints', { opinionPoints })
-        .orderBy('reward.points_to_be_claimed', 'ASC')
-        .getMany();
+        .orderBy('reward.points_to_be_claimed', 'ASC');
+      
+      if (faculty_id) {
+        rewardsQuery.andWhere('reward.faculty_id = :faculty_id', { faculty_id });
+      }
+
+      const rewards = await rewardsQuery.getMany();
 
       for (const reward of rewards) {
         const availableAmount = reward.amount_available;

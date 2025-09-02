@@ -1,0 +1,14 @@
+{
+  "type": "mysql",
+  "host": "db-mysql-fadu-mar-28-backup-do-user-13229506-0.d.db.ondigitalocean.com",
+  "port": 25060,
+  "username": "doadmin",
+  "password": "AVNS_4P4KadUP0O673rs3fxf",
+  "database": "develop",
+  "entities": ["src/models/*.entity{.ts,.js}"],
+  "synchronize": false,
+  "migrations": ["src/migrations/**/*.ts"],
+  "cli": {
+    "migrationsDir": "src/migrations"
+  }
+}

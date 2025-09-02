@@ -1,9 +1,9 @@
-import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Headers, Query} from '@nestjs/common';
+import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Headers, Query, Req} from '@nestjs/common';
 
 import { CareerService } from './career.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { careerBody } from './interfaces/career.interfaces';
+import { careerBody, PayloadCareer, PayloadCareerUpdate } from './interfaces/career.interfaces';
 import { careerDto, careerCreateDto, careerUpdateDto } from './dto/CareerDto.dto';
 import { FirestorageService } from '../firestorage/firestorage.service';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -21,10 +21,10 @@ export class CareerController {
     @ApiResponse({status: 400, description: 'Incorrect Data'})
     @ApiResponse({status: 200, description: 'Correct Registration', type: careerDto})
     @UseInterceptors(FileInterceptor('image'))
-    async create(@Body() req : careerCreateDto, @UploadedFile() file: Express.Multer.File) {
-      const createBody: careerBody = req;
-      let fileUploaded = await this.uploadFile(file)
-      return await this.careerService.create(createBody, fileUploaded);
+    async create(@Body() body : PayloadCareer, @UploadedFile() file: Express.Multer.File) {
+      const fileUploaded = await this.uploadFile(file)
+      if(!fileUploaded) throw new BadRequestException(['Image file is required'])
+      return await this.careerService.create(body, fileUploaded);
     }
 
     
@@ -32,16 +32,13 @@ export class CareerController {
     @Get('all')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: careerDto})
-    async getAll(@Body() req, @Headers() header, @Response() res, @Query('filterByUser') filterByUserRole) {
+    async getAll(@Body() body, @Headers() header, @Response() res, @Req() req) {
       const data: any = jwt.decode(header.authorization.replace('Bearer ', ''));
-      req.user_id = data.userData.id
+      body.user_id = data.userData.id
 
       try {
-        const role = data.userData.userRole[0].role.name
-        console.log(role)
-
-
-        const careers = await this.careerService.getAll({role, filterByUserRole});
+        const faculty_id = req['facultyId'];
+        const careers = await this.careerService.getAll(faculty_id || null);
         return res.json(careers);
 
       } catch (error) {
@@ -53,10 +50,11 @@ export class CareerController {
     @Get('all/web')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: careerDto})
-    async getAllForWeb(@Res() res) {
+    async getAllForWeb(@Res() res, @Req() req) {
 
       try {
-        const careers = await this.careerService.getAll({});
+        const faculty_id = req['facultyId'];
+        const careers = await this.careerService.getAll(faculty_id || null);
         return res.json(careers);
 
       } catch (error) {
@@ -85,10 +83,9 @@ export class CareerController {
     @ApiResponse({status: 404, description: 'Record not found'})
     @ApiResponse({status: 200, description: 'Updated Registration', type: careerDto})
     @UseInterceptors(FileInterceptor('image'))
-    async update(@Param('id', ParseIntPipe) id: number, @Body() req : careerUpdateDto, @UploadedFile() file: Express.Multer.File) {
-      const updateBody: careerBody = req;
-      let fileUploaded = file ? await this.uploadFile(file) : null
-      return await this.careerService.update(id, updateBody, fileUploaded);
+    async update(@Param('id', ParseIntPipe) id: number, @Body() body : PayloadCareerUpdate, @UploadedFile() file: Express.Multer.File) {
+      const fileUploaded = file ? await this.uploadFile(file) : null
+      return await this.careerService.update(id, body, fileUploaded);
     }
 
     
@@ -107,7 +104,7 @@ export class CareerController {
         let tm = Date.now();
         return await this.firestorageService.uploadFile('careers', file, tm);
       }else{
-        throw new BadRequestException(['Image file is required'])
+        return null;
       }
     }
 

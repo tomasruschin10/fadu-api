@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Delete, Post, UseGuards, Param, ParseIntPipe, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Delete, Post, UseGuards, Param, ParseIntPipe, Put, Query, Req } from '@nestjs/common';
 import { UserService } from './user.service';
 import { ApiTags, ApiParam, ApiResponse, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -16,6 +16,7 @@ export class UserController {
     @ApiResponse({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: userDto})
     async getUsers(
+      @Req() req,
       @Param('id') id: number,
 
       @Query('search') search: string = '',
@@ -24,7 +25,8 @@ export class UserController {
       @Query('startDate') startDate?: string,
       @Query('endDate') endDate?: string,
     ) {
-      return await this.userService.getAll(id, page, per_page, search, startDate, endDate);
+      const faculty_id = req['facultyId'];
+      return await this.userService.getAll(id, page, per_page, search, faculty_id || null, startDate, endDate);
     }
 
     @Get('export/:id?')
@@ -32,12 +34,14 @@ export class UserController {
     @ApiResponse({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: userDto})
     async getUsersForExport(
+      @Req() req,
       @Param('id') id: number,
       @Query('search') search: string = '',
       @Query('startDate') startDate?: string,
       @Query('endDate') endDate?: string,
     ) {
-      return await this.userService.getAllForExport(id, search, startDate, endDate);
+      const faculty_id = req['facultyId'];
+      return await this.userService.getAllForExport(id, search, faculty_id || null, startDate, endDate);
     }
 
     @Get('search')

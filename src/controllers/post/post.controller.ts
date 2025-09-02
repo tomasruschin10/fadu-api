@@ -35,8 +35,10 @@ export class PostController {
     @Query('per_page') per_page: string = '10',
     @Query('showUnpublished', ParseBoolPipe) showUnpublished: boolean = false,
     @Query('showDeleted') showDeleted: string = "false",
+    @Req() req
   ): Promise<PaginationResponseDto<PostResponseDto[]>> {
-    return this.postService.getAllPosts(page, per_page, Boolean(showDeleted && showDeleted !== 'false'), showUnpublished);
+    const faculty_id = req['facultyId'];
+    return this.postService.getAllPosts(page, per_page, Boolean(showDeleted && showDeleted !== 'false'), showUnpublished, faculty_id || null);
   }
 
   @Get('recent')
@@ -58,8 +60,9 @@ export class PostController {
   @ApiOperation({ summary: 'Search posts' })
   @ApiQuery({ name: 'term', required: true, type: 'string' })
   @ApiResponse({ status: 200, description: 'Return posts matching the search term.', type: [PostResponseDto] })
-  async searchPosts(@Query('term') searchTerm: string): Promise<PostResponseDto[]> {
-    return this.postService.searchPosts(searchTerm);
+  async searchPosts(@Query('term') searchTerm: string, @Req() req): Promise<PostResponseDto[]> {
+    const faculty_id = req['facultyId'];
+    return this.postService.searchPosts(searchTerm, faculty_id || null);
   }
 
   @Get(':id')

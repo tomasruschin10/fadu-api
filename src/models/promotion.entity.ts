@@ -2,6 +2,7 @@ import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateCol
 import { Moment } from 'moment';
 import { Image } from './image.entity';
 import { PromotionInteraction } from './promotionInteraction.entity';
+import { Faculty } from './faculty.entity';
 
 @Entity({ name: 'promotions' })
 export class Promotion {
@@ -47,6 +48,9 @@ export class Promotion {
     @Column({ default: false })
     is_featured: boolean;
 
+    @Column({nullable:true, default: null, type: 'int'})
+    faculty_id: number | null;
+
     @CreateDateColumn({ type: "timestamp" })
     created_at: Moment;
 
@@ -63,4 +67,11 @@ export class Promotion {
 
     @OneToMany(() => PromotionInteraction, interaction => interaction.promotion)
     interactions: PromotionInteraction[];
+
+    @ManyToOne(() => Faculty, faculty => faculty.promotions, { onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+    @JoinColumn({
+        name: 'faculty_id',
+        referencedColumnName: 'id'
+    })
+    faculty: Faculty;
 }

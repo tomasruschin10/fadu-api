@@ -2,6 +2,7 @@ import { Injectable, Inject, HttpException, HttpStatus } from '@nestjs/common';
 import { Repository } from "typeorm";
 import { SubjectCategory } from '../../../models/subjectCategory.entity';
 import { SharedService } from 'src/modules/shared/shared.service';
+import { subjectCategoryBody } from 'src/controllers/subjectCategory/interfaces/subjectCategory.interfaces';
 @Injectable()
 export class SubjectCategoryRepository {
     constructor(
@@ -11,11 +12,10 @@ export class SubjectCategoryRepository {
     ) { }
 
 
-    async create(request): Promise<any> {
+    async create(request: subjectCategoryBody): Promise<SubjectCategory> {
         //save subjectCategory
         const subjectCategory = await this.subjectCategorysRepository.create(request)
         await this.subjectCategorysRepository.save(subjectCategory)
-
         //return
         return subjectCategory
     }
@@ -44,14 +44,9 @@ export class SubjectCategoryRepository {
 
 
     async update(id: number, request): Promise<any> {
-        let subjectCategory = await this.subjectCategorysRepository.findOne(id);
-        if (!subjectCategory)
-            throw new HttpException('error! record not found', HttpStatus.NOT_FOUND);
 
-        subjectCategory = await this.sharedService.updateObject(subjectCategory, request)
-
-        await this.subjectCategorysRepository.save(subjectCategory);
-
+        await this.subjectCategorysRepository.update(id, request);
+        const subjectCategory = await this.subjectCategorysRepository.findOne(id);
         return subjectCategory;
     }
 

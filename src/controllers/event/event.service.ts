@@ -33,10 +33,10 @@ Stack: ${error.stack}
 ----------------------------------------`;
     this.logger.error(logMessage);
   }
-  async getAllEvents(page: string, per_page: string, career_id?: number): Promise<PaginationResponseDto> {
+  async getAllEvents(page: string, per_page: string, facultyId: number | null, career_id?: number): Promise<PaginationResponseDto> {
     this.logInfo('getAllEvents', 'Getting all events', { page, per_page, career_id });
     try {
-      const result = await this.eventsRepository.getAllEvents(page, per_page, career_id);
+      const result = await this.eventsRepository.getAllEvents(page, per_page, facultyId, career_id);
       this.logInfo('getAllEvents', `Successfully retrieved ${result.data.length} events`);
       return result;
     } catch (error) {
@@ -111,10 +111,10 @@ Stack: ${error.stack}
     }
   }
 
-  async getUpcomingEvents(limit: number = 5, career_id: number): Promise<EventResponseDto[]> {
+  async getUpcomingEvents(limit: number = 5, career_id: number, faculty_id: number | null): Promise<EventResponseDto[]> {
     this.logInfo('getUpcomingEvents', 'Getting upcoming events', { limit, career_id });
     try {
-      const events = await this.eventsRepository.getUpcomingEvents(limit, career_id);
+      const events = await this.eventsRepository.getUpcomingEvents(limit, career_id, faculty_id);
       this.logInfo('getUpcomingEvents', `Successfully retrieved ${events.length} upcoming events`);
       return events;
     } catch (error) {

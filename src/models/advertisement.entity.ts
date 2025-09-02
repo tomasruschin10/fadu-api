@@ -6,6 +6,7 @@ import { Career } from './career.entity';
 import { Partner } from './partner.entity';
 import { UserInteraction } from './userInteraction.entity';
 import { Promotion } from './promotion.entity';
+import { Faculty } from './faculty.entity';
 
 @Entity({name:'advertisements'})
 export class Advertisement {
@@ -41,6 +42,9 @@ export class Advertisement {
 
   @Column({default: 0})
   order: number;
+
+  @Column({nullable:true, default: null, type: 'int'})
+  faculty_id: number | null;
 
   @CreateDateColumn({type: "timestamp"})
   created_at: Moment
@@ -79,4 +83,11 @@ export class Advertisement {
 
   @OneToMany(() => UserInteraction, interaction => interaction.advertisement, { onDelete: 'CASCADE' })
   interactions: UserInteraction[];
+
+  @ManyToOne(() => Faculty, faculty => faculty.advertisements, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'faculty_id',
+      referencedColumnName: 'id'
+  })
+  faculty: Faculty;
 }

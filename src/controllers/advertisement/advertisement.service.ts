@@ -2,13 +2,15 @@ import { HttpStatus, Injectable, HttpException, BadRequestException } from '@nes
 import { ImageRepository } from 'src/modules/database/repositories/imageRepository.service';
 import { AdvertisementRepository } from '../../modules/database/repositories/advertisementRepository.service';
 import { FirestorageService } from '../firestorage/firestorage.service';
+import { CareerRepository } from '@/modules/database/repositories/careerRepository.service';
 @Injectable()
 export class AdvertisementService {
 
     constructor(
         private readonly advertisementRepository: AdvertisementRepository,
         private readonly imageRepository: ImageRepository,
-        private firestorageService: FirestorageService
+        private firestorageService: FirestorageService,
+        private careerRepository: CareerRepository
     ) {}
 
     async create(request: any, file){
@@ -23,14 +25,16 @@ export class AdvertisementService {
       return await this.advertisementRepository.getById(advertisement.id);
    }
 
-   async getAll(active){
-      const advertisements = await this.advertisementRepository.getAll(active)
+   async getAll(active, faculty_id: number | null){
+      const advertisements = await this.advertisementRepository.getAll(active, faculty_id)
       return advertisements;
    }
 
-  async getByKey(key, career_id) {
-    const advertisements = await this.advertisementRepository.getByKey(key, career_id)
-    return advertisements;
+   async getByKey(key, career_id) {
+      const career = await this.careerRepository.getById(career_id)
+      const faculty_id = career?.faculty_id || null
+      const advertisements = await this.advertisementRepository.getByKey(key, career_id, faculty_id)
+      return advertisements;
    }
 
    async getById(id:number){

@@ -2,6 +2,7 @@ import { HttpStatus, Injectable, HttpException, BadRequestException } from '@nes
 import { ImageRepository } from 'src/modules/database/repositories/imageRepository.service';
 import { CareerRepository } from '../../modules/database/repositories/careerRepository.service';
 import { FirestorageService } from '../firestorage/firestorage.service';
+import { PayloadCareer, PayloadCareerUpdate } from './interfaces/career.interfaces';
 @Injectable()
 export class CareerService {
 
@@ -11,28 +12,21 @@ export class CareerService {
         private firestorageService: FirestorageService
     ) {}
 
-    async create(request: any, file){
-      let image =(await this.imageRepository.create(file))
-      request.image_id = image.id
-
+    async create(request: PayloadCareer, file: {url:string, name:string} | null) {
+      if (file) {
+         const image =(await this.imageRepository.create(file))
+         request.image_id = image.id
+      } else {
+         request.image_id = null;
+      }
       const career = await this.careerRepository.create(request)
       if (!career) throw new BadRequestException(['incorrect data'])
-      career.image_url=image.url
 
       return career;
    }
 
-   async getAll({role, filterByUserRole} : {role?: string, filterByUserRole?: string}) {
-
-
-      if(filterByUserRole) {
-         //TODO: get by role
-         return await this.careerRepository.getAll()
-      }
-
-      return await this.careerRepository.getAll()
-
-
+   async getAll(faculty_id ?: number | null) {
+      return await this.careerRepository.getAll(+faculty_id || null)
    }
 
    async getById(id:number){
@@ -40,18 +34,19 @@ export class CareerService {
       return career;
    }
 
-   async update(id:number, request: any, file){
+   async update(id:number, request: PayloadCareerUpdate, file: {url:string, name:string} | null){
+      const career = await this.careerRepository.getById(id)
+      if (!career) throw new HttpException('Career not found', HttpStatus.NOT_FOUND)
 
-      const career = await this.careerRepository.update(id, request)
-
-      
       if (file) {
-         await this.deleteFirebase(career.image_id)
-         await this.imageRepository.update(career.image_id, file)
+         const image =(await this.imageRepository.create(file))
+         request.image_id = image.id
+      } else {
+         request.image_id = career.image_id
       }
-      career.image_url=(await this.imageRepository.getById(career.image_id)).url
-
-      return career;
+      const payload = Object.assign(career, request)
+      const updatedCareer = await this.careerRepository.update(id, payload)
+      return updatedCareer;
    }
 
    async delete(id: number){

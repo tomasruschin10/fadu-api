@@ -20,18 +20,23 @@ export class AdvertisementRepository {
         return advertisement
     }
 
-    async getAll(active): Promise<Advertisement[] | string> {
+    async getAll(active, faculty_id: number | null): Promise<Advertisement[] | string> {
         let date = new Date(Date.now()).toISOString()
-        return await this.advertisementsRepository.createQueryBuilder('a')
+        const query = this.advertisementsRepository.createQueryBuilder('a')
             .innerJoinAndSelect('a.image', 'ai')
             .innerJoinAndSelect('a.partner', 'ap')
             .leftJoinAndSelect('a.career', 'ac')
             .where(active && active == 'active' ? `a.date_start <= '${date}' && a.date_end >= '${date}'`:'')
             .orderBy('a.order', 'ASC')
-            .getMany()
+        
+        if (faculty_id) {
+            query.andWhere(`a.faculty_id = ${faculty_id}`)
+        }
+
+        return await query.getMany()
     }
 
-    async getByKey(key, career_id): Promise<Advertisement[] | string> {
+    async getByKey(key, career_id, faculty_id: number | null): Promise<Advertisement[] | string> {
         let date = new Date(Date.now()).toISOString()
         const query = this.advertisementsRepository.createQueryBuilder('a')
             .innerJoinAndSelect('a.image', 'ai')
@@ -41,8 +46,12 @@ export class AdvertisementRepository {
             .orderBy('a.order', 'ASC')
 
         if (career_id) {
-          query.andWhere(`a.career_id = ${career_id} OR a.career_id IS NULL`)
-        } 
+            query.andWhere(`a.career_id = ${career_id} OR a.career_id IS NULL`)
+        }
+
+        if (faculty_id) {
+            query.andWhere(`a.faculty_id = ${faculty_id}`)
+        }
 
         return await query.getMany()
     }

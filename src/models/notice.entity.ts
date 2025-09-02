@@ -4,6 +4,7 @@ import { Moment } from 'moment';
 import { Image } from './image.entity';
 import { UserInteraction } from './userInteraction.entity';
 import { Promotion } from './promotion.entity';
+import { Faculty } from './faculty.entity';
 
 @Entity({name:'notices'})
 export class Notice {
@@ -28,6 +29,9 @@ export class Notice {
   @Column({type: 'datetime'})
   date_end: Date;
 
+  @Column({nullable:true, default: null, type: 'int'})
+  faculty_id: number | null;
+
   @CreateDateColumn({type: "timestamp"})
   created_at: Moment
 
@@ -51,4 +55,11 @@ export class Notice {
 
   @OneToMany(() => UserInteraction, interaction => interaction.notice)
   interactions: UserInteraction[];
+
+  @ManyToOne(() => Faculty, faculty => faculty.notices, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+  @JoinColumn({
+      name: 'faculty_id',
+      referencedColumnName: 'id'
+  })
+  faculty: Faculty;
 }

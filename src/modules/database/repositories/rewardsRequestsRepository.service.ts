@@ -27,6 +27,7 @@ export class RewardsRequestsRepository {
   async getAll(
     page: string,
     per_page: string,
+    faculty_id: number | null,
     status?: string,
     startDate?: string,
     endDate?: string 
@@ -53,6 +54,11 @@ export class RewardsRequestsRepository {
         filtersQueries.push(`t.created_at BETWEEN :startDate AND :endDate`)
         filtersValues['startDate'] = parseDate(startDate) ;
         filtersValues['endDate'] = parseDate(endDate).setHours(23, 59, 59, 999); 
+      }
+
+      if (faculty_id) {
+        filtersQueries.push(`user.faculty_id = :faculty_id`)
+        filtersValues['faculty_id'] = faculty_id ;
       }
 
       const queryResult = await query.getMany()

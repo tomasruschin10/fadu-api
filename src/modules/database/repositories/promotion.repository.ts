@@ -14,8 +14,18 @@ export class PromotionRepository {
         return await this.promotionRepository.save(promotion);
     }
 
-    async findAll(): Promise<Promotion[]> {
-        return await this.promotionRepository.find({ relations: ['image'] });
+    async findAll(faculty_id: number | null): Promise<Promotion[]> {
+        const queryOptions: any = {
+            relations: ['image']
+        };
+        
+        if (faculty_id !== null && faculty_id !== undefined) {
+            queryOptions.where = {
+                faculty_id: faculty_id
+            };
+        }
+        
+        return await this.promotionRepository.find(queryOptions);
     }
 
     async findById(id: number): Promise<Promotion> {
@@ -41,14 +51,18 @@ export class PromotionRepository {
         });
     }
 
-    async findActive(): Promise<Promotion[]> {
+    async findActive(faculty_id: number | null): Promise<Promotion[]> {
         const currentDate = new Date();
         
         const query = this.promotionRepository.createQueryBuilder('promotion')
             .where('promotion.start_date <= :currentDate', { currentDate })
             .andWhere('promotion.end_date >= :currentDate', { currentDate })
             .leftJoinAndSelect('promotion.image', 'image');
-    
+
+        if (faculty_id) {
+            query.andWhere('promotion.faculty_id = :faculty_id', { faculty_id });
+        }
+
         const promotions = await query.getMany();
         return promotions;
     }

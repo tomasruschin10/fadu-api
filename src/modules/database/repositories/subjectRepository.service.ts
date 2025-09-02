@@ -2,6 +2,7 @@ import { Injectable, Inject, HttpException, HttpStatus } from '@nestjs/common';
 import { Repository } from "typeorm";
 import { Subject } from '../../../models/subject.entity';
 import { SharedService } from 'src/modules/shared/shared.service';
+import { PayloadSubject } from 'src/controllers/subject/interfaces/subject.interfaces';
 @Injectable()
 export class SubjectRepository {
     constructor(
@@ -20,17 +21,37 @@ export class SubjectRepository {
         return subject
     }
 
+    async createMany(payload: PayloadSubject[]): Promise<Subject[]> {
+        //save subjects
+        const subjects = await this.subjectsRepository.create(payload)
+        await this.subjectsRepository.save(subjects)
+        
+        //return
+        return subjects
+    }
+
     async getAll(career): Promise<Subject[] | string> {
         return await this.subjectsRepository.createQueryBuilder('s')
             .innerJoinAndSelect('s.subjectCategory', 'ss')
             .where(career ? `ss.career_id = ${career}`:'')
             .loadRelationCountAndMap("s.opinionsCount", "s.opinions")
+            .leftJoinAndSelect("s.subjectParent", "sp")
+            .leftJoinAndSelect("sp.parent", "parent")
             .orderBy('s.id', 'DESC')
             .getMany()
     }
 
     async getMany() {
         return await this.subjectsRepository.createQueryBuilder('s')
+            .innerJoinAndSelect('s.subjectCategory', 'ss')
+            .loadRelationCountAndMap("s.opinionsCount", "s.opinions")
+            .orderBy('s.id', 'DESC')
+            .getMany()
+    }
+
+    async getManyByIds(ids: number[]):Promise<Subject[]> {
+        return await this.subjectsRepository.createQueryBuilder('s')
+            .where(`s.id IN (${ids.join(',')})`)
             .innerJoinAndSelect('s.subjectCategory', 'ss')
             .loadRelationCountAndMap("s.opinionsCount", "s.opinions")
             .orderBy('s.id', 'DESC')
@@ -98,5 +119,9 @@ export class SubjectRepository {
       .getMany()
 
       return subjects;
+    }
+
+    async getManyByFaculty(facultyId: number): Promise<Subject[]> {
+        return await this.subjectsRepository.find({ faculty_id: facultyId });
     }
 }

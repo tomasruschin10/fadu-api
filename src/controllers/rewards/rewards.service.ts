@@ -4,6 +4,7 @@ import { RewardRepository } from 'src/modules/database/repositories/rewardReposi
 import { UserRepository } from 'src/modules/database/repositories/userRepository.service';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
 import { RewardResponseDto } from './dto/reward-response.dto';
+import { User } from '@/models/user.entity';
 
 @Injectable()
 export class RewardsService {
@@ -18,14 +19,16 @@ export class RewardsService {
     per_page: string,
     order_by: string,
     order_direction: 'ASC' | 'DESC',
-    search: string
+    search: string,
+    faculty_id: number | null,
   ): Promise<PaginationResponseDto> {
     const rewards = await this.rewardRepository.getAll(
       page,
       per_page,
       order_by,
       order_direction,
-      search
+      search,
+      faculty_id,
     )
 
     return rewards as PaginationResponseDto;
@@ -55,9 +58,10 @@ export class RewardsService {
  }
 
 
-  async getNextReward(id: number) {
-    const userOponionPoints = await this.userRepository.getOpinionPoints(id);
-    const nextReward = await this.rewardRepository.findNextReward(userOponionPoints);
+  async getNextReward(userId: number) {
+    const userOponionPoints = await this.userRepository.getOpinionPoints(userId);
+    const user = await this.userRepository.findById(userId) as User;
+    const nextReward = await this.rewardRepository.findNextReward(userOponionPoints, user.faculty_id);
 
     return nextReward;
   }
