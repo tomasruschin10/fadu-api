@@ -37,23 +37,25 @@ export class AdvertisementRepository {
     }
 
     async getByKey(key, career_id, faculty_id: number | null): Promise<Advertisement[] | string> {
-        let date = new Date(Date.now()).toISOString()
         const query = this.advertisementsRepository.createQueryBuilder('a')
             .innerJoinAndSelect('a.image', 'ai')
             .innerJoinAndSelect('a.partner', 'ap')
             .leftJoinAndSelect('a.career', 'ac')
-            .where(`a.date_start <= '${date}' && a.date_end >= '${date}' && a.key = '${key}'`)
+            .where('a.date_start <= :currentDate AND a.date_end >= :currentDate AND a.key = :key', {
+                currentDate: new Date(),
+                key: key
+            })
             .orderBy('a.order', 'ASC')
 
         if (career_id) {
-            query.andWhere(`a.career_id = ${career_id} OR a.career_id IS NULL`)
+            query.andWhere(`a.career_id = :careerId OR a.career_id IS NULL`, { careerId: career_id });
         }
 
         if (faculty_id) {
-            query.andWhere(`a.faculty_id = ${faculty_id}`)
+            query.andWhere(`a.faculty_id = :facultyId`, { facultyId: faculty_id });
         }
 
-        return await query.getMany()
+        return await query.getMany();
     }
 
 
