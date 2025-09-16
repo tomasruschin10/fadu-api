@@ -46,6 +46,7 @@ import { Promotion } from 'src/models/promotion.entity';
 import { PromotionInteraction } from 'src/models/promotionInteraction.entity';
 import { UserInteraction } from 'src/models/userInteraction.entity';
 import { Faculty } from 'src/models/faculty.entity';
+import { PaidBanner } from '@/models/paidBanner.entity';
 
 export const databaseProviders = [ 
   {
@@ -276,6 +277,11 @@ export const databaseProviders = [
   {
     provide: 'FACULTY_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(Faculty),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'PAID_BANNER_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(PaidBanner),
     inject: ['DbConnectionToken'],
   }
 ];

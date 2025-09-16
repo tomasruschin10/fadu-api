@@ -45,6 +45,7 @@ import { PromotionInteractionRepository } from 'src/modules/database/repositorie
 import { UserInteraction } from 'src/models/userInteraction.entity';
 import { UserInteractionRepository } from 'src/modules/database/repositories/userInteraction.repository';
 import { FacultyRepository } from 'src/modules/database/repositories/faculty.repository';
+import { PaidBannerRepository } from '@/modules/database/repositories/paidBanner.repository';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -92,4 +93,5 @@ export const repositories = [
     PromotionInteractionRepository,
     UserInteractionRepository,
     FacultyRepository,
+    PaidBannerRepository,
 ]
