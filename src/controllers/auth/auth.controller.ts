@@ -116,7 +116,11 @@ export class AuthController {
     let fileUploaded = await this.uploadFile(file);
     let user = await this.authService.register(registerBody, fileUploaded);
 
-    await this.sendRegistrationEmail(user.email, user.username);
+    try {
+      await this.sendRegistrationEmail(user.email, user.username);
+    } catch (error) {
+      console.error(`Error sending email: ${error.message}`);
+    }
 
     const token = await this.generateToken(user);
     return res.status(HttpStatus.OK).json({ token: token });
