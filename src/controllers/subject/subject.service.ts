@@ -167,4 +167,11 @@ export class SubjectService {
       }
     }
   }
+
+  async editOne(subjectId: number, payload:any) {
+    const subject = await this.subjectRepository.getById(subjectId);
+    Object.assign(subject, payload)
+    await this.subjectRepository.update(subjectId, subject);
+    return subject;
+  }
 }

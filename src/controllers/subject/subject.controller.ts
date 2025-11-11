@@ -73,16 +73,17 @@ export class SubjectController {
     }
 
     
+    
     @UseGuards(JwtAuthGuard)
-    @Put('update')
+    @Put('update/:id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 400, description: 'Incorrect Data'})
     @ApiResponse({status: 404, description: 'Record not found'})
     @ApiResponse({status: 200, description: 'Updated Registration', type: SubjectResponseDto})
-    async update(@Body() req : any) {
+    async update(@Param('id') id: number, @Body() req : any) {
       const updateBody: subjectUpdateBody = req;
-      return await this.subjectService.update(updateBody);
+      return await this.subjectService.editOne(+id, updateBody);
     }
 
     
