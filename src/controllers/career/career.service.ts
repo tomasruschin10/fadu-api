@@ -39,10 +39,16 @@ export class CareerService {
       if (!career) throw new HttpException('Career not found', HttpStatus.NOT_FOUND)
 
       if (file) {
-         const image =(await this.imageRepository.create(file))
-         request.image_id = image.id
+         if (career.image_id) {
+            await this.deleteFirebase(career.image_id)
+            await this.imageRepository.update(career.image_id, file)
+            request.image_id = career.image_id
+         } else {
+            const image = await this.imageRepository.create(file)
+            request.image_id = image.id
+         }
       } else {
-         request.image_id = career.image_id
+         request.image_id = career.image_id ?? null
       }
       const payload = Object.assign(career, request)
       const updatedCareer = await this.careerRepository.update(id, payload)
