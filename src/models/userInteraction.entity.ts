@@ -6,6 +6,7 @@ import { Notice } from './notice.entity';
 import { Advertisement } from './advertisement.entity';
 import { Modal } from './modal.entity';
 import { Offer } from './offer.entity';
+import { PaidBanner } from './paidBanner.entity';
 
 @Entity({ name: 'user_interactions' })
 export class UserInteraction {
@@ -30,7 +31,10 @@ export class UserInteraction {
     @Column({ nullable: true })
     offer_id: number;
 
-    @Column({ type: 'enum', enum: ['promotion', 'news', 'advertisement', 'modal', 'button', 'offer'], nullable: false })
+    @Column({ nullable: true })
+    banner_id: number;
+
+    @Column({ type: 'enum', enum: ['promotion', 'news', 'advertisement', 'modal', 'button', 'offer', 'banner'], nullable: false })
     content_type: string;
 
     @Column({ type: 'enum', enum: ['view', 'click', 'redeem', 'view_more', 'contact', 'search'], default: 'view' })
@@ -66,4 +70,8 @@ export class UserInteraction {
     @ManyToOne(() => Offer, offer => offer.interactions)
     @JoinColumn({ name: 'offer_id' })
     offer: Offer;
+
+    @ManyToOne(() => PaidBanner, PaidBanner => PaidBanner.interactions)
+    @JoinColumn({ name: 'banner_id' })
+    banner: Offer;
 }

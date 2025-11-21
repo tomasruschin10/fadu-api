@@ -1,10 +1,11 @@
 
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, JoinColumn, ManyToOne } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { Moment } from 'moment';
 import { Image } from './image.entity';
 import { Career } from './career.entity';
 import { Faculty } from './faculty.entity';
 import { BannerLocation } from '@/controllers/paidBanner/paidBanner.enum';
+import { UserInteraction } from './userInteraction.entity';
 
 
 @Entity({name:'paid_banners'})
@@ -70,4 +71,7 @@ export class PaidBanner {
     referencedColumnName: 'id'
   })
   career: Career;
+
+  @OneToMany(() => UserInteraction, interaction => interaction.banner, { onDelete: 'CASCADE' })
+  interactions: UserInteraction[];
 }

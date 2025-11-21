@@ -14,10 +14,10 @@ export class CreateUserInteractionDto {
   @IsNumber()
   user_id: number;
 
-  @ApiProperty({ description: 'Type of content being interacted with', enum: ['promotion', 'news', 'advertisement', 'modal', 'offer', 'button'] })
+  @ApiProperty({ description: 'Type of content being interacted with', enum: ['promotion', 'news', 'advertisement', 'modal', 'offer', 'button', 'banner'] })
   @IsNotEmpty()
-  @IsEnum(['promotion', 'news', 'advertisement', 'modal', 'offer', 'button'])
-  content_type: 'promotion' | 'news' | 'advertisement' | 'modal' | 'offer' | 'button';
+  @IsEnum(['promotion', 'news', 'advertisement', 'modal', 'offer', 'button', 'banner'])
+  content_type: 'promotion' | 'news' | 'advertisement' | 'modal' | 'offer' | 'button' | 'banner';
 
   @ApiProperty({ description: 'ID of the content being interacted with' })
   @IsNotEmpty()
@@ -49,9 +49,9 @@ export class UserInteractionResponseDto {
   @Type(() => userDto)
   user: userDto;
 
-  @ApiProperty({ description: 'Type of content interacted with', enum: ['promotion', 'news', 'advertisement', 'modal', 'offer', 'button'] })
+  @ApiProperty({ description: 'Type of content interacted with', enum: ['promotion', 'news', 'advertisement', 'modal', 'offer', 'button', 'banner'] })
   @Expose()
-  content_type: 'promotion' | 'news' | 'advertisement' | 'modal' | 'button' | 'offer';
+  content_type: 'promotion' | 'news' | 'advertisement' | 'modal' | 'button' | 'offer' | 'banner';
 
   @ApiProperty({ description: 'ID of the content interacted with' })
   @Expose()
@@ -67,6 +67,8 @@ export class UserInteractionResponseDto {
         return obj.modal_id;
       case 'offer':
         return obj.offer_id;
+      case 'banner':
+        return obj.banner_id;
       default:
         return null;
     }

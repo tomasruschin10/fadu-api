@@ -70,6 +70,9 @@ export class UserInteractionService {
       case 'offer':
         interactionData.offer_id = contentId;
         break;
+      case 'banner':
+        interactionData.banner_id = contentId;
+        break;
       default:
         interactionData.section_name = section_name;
     }
