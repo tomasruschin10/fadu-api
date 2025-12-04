@@ -177,16 +177,67 @@ export class PostService {
     }
   }
 
+  
   async getRecentPosts(limit: number = 10, userId: number): Promise<PostResponseDto[]> {
+    const method = 'getRecentPosts';
+    this.logInfo(method, `Starting - userId: ${userId}, limit: ${limit}`);
+    
     try {
+      // Step 1: Get career_id
+      this.logInfo(method, `Step 1: Getting career for user ${userId}`);
       const career_id = await this.getCareerUser(userId);
+      this.logInfo(method, `Step 1 Complete: career_id = ${career_id}`);
+      
+      // Validate career_id
+      if (!career_id) {
+        this.logInfo(method, `User ${userId} has no career assigned, returning empty array`);
+        return [];
+      }
+  
+      // Step 2: Get career/thread details
+      this.logInfo(method, `Step 2: Getting thread details for career_id: ${career_id}`);
       const career = await this.threadRepository.getById(career_id);
+      
+      if (!career) {
+        this.logError(method, `Career/Thread not found`, new Error('Thread not found'), { 
+          userId, 
+          career_id 
+        });
+        throw new NotFoundException(`Career with id ${career_id} not found`);
+      }
+      
+      this.logInfo(method, `Step 2 Complete: career found`, { 
+        career_id: career.id, 
+        faculty_id: career.faculty_id 
+      });
+  
+      // Step 3: Get recent posts
+      this.logInfo(method, `Step 3: Fetching recent posts`, { 
+        limit, 
+        career_id, 
+        faculty_id: career.faculty_id 
+      });
       const recentPosts = await this.postRepository.getRecentPosts(limit, career_id, career.faculty_id);
-      this.logInfo('getRecentPosts', `Retrieved ${recentPosts.length} recent posts`);
+      this.logInfo(method, `Step 3 Complete: Retrieved ${recentPosts.length} recent posts`);
+  
+      // Step 4: Add counters
+      this.logInfo(method, `Step 4: Adding counters to ${recentPosts.length} posts`);
       const postWithcounters = await this.addCountersToPosts(recentPosts);
-      return postWithcounters.map(post => this.toResponseDto(post));
+      this.logInfo(method, `Step 4 Complete: Counters added successfully`);
+  
+      // Step 5: Transform to DTOs
+      this.logInfo(method, `Step 5: Transforming to response DTOs`);
+      const result = postWithcounters.map(post => this.toResponseDto(post));
+      this.logInfo(method, `Success: Returning ${result.length} posts for user ${userId}`);
+      
+      return result;
     } catch (error) {
-      this.logError('getRecentPosts', 'Error retrieving recent posts', error);
+      this.logError(method, 'Error retrieving recent posts', error, { 
+        userId, 
+        limit,
+        errorMessage: error.message,
+        errorStack: error.stack 
+      });
       throw error;
     }
   }
