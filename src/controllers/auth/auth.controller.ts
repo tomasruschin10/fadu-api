@@ -248,7 +248,7 @@ export class AuthController {
     const mailOptions = {
       from: FromEmails.NoReply,
       to: email,
-      subject: "¡Ya formás parte de MuyFadu! - Registro exitoso",
+      subject: "¡Ya formás parte de MuyApp! - Registro exitoso",
       html: this.generateRegistrationEmailTemplate(username, email),
     };
 
@@ -262,9 +262,9 @@ export class AuthController {
     return `
       <html>
         <body>
-          <h1>¡Te damos la bienvenida a MuyFadu!</h1>
+          <h1>¡Te damos la bienvenida a MuyApp!</h1>
           <p>¡Hola ${username}!</p>
-          <p>¡Ya estás adentro! Tu cuenta está lista para usar, así que ahora formás parte de la comunidad de MuyFadu. 🎉</p>
+          <p>¡Ya estás adentro! Tu cuenta está lista para usar, así que ahora formás parte de la comunidad de MuyApp. 🎉</p>
           <p>Tus datos:</p>
           <ul>
             <li><strong>Usuario:</strong> ${username}</li>
@@ -272,7 +272,7 @@ export class AuthController {
           </ul>
           <p>Gracias por sumarte. ¡Esperamos que te cope la app!</p>
           <p>Si este registro no lo hiciste vos, tranqui, podés ignorar este mail.</p>
-          <p>Nos vemos en MuyFadu. 👋</p>
+          <p>Nos vemos en MuyApp. 👋</p>
         </body>
       </html>
     `;

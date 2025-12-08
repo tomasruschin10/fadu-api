@@ -1,3 +1,3 @@
 export enum FromEmails {
-  NoReply = 'no-reply@muyfadu.com'
+  NoReply = 'noreply@muyapp.com'
 }
