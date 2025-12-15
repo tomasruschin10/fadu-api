@@ -24,8 +24,10 @@ export class OfferController {
     async create( @Body() body: offerCreateDto, @UploadedFiles() files: Express.Multer.File[], @Req() req:any) {
       let filesUploaded = await this.uploadFiles(files);
 
-      const createBody: offerBody = body;
+      const createBody: any = body;
       const faculty_id = req['facultyId'];
+      const userId = req.user.userId
+      createBody.userId = userId;
       return await this.offerService.create(createBody, filesUploaded, +faculty_id || null);
     }
 
