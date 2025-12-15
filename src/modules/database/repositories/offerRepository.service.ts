@@ -89,7 +89,7 @@ export class OfferRepository {
       return await this.normalizeImages(offers) as Offer[];
     }
 
-    async getById(id): Promise<Offer | string> {
+    async getById(id): Promise<Offer | null> {
         const offer = await this.offersRepository.createQueryBuilder('o')
             .innerJoinAndSelect('o.offerCategory', 'oo')
             .leftJoinAndSelect('o.images', 'oi')
@@ -98,7 +98,7 @@ export class OfferRepository {
             .where(`o.id = ${id}`)
             .getOne()
         if (!offer) {
-            throw new HttpException('error! record not found', HttpStatus.NOT_FOUND);
+          throw new HttpException('error! record not found', HttpStatus.NOT_FOUND);
         }
       return await this.normalizeImages(offer) as Offer;
     }

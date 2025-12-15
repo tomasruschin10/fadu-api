@@ -21,11 +21,12 @@ export class OfferController {
     @ApiResponse({ status: 500, description: 'Server Error' })
     @ApiResponse({ status: 400, description: 'Incorrect Data' })
     @ApiResponse({ status: 200, description: 'Correct Registration', type: offerDto })
-    async create( @Body() req: offerCreateDto, @UploadedFiles() files: Express.Multer.File[] ) {
+    async create( @Body() body: offerCreateDto, @UploadedFiles() files: Express.Multer.File[], @Req() req:any) {
       let filesUploaded = await this.uploadFiles(files);
 
-      const createBody: offerBody = req;
-      return await this.offerService.create(createBody, filesUploaded);
+      const createBody: offerBody = body;
+      const faculty_id = req['facultyId'];
+      return await this.offerService.create(createBody, filesUploaded, +faculty_id || null);
     }
 
     @Patch(':id/change-approved-status')
