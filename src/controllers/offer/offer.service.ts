@@ -75,6 +75,7 @@ Context: ${contextInfo}
         career_id: !isNaN(parseInt(request.career_id)) ? parseInt(request.career_id) : null ,
         user_id: request.userId,
         url: request.url,
+        faculty_id: faculty_id
       };
       if (request?.email) {
         data.email = request.email;
@@ -96,9 +97,6 @@ Context: ${contextInfo}
       }
       if (request?.order) {
         data.order = request.order;
-      }
-      if (faculty_id) {
-        data.faculty_id = request.faculty_id;
       }
 
       const both_dates_present = request?.start_date && request?.end_date;
