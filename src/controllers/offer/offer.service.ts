@@ -196,9 +196,9 @@ Context: ${contextInfo}
   async delete(id: number) {
     const offer = await this.offerRepository.delete(id);
     await this.deleteFirebase(offer.image_id);
-    await this.imageRepository.delete(offer.image_id);
+    // await this.imageRepository.delete(offer.image_id);
 
-    return { statusCode: 200, message: "removed" };
+    return;
   }
 
   async getWorkOffers(career, search, onlyAvailable: boolean) {

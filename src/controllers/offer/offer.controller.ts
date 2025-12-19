@@ -131,7 +131,7 @@ export class OfferController {
     @Get('all/admin')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: offerDto})
-    async getAdminAll(@Headers() header, @Query() query: {search: string}, @Req() req) {
+    async getAdminAll(@Query() query: {search: string}, @Req() req) {
       const faculty_id = req['facultyId'];
       return await this.offerService.getAdminAll(query.search, faculty_id || null);
     }

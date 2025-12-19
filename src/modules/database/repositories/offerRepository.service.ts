@@ -186,7 +186,7 @@ export class OfferRepository {
         }
       }
 
-      async getAdminAll(search: string, faculty_id: null | number): Promise<Offer[] | string> {
+      async getAdminAll(search: string, faculty_id: null | number): Promise<Offer[]> {
         const queryBuilder = this.offersRepository.createQueryBuilder('o')
           .innerJoinAndSelect('o.offerCategory', 'oo')
           .leftJoinAndSelect('o.images', 'oi')
