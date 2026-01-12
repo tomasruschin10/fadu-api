@@ -47,6 +47,7 @@ import { PromotionInteraction } from 'src/models/promotionInteraction.entity';
 import { UserInteraction } from 'src/models/userInteraction.entity';
 import { Faculty } from 'src/models/faculty.entity';
 import { PaidBanner } from '@/models/paidBanner.entity';
+import { FacultyChangeRequest } from '@/models/faculty-change-request.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -104,7 +105,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       Subject, UserSubject, ExtraScore, ResourceCategory, Resource,
       Balance, Opinion, Tag, OpinionTag, OpinionAnswer, LostObject, Config, GeneralNotification, SubjectParent, Reward, RewardRequest, ScheduledPushNotification, ReferralHistory,
       Event, Thread, Post, Comment, Vote, Action, UserAction, ActionType, Modal, UserModalInteraction, Promotion, PromotionInteraction, UserInteraction,
-      Faculty, PaidBanner
+      Faculty, PaidBanner, FacultyChangeRequest,
     ]
   });
 
