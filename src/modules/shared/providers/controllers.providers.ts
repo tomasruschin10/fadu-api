@@ -43,6 +43,7 @@ import { PromotionsModule } from "src/controllers/promotion/promotion.module";
 import { UserInteractionsModule } from "src/controllers/userInteractions/user-interactions.module";
 import { FacultyModule } from "src/controllers/faculty/faculty.module";
 import { PaidBannerModule } from "@/controllers/paidBanner/paidBanner.module";
+import { FacultyChangeRequestModule } from "@/controllers/faculty-change-request/faculty-change-request.module";
 
 export const controllers = [
   AuthModule,
@@ -90,4 +91,5 @@ export const controllers = [
   UserInteractionsModule,
   FacultyModule,
   PaidBannerModule,
+  FacultyChangeRequestModule,
 ];
