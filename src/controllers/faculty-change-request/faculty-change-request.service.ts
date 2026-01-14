@@ -1,4 +1,5 @@
 import { Injectable, HttpException, HttpStatus, Inject } from '@nestjs/common';
+import { WinstonLogger } from '@payk/nestjs-winston';
 import { FacultyChangeRequestRepository } from '@/modules/database/repositories/facultyChangeRequest.repository';
 import { UserRepository } from '@/modules/database/repositories/userRepository.service';
 import { FacultyRepository } from '@/modules/database/repositories/faculty.repository';
@@ -12,73 +13,161 @@ import { plainToClass } from 'class-transformer';
 
 @Injectable()
 export class FacultyChangeRequestService {
+  private readonly logger = new WinstonLogger(FacultyChangeRequestService.name);
+
   constructor(
     private readonly facultyChangeRequestRepository: FacultyChangeRequestRepository,
     private readonly userRepository: UserRepository,
     private readonly facultyRepository: FacultyRepository,
   ) {}
 
+  private logInfo(method: string, message: string, data?: any): void {
+    const timestamp = new Date().toISOString();
+    const dataInfo = data ? JSON.stringify(data, null, 2) : 'No additional data';
+
+    const logMessage = `
+[INFO] ${timestamp} - ${FacultyChangeRequestService.name}.${method}
+Message: ${message}
+Data: ${dataInfo}
+----------------------------------------`;
+
+    this.logger.log(logMessage);
+  }
+
+  private logError(method: string, message: string, error: any, context?: any): void {
+    const timestamp = new Date().toISOString();
+    const errorMessage = error instanceof Error ? error.stack : JSON.stringify(error);
+    const contextInfo = context ? JSON.stringify(context, null, 2) : 'No additional context';
+
+    const logMessage = `
+[ERROR] ${timestamp} - ${FacultyChangeRequestService.name}.${method}
+Message: ${message}
+Error: ${errorMessage}
+Context: ${contextInfo}
+----------------------------------------`;
+
+    this.logger.error(logMessage);
+  }
+
   async create(
     userId: number,
     createFacultyChangeRequestDto: CreateFacultyChangeRequestDto,
   ): Promise<FacultyChangeRequestResponseDto> {
-    const user = await this.userRepository.findById(userId);
-    if (!user) {
-      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
-    }
+    const method = 'create';
+    this.logInfo(method, 'Starting faculty change request creation', {
+      userId,
+      dto: createFacultyChangeRequestDto,
+    });
 
-    const currentFaculty = await this.facultyRepository.findOneById(
-      createFacultyChangeRequestDto.current_faculty_id,
-    );
-    if (!currentFaculty) {
-      throw new HttpException(
-        'Current faculty not found',
-        HttpStatus.NOT_FOUND,
+    try {
+      const user = await this.userRepository.findById(userId);
+      if (!user) {
+        this.logError(method, 'User not found', new Error('User lookup failed'), { userId });
+        throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+      }
+      this.logInfo(method, 'User found', { userId, userEmail: user.email });
+
+      const currentFaculty = await this.facultyRepository.findOneById(
+        createFacultyChangeRequestDto.current_faculty_id,
       );
-    }
+      if (!currentFaculty) {
+        this.logError(method, 'Current faculty not found', new Error('Faculty lookup failed'), {
+          facultyId: createFacultyChangeRequestDto.current_faculty_id,
+        });
+        throw new HttpException(
+          'Current faculty not found',
+          HttpStatus.NOT_FOUND,
+        );
+      }
+      this.logInfo(method, 'Current faculty found', {
+        facultyId: currentFaculty.id,
+        facultyName: currentFaculty.title,
+      });
 
-    const requestedFaculty = await this.facultyRepository.findOneById(
-      createFacultyChangeRequestDto.requested_faculty_id,
-    );
-    if (!requestedFaculty) {
-      throw new HttpException(
-        'Requested faculty not found',
-        HttpStatus.NOT_FOUND,
+      const requestedFaculty = await this.facultyRepository.findOneById(
+        createFacultyChangeRequestDto.requested_faculty_id,
       );
+      if (!requestedFaculty) {
+        this.logError(method, 'Requested faculty not found', new Error('Faculty lookup failed'), {
+          facultyId: createFacultyChangeRequestDto.requested_faculty_id,
+        });
+        throw new HttpException(
+          'Requested faculty not found',
+          HttpStatus.NOT_FOUND,
+        );
+      }
+      this.logInfo(method, 'Requested faculty found', {
+        facultyId: requestedFaculty.id,
+        facultyName: requestedFaculty.title,
+      });
+
+      if (
+        createFacultyChangeRequestDto.current_faculty_id ===
+        createFacultyChangeRequestDto.requested_faculty_id
+      ) {
+        this.logError(method, 'Same faculty validation failed', new Error('Same faculty'), {
+          currentFacultyId: createFacultyChangeRequestDto.current_faculty_id,
+          requestedFacultyId: createFacultyChangeRequestDto.requested_faculty_id,
+        });
+        throw new HttpException(
+          'Current and requested faculties cannot be the same',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      const existingPendingRequest =
+        await this.facultyChangeRequestRepository.findPendingByUserId(userId);
+      if (existingPendingRequest) {
+        this.logError(method, 'Pending request already exists', new Error('Duplicate pending request'), {
+          userId,
+          existingRequestId: existingPendingRequest.id,
+        });
+        throw new HttpException(
+          'User already has a pending faculty change request',
+          HttpStatus.CONFLICT,
+        );
+      }
+      this.logInfo(method, 'No pending requests found for user', { userId });
+
+      const payload: PayloadFacultyChangeRequest = {
+        user_id: userId,
+        current_faculty_id: createFacultyChangeRequestDto.current_faculty_id,
+        requested_faculty_id: createFacultyChangeRequestDto.requested_faculty_id,
+        reason: createFacultyChangeRequestDto.reason,
+        status: FacultyChangeRequestStatus.PENDING,
+      };
+
+      this.logInfo(method, 'Payload prepared for database insertion', {
+        payload,
+        payloadKeys: Object.keys(payload),
+        payloadValues: Object.values(payload),
+      });
+
+      const facultyChangeRequest =
+        await this.facultyChangeRequestRepository.create(payload);
+
+      this.logInfo(method, 'Faculty change request created successfully', {
+        requestId: facultyChangeRequest.id,
+        userId: facultyChangeRequest.user.id,
+        currentFacultyId: facultyChangeRequest.currentFaculty,
+        requestedFacultyId: facultyChangeRequest.requestedFaculty,
+        status: facultyChangeRequest.status,
+      });
+
+      const responseDto = this.toResponseDto(facultyChangeRequest);
+      this.logInfo(method, 'Response DTO created', { responseDto });
+
+      return responseDto;
+    } catch (error) {
+      this.logError(method, 'Error creating faculty change request', error, {
+        userId,
+        dto: createFacultyChangeRequestDto,
+      });
+      throw error;
     }
-
-    if (
-      createFacultyChangeRequestDto.current_faculty_id ===
-      createFacultyChangeRequestDto.requested_faculty_id
-    ) {
-      throw new HttpException(
-        'Current and requested faculties cannot be the same',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-
-    const existingPendingRequest =
-      await this.facultyChangeRequestRepository.findPendingByUserId(userId);
-    if (existingPendingRequest) {
-      throw new HttpException(
-        'User already has a pending faculty change request',
-        HttpStatus.CONFLICT,
-      );
-    }
-
-    const payload: PayloadFacultyChangeRequest = {
-      user_id: userId,
-      current_faculty_id: createFacultyChangeRequestDto.current_faculty_id,
-      requested_faculty_id: createFacultyChangeRequestDto.requested_faculty_id,
-      reason: createFacultyChangeRequestDto.reason,
-      status: FacultyChangeRequestStatus.PENDING,
-    };
-
-    const facultyChangeRequest =
-      await this.facultyChangeRequestRepository.create(payload);
-    return this.toResponseDto(facultyChangeRequest);
   }
 
+  // ... resto de métodos sin cambios
   async findAll(
     page: number = 1,
     limit: number = 10,
@@ -218,6 +307,8 @@ export class FacultyChangeRequestService {
   private toResponseDto(
     facultyChangeRequest: FacultyChangeRequest,
   ): FacultyChangeRequestResponseDto {
-    return plainToClass(FacultyChangeRequestResponseDto, facultyChangeRequest, { excludeExtraneousValues: true  });
+    return plainToClass(FacultyChangeRequestResponseDto, facultyChangeRequest, {
+      excludeExtraneousValues: true,
+    });
   }
 }
