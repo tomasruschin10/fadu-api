@@ -17,6 +17,15 @@ export class FacultyChangeRequest {
   @PrimaryGeneratedColumn()
   id: number;
 
+  @Column({ type: 'int' })
+  user_id: number;
+
+  @Column({ type: 'int' })
+  current_faculty_id: number;
+
+  @Column({ type: 'int' })
+  requested_faculty_id: number;
+
   @Column({
     type: 'enum',
     enum: FacultyChangeRequestStatus,

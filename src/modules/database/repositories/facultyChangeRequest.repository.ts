@@ -2,6 +2,7 @@ import { Injectable, Inject, HttpException, HttpStatus } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { FacultyChangeRequest } from '../../../models/faculty-change-request.entity';
 import { FacultyChangeRequestStatus } from '@/controllers/faculty-change-request/enum/status.enum';
+import { PayloadFacultyChangeRequest } from '@/controllers/faculty-change-request/interfaces/faculty-change-request.interface';
 
 @Injectable()
 export class FacultyChangeRequestRepository {
@@ -11,7 +12,7 @@ export class FacultyChangeRequestRepository {
   ) {}
 
   async create(
-    facultyChangeRequest: Partial<FacultyChangeRequest>,
+    facultyChangeRequest: PayloadFacultyChangeRequest,
   ): Promise<FacultyChangeRequest> {
     const newRequest =
       this.facultyChangeRequestRepository.create(facultyChangeRequest);
