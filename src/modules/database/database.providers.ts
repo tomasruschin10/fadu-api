@@ -74,7 +74,7 @@ export const SERVER_CONFIG = {
     password: config.get("database.password"),
     database: config.get("database.database"),
     logging: false,
-    synchronize: env === 'development' ? false : true,
+    synchronize: env === 'development' ? true : true,
     // synchronize:  true, 
     autoLoadEntities: true
 

@@ -33,39 +33,44 @@ export class RewardsRequestsRepository {
     endDate?: string 
   ): Promise<PaginationResponseDto> {
     const offset = (parseInt(page) - 1) * parseInt(per_page);
-     const query = this.rewardRequestRepository.createQueryBuilder('t')
-        .leftJoinAndSelect('t.user', 'user')
-        .leftJoinAndSelect('t.reward', 'reward')
-        .orderBy('t.id', 'DESC')
-        .skip(offset)
-        .take(parseInt(per_page));
+    const query = this.rewardRequestRepository.createQueryBuilder('t')
+      .leftJoinAndSelect('t.user', 'user')
+      .leftJoinAndSelect('t.reward', 'reward')
+      .orderBy('t.id', 'DESC')
+      .skip(offset)
+      .take(parseInt(per_page));
 
-      let filtersQueries: string[] = [];
-      let filtersValues: object = {};
+    let filtersQueries: string[] = [];
+    let filtersValues: Record<string, any> = {};
 
-      if (status) {
-        filtersQueries.push('t.status = :status')
-        filtersValues['status'] = status ;
+    if (status) {
+      filtersQueries.push('t.status = :status');
+      filtersValues['status'] = status;
+    }
 
-        query.where(filtersQueries.join(' AND '), filtersValues)
-      }
+    if (startDate && endDate) {
+      const parsedEndDate = parseDate(endDate);
+      parsedEndDate.setHours(23, 59, 59, 999);
+      
+      filtersQueries.push('t.created_at BETWEEN :startDate AND :endDate');
+      filtersValues['startDate'] = parseDate(startDate);
+      filtersValues['endDate'] = parsedEndDate;
+    }
 
-      if (startDate && endDate) {
-        filtersQueries.push(`t.created_at BETWEEN :startDate AND :endDate`)
-        filtersValues['startDate'] = parseDate(startDate) ;
-        filtersValues['endDate'] = parseDate(endDate).setHours(23, 59, 59, 999); 
-      }
+    if (faculty_id) {
+      filtersQueries.push('user.faculty_id = :faculty_id');
+      filtersValues['faculty_id'] = faculty_id;
+    }
 
-      if (faculty_id) {
-        filtersQueries.push(`user.faculty_id = :faculty_id`)
-        filtersValues['faculty_id'] = faculty_id ;
-      }
+    if (filtersQueries.length > 0) {
+      query.where(filtersQueries.join(' AND '), filtersValues);
+    }
 
-      const queryResult = await query.getMany()
-      const data = plainToClass(RewardRequestResponseDto, queryResult, { excludeExtraneousValues: true });
+    const queryResult = await query.getMany();
+    const data = plainToClass(RewardRequestResponseDto, queryResult, { excludeExtraneousValues: true });
 
-      const filters = {filtersQueries, filtersValues}
-      return await this.sharedService.formatPagination(page, per_page, data, this.rewardRequestRepository, filters)
+    const filters = { filtersQueries, filtersValues };
+    return await this.sharedService.formatPagination(page, per_page, data, this.rewardRequestRepository, filters);
   }
 
   async getAllForExport(
