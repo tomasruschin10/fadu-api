@@ -31,23 +31,24 @@ export class RewardsRequestsRepository {
     status?: string,
     startDate?: string,
     endDate?: string 
-  ): Promise<PaginationResponseDto> {
-    const offset = (parseInt(page) - 1) * parseInt(per_page);
-    const query = this.rewardRequestRepository.createQueryBuilder('t')
+  ): Promise<PaginationResponseDto<RewardRequestResponseDto[]>> {
+    const pageNumber = parseInt(page);
+    const perPageNumber = parseInt(per_page);
+    const offset = (pageNumber - 1) * perPageNumber;
+  
+    const queryBuilder = this.rewardRequestRepository.createQueryBuilder('t')
       .leftJoinAndSelect('t.user', 'user')
       .leftJoinAndSelect('t.reward', 'reward')
-      .orderBy('t.id', 'DESC')
-      .skip(offset)
-      .take(parseInt(per_page));
-
+      .orderBy('t.id', 'DESC');
+  
     let filtersQueries: string[] = [];
     let filtersValues: Record<string, any> = {};
-
+  
     if (status) {
       filtersQueries.push('t.status = :status');
       filtersValues['status'] = status;
     }
-
+  
     if (startDate && endDate) {
       const parsedEndDate = parseDate(endDate);
       parsedEndDate.setHours(23, 59, 59, 999);
@@ -56,21 +57,38 @@ export class RewardsRequestsRepository {
       filtersValues['startDate'] = parseDate(startDate);
       filtersValues['endDate'] = parsedEndDate;
     }
-
-    if (faculty_id) {
+  
+    if (faculty_id !== null && faculty_id !== undefined) {
       filtersQueries.push('user.faculty_id = :faculty_id');
-      filtersValues['faculty_id'] = faculty_id;
+      filtersValues['faculty_id'] = +faculty_id;
     }
-
+  
     if (filtersQueries.length > 0) {
-      query.where(filtersQueries.join(' AND '), filtersValues);
+      queryBuilder.where(filtersQueries.join(' AND '), filtersValues);
     }
-
-    const queryResult = await query.getMany();
-    const data = plainToClass(RewardRequestResponseDto, queryResult, { excludeExtraneousValues: true });
-
-    const filters = { filtersQueries, filtersValues };
-    return await this.sharedService.formatPagination(page, per_page, data, this.rewardRequestRepository, filters);
+  
+    const [queryResult, total] = await queryBuilder
+      .skip(offset)
+      .take(perPageNumber)
+      .getManyAndCount();
+  
+    const data = plainToClass(RewardRequestResponseDto, queryResult, { 
+      excludeExtraneousValues: true 
+    });
+  
+    const totalPages = Math.ceil(total / perPageNumber);
+  
+    return {
+      data,
+      meta: {
+        current_page: pageNumber,
+        total_elements: total,
+        per_page: perPageNumber,
+        total_pages: totalPages,
+        next_page: pageNumber < totalPages ? pageNumber + 1 : null,
+        previous_page: pageNumber > 1 ? pageNumber - 1 : null,
+      }
+    };
   }
 
   async getAllForExport(
