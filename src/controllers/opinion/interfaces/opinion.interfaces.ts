@@ -19,4 +19,5 @@ export interface OpinionQueryParams {
     startDate?: string;
     endDate?: string;
     faculty_id?: string;
+    filter?: string;
 }

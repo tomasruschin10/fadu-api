@@ -13,6 +13,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { FirestorageModule } from './controllers/firestorage/firestorage.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { FacultyFilterMiddleware } from './middlewares/faculty-filter.middleware';
+import { StatisticsModule } from './controllers/statistics/statistics.module';
+import * as config from "config";
 
 @Module({
   imports: [
@@ -27,8 +29,8 @@ import { FacultyFilterMiddleware } from './middlewares/faculty-filter.middleware
         pool: true,
         tls: { secureProtocol: "TLSv1_method" },
         auth: {
-          user: "ruizgarcesariel@gmail.com",
-          pass: "cwzxatrmeqinoigc",
+          user: config.get("email.user"),
+          pass: config.get("email.password"),
         },
       },
       defaults: {
@@ -59,6 +61,7 @@ import { FacultyFilterMiddleware } from './middlewares/faculty-filter.middleware
     }),
       ...controllers,
       FirestorageModule,
+      StatisticsModule,
       ScheduleModule.forRoot()
   ],
   controllers: [AppController],

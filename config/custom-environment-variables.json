@@ -2,7 +2,8 @@
   "server": {
     "port": "PORT",
     "ip": "IP",
-    "url": "SERVER_URL"
+    "url": "SERVER_URL",
+    "url-web": "SERVER_URL_WEB"
   },
   "database": {
     "host": "DB_HOST",
@@ -10,6 +11,35 @@
     "username": "DB_USERNAME",
     "password": "DB_PASSWORD",
     "database": "DB_DATABASE"
+  },
+  "firebase": {
+    "apiKey": "FIREBASE_API_KEY",
+    "authDomain": "FIREBASE_AUTH_DOMAIN",
+    "databaseURL": "FIREBASE_DATABASE_URL",
+    "projectId": "FIREBASE_PROJECT_ID",
+    "storageBucket": "FIREBASE_STORAGE_BUCKET",
+    "messagingSenderId": "FIREBASE_MESSAGING_SENDER_ID",
+    "appId": "FIREBASE_APP_ID"
+  },
+  "discord": {
+    "bitbucket": "DISCORD_BITBUCKET_WEBHOOK"
+  },
+  "oneSignal": {
+    "restApiKey": "ONESIGNAL_REST_API_KEY",
+    "appId": "ONESIGNAL_APP_ID"
+  },
+  "keys": {
+    "jwtKey": "JWT_KEY"
+  },
+  "mailchimp": {
+    "host": "MAILCHIMP_HOST",
+    "port": "MAILCHIMP_PORT",
+    "username": "MAILCHIMP_USERNAME",
+    "password": "MAILCHIMP_PASSWORD"
+  },
+  "email": {
+    "user": "EMAIL_USER",
+    "password": "EMAIL_PASSWORD"
   },
   "enviroment": "NODE_ENV"
 }

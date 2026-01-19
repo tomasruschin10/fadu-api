@@ -119,6 +119,28 @@ export class OpinionRepository {
             });
         }
 
+        // Filtro semanal
+        if (data.filter === 'weekly') {
+            const now = new Date();
+            const dayOfWeek = now.getDay();
+            const startOfWeek = new Date(now);
+            startOfWeek.setDate(now.getDate() - dayOfWeek);
+            startOfWeek.setHours(0, 0, 0, 0);
+            
+            const endOfWeek = new Date(startOfWeek);
+            endOfWeek.setDate(startOfWeek.getDate() + 6);
+            endOfWeek.setHours(23, 59, 59, 999);
+            
+            totalQuery.andWhere('o.created_at BETWEEN :weekStart AND :weekEnd', {
+                weekStart: startOfWeek,
+                weekEnd: endOfWeek
+            });
+            opinionQuery = opinionQuery.andWhere('o.created_at BETWEEN :weekStart AND :weekEnd', {
+                weekStart: startOfWeek,
+                weekEnd: endOfWeek
+            });
+        }
+
         const [total, opinions] = await Promise.all([
             totalQuery.getCount(),
             opinionQuery.getMany()

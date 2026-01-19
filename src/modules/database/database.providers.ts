@@ -1,5 +1,6 @@
 import { User } from 'src/models/user.entity';
 import { createConnection } from 'typeorm';
+import 'src/config.loader'; // Cargar dotenv PRIMERO
 import * as config from "config";
 import { Image } from 'src/models/image.entity';
 import { Role } from 'src/models/role.entity';
@@ -68,11 +69,11 @@ export const env = process.env.NODE_ENV ?? 'development'
 export const SERVER_CONFIG = {
     db: {
     type: 'mysql',
-    host: config.get("database.host"),
-    port: parseInt(config.get("database.port")),
-    username: config.get("database.username"),
-    password: config.get("database.password"),
-    database: config.get("database.database"),
+    host: process.env.DB_HOST || config.get("database.host") || 'localhost',
+    port: parseInt(process.env.DB_PORT || String(config.get("database.port") || 3306)),
+    username: process.env.DB_USERNAME || config.get("database.username") || 'root',
+    password: process.env.DB_PASSWORD || config.get("database.password") || 'password',
+    database: process.env.DB_DATABASE || config.get("database.database") || 'muyfadu',
     logging: false,
     synchronize: env === 'development' ? true : true,
     // synchronize:  true, 

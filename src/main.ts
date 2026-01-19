@@ -1,3 +1,11 @@
+import * as dotenv from 'dotenv';
+import * as path from 'path';
+
+// Cargar .env PRIMERO, ANTES que nada
+dotenv.config({ 
+  path: path.resolve(process.cwd(), '.env') 
+});
+
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { WINSTON_MODULE_NEST_PROVIDER } from '@payk/nestjs-winston';
