@@ -16,6 +16,20 @@ import { PaginationResponseDto } from "src/modules/shared/dto/response-paginatio
 import { UserWithcounters } from "src/controllers/user/interfaces/user.interfaces";
 import { parseDate } from "src/utils/helpers";
 
+// Minimal shape used for authentication flows to avoid returning full entity
+export interface IUserLogin {
+  id: number;
+  username: string;
+  email: string;
+  password: string;
+  active: boolean;
+  isConfirm: boolean;
+  userRole?: { role_id: number; role?: { id?: number; name?: string } }[];
+  image_id?: number | null;
+  faculty_id?: number | null;
+  career?: { id: number; name?: string } | null;
+}
+
 @Injectable()
 export class UserRepository {
   constructor(
@@ -25,19 +39,49 @@ export class UserRepository {
     private readonly userActionRepository: Repository<UserAction>,
   ) {}
 
+
+  async findForLogin(uoe: string): Promise<IUserLogin | null> {
+    const param = (uoe || "").trim();
+
+    const user = await this.usersRepository.findOne({
+      where: [{ username: param }, { email: param }],
+      relations: ["userRole", "userRole.role", "image", "career"],
+      order: { id: "DESC" },
+    });
+
+    if (!user) return null;
+
+    return {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      password: user.password,
+      active: !!user.active,
+      isConfirm: !!user.isConfirm,
+      userRole: user.userRole
+        ? user.userRole.map((ur) => ({
+            role_id: ur.role_id,
+            role: ur.role ? { id: ur.role.id, name: ur.role.name } : undefined,
+          }))
+        : undefined,
+      image_id: (user as any).image_id ?? null,
+      faculty_id: (user as any).faculty_id ?? null,
+      career: user.career ? { id: user.career.id, name: user.career.name } : null,
+    };
+  }
+
   async findUsername(uoe: string): Promise<User> {
-    return (
-      this.usersRepository
-        .createQueryBuilder("u")
-        .leftJoinAndSelect("u.userRole", "ur")
-        .innerJoinAndSelect("ur.role", "r")
-        .leftJoinAndSelect("u.career", "uc")
-        .leftJoinAndSelect("u.image", "ui")
-        // .where('u.email = :uoe',{ uoe})
-        .where("u.username = :uoe OR u.email = :uoe", { uoe })
-        .orderBy("u.id", "DESC")
-        .getOne()
-    );
+    const param = (uoe || "").trim();
+
+    return this.usersRepository
+      .createQueryBuilder("u")
+      .leftJoinAndSelect("u.userRole", "ur")
+      .leftJoinAndSelect("ur.role", "r")
+      .leftJoinAndSelect("u.career", "uc")
+      .leftJoinAndSelect("u.image", "ui")
+      .where("u.username = :param OR u.email = :param", { param })
+      .orderBy("u.id", "DESC")
+      .getOne();
   }
 
   async findUserByGoogleEmail(
@@ -329,7 +373,7 @@ export class UserRepository {
       .leftJoinAndSelect('user.opinions', 'opinion', 'opinion.created_at < :cutoffDate', { cutoffDate })
       .leftJoinAndSelect('user.rewardRequests', 'rewardRequest', 'rewardRequest.status <> :status', { status: RewardsRequestStatus.REJECTED })
       .leftJoinAndSelect('user.referralHistory', 'referralHistory', 'referralHistory.created_at < :cutoffDate', { cutoffDate })
-      .where('user.id = :id', { userId })
+      .where('user.id = :id', { id: userId })
       .getOne();
 
     if(!user) throw new HttpException('error! record not found',HttpStatus.NOT_FOUND);

@@ -1,16 +1,5 @@
-version: '3.8'
 
 services:
-
-  app:
-    build: .
-    image: app/nest
-    ports:
-      - '3000:3000'
-      - '9229:9229'
-    tty: true
-    volumes:
-      - ./:/app
 
 
   db:
@@ -20,22 +9,30 @@ services:
     command: --default-authentication-plugin=mysql_native_password
     environment:
         MYSQL_USER: ${DB_USERNAME}
-        MYSQL_DATABASE: ${DB}
+        MYSQL_DATABASE: ${DB_DATABASE}
         MYSQL_PASSWORD: ${DB_PASSWORD}
-        MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD} 
+        MYSQL_ROOT_PASSWORD: ${DB_PASSWORD} 
     volumes:
         - ./dump:/docker-entrypoint-initdb.d
         - ./conf:/etc/mysql/conf.d
         - persistent:/var/lib/mysql
     networks:
         - default
-  adminer:
-      image: adminer
-      ports:
-      - 8090:8080
-     
-      networks:
-          - default
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    restart: always
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    ports:
+      - "7379:80"
+    volumes:
+      - ./docker/php-uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+    networks:
+      - default
 
 
 volumes:

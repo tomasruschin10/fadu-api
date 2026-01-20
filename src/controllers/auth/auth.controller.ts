@@ -73,6 +73,7 @@ export class AuthController {
     type: TokenDto,
   })
   async login(@Request() req, @Response() res) {
+    
     res.status(HttpStatus.OK).json({ token: req.user });
   }
 

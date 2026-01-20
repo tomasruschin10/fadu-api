@@ -48,22 +48,34 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
 ----------------------------------------`;
     this.logger.log(logMessage);
   }
-  
-    async login(userOrEmail: string, password: string) {
-      this.logInfo('login', 'Attempting user login', { userOrEmail });
 
-      const user = await this.userRepository.findUsername(userOrEmail);
-      if (!user) {
-        this.logInfo('login', 'Login failed: User not found', { userOrEmail });
-        return false;
-      }
+  async login(userOrEmail: string, password: string) {
+    this.logInfo('login', 'Attempting user login', { userOrEmail });
 
-      const validatePass = await bcrytp.compare(password, user.password);
-      if (!validatePass) {
-        this.logInfo('login', 'Login failed: Invalid password', { userId: user.id });
-        return false;
-      }
+    const user = await this.userRepository.findForLogin(userOrEmail);
 
+
+    if (!user) {
+      this.logInfo('login', 'Login failed: User not found', { userOrEmail });
+      return false;
+    }
+
+    // Temporary debug: log which user hash is being used for comparison
+    try {
+      console.log('[AUTH DEBUG] login attempt for:', user.email, ' id:', user.id);
+      console.log('[AUTH DEBUG] hash preview:', user.password ? user.password.substring(0, 20) + '...' : null);
+    } catch (e) {
+      console.error('[AUTH DEBUG] could not print debug info', e);
+    }
+
+    const validatePass = await bcrytp.compare(password, user.password);
+    console.log('[AUTH DEBUG] password compare result for id', user.id, validatePass);
+    if (!validatePass) {
+      this.logInfo('login', 'Login failed: Invalid password', { userId: user.id });
+      return false;
+    }
+
+    try {
       const loginAction = await this.userActionService.checkAndCreateAction(ActionTypeEnum.LOGIN, user.id);
       this.logInfo('login', 'Login action processed', {
         userId: user.id,
@@ -77,16 +89,20 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
         actionCreated: loginStreakAction.created,
         actionDetails: loginStreakAction.created ? loginStreakAction.action : loginStreakAction.message
       });
-
-      this.logInfo('login', 'User logged in successfully', {
-        userId: user.id,
-        email: user.email
-      });
-
-      return user;
+    } catch (e) {
+      console.error('[AUTH ERROR] error during post-login actions', e && e.stack ? e.stack : e);
+      throw e;
     }
+
+    this.logInfo('login', 'User logged in successfully', {
+      userId: user.id,
+      email: user.email
+    });
+
+    return user;
+  }
   async loginUsername(userOrEmail: string) {
-    const user = await this.userRepository.findUsername(userOrEmail);
+    const user = await this.userRepository.findForLogin(userOrEmail);
     if (!!user) {
       return user;
     }
@@ -94,7 +110,7 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
   }
 
   async findUserByEmail(email: string) {
-    const user = await this.userRepository.findUsername(email);
+    const user = await this.userRepository.findForLogin(email);
     return user;
   }
 
@@ -263,7 +279,7 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
       registerData.image_id = image
         ? (await this.imageRepository.create(image)).id
         : 1;
-      
+
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
 
@@ -326,7 +342,7 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
 
     let token;
 
-    if (user.userRole[0].role_id == 2) {
+    if (user.userRole && user.userRole[0] && user.userRole[0].role_id == 2) {
       token = (Math.random() + 1)
         .toString(36)
         .substring(7)

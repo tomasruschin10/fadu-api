@@ -20,8 +20,8 @@ export class SubjectCategoryService {
 
    async getAll(data, id) {
       let subjectCategorys = await this.subjectCategoryRepository.getAll(id)
-      if (data.userData.userRole[0].role_id == 2) {
-         subjectCategorys = await this.addStudentExtraInfo(data.userData, subjectCategorys)
+      if (data.userData.userRole && data.userData.userRole[0] && data.userData.userRole[0].role_id == 2) {
+        subjectCategorys = await this.addStudentExtraInfo(data.userData, subjectCategorys)
       }
       return subjectCategorys;
    }

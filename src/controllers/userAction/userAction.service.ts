@@ -112,12 +112,14 @@ export class UserActionService {
   }
 
   private async addActionToUser(type: keyof typeof ActionTypeEnum, userId: number): Promise<UserActionResponseDto | null> {
-    const user = await this.userRepository.findById(userId);
-    if (!user) {
+    let user;
+    try {
+      user = await this.userRepository.findById(userId);
+    } catch (err) {
       this.logError(
         'addActionToUser',
-        `User not found for action ${type}`,
-        null,
+        `User not found or error fetching user for action ${type}`,
+        err,
         { userId, actionType: type }
       );
       return null;

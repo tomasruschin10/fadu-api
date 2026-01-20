@@ -29,7 +29,9 @@ export class SubjectCategoryController {
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 200, description: 'Correct', type: subjectCategoryDto })
   async getAll(@Param('id') id: number, @Headers() header) {
-    const data: any = jwt.decode(header.authorization.replace('Bearer ', ''));
+    const authHeader = header.authorization || header.Authorization || '';
+    const token = authHeader ? authHeader.replace(/Bearer\s+/i, '') : null;
+    const data: any = token ? jwt.decode(token) : { userData: {} };
     return await this.subjectCategoryService.getAll(data, id);
   }
 

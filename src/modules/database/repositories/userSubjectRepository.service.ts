@@ -21,13 +21,19 @@ export class UserSubjectRepository {
     }
 
     async getAll(id?,career_id?): Promise<UserSubject[] | any> {
-        return await this.userSubjectsRepository.createQueryBuilder('u')
-            .leftJoinAndSelect('u.extra_score', 'ue')
-            .innerJoin('u.subject', 'us')
-            .innerJoin('us.subjectCategory', 'usc')
-            .where(id ? `u.user_id = ${id} AND usc.career_id = ${career_id} `:'')
-            .orderBy('u.id', 'DESC')
-            .getMany();
+      const qb = this.userSubjectsRepository.createQueryBuilder('u')
+        .leftJoinAndSelect('u.extra_score', 'ue')
+        .innerJoin('u.subject', 'us')
+        .innerJoin('us.subjectCategory', 'usc')
+        .orderBy('u.id', 'DESC');
+
+      if (id && career_id) {
+        qb.where('u.user_id = :user_id AND usc.career_id = :career_id', { user_id: id, career_id });
+      } else if (id) {
+        qb.where('u.user_id = :user_id', { user_id: id });
+      }
+
+      return await qb.getMany();
     }
 
 

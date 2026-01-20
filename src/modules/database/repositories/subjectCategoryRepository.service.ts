@@ -21,17 +21,17 @@ export class SubjectCategoryRepository {
     }
 
     async getAll(id): Promise<SubjectCategory[] | any> {
-
-        return await this.subjectCategorysRepository.createQueryBuilder('s')
+        const qb = this.subjectCategorysRepository.createQueryBuilder('s')
             .leftJoinAndSelect('s.subject', 'ss')
             .leftJoinAndSelect('ss.subjectParent', 'ssp')
             .leftJoinAndSelect('ssp.parent', 'ssps')
-            .loadRelationCountAndMap("ss.opinionsCount", "ss.opinions")
-            .where(id ? `s.career_id = ${id}` : '')
-            // .where(data.userData.userRole[0].role_id == 2 ? `ssu.user_id = ${data.userData.id}`:'')
-            .getMany()
-        //.leftJoinAndSelect('s.userSubject', 'su'); solo del estudiante que pregunta
-        // filtrar las categorias por el id de la carrera del etudiante
+            .loadRelationCountAndMap('ss.opinionsCount', 'ss.opinions');
+
+        if (id) {
+            qb.where('s.career_id = :id', { id });
+        }
+
+        return await qb.getMany();
     }
 
     async getById(id): Promise<SubjectCategory> {

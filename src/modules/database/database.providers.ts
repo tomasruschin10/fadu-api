@@ -67,7 +67,7 @@ interface IDBConfig {
 }
 export const env = process.env.NODE_ENV ?? 'development'
 export const SERVER_CONFIG = {
-    db: {
+  db: {
     type: 'mysql',
     host: process.env.DB_HOST || config.get("database.host") || 'localhost',
     port: parseInt(process.env.DB_PORT || String(config.get("database.port") || 3306)),
@@ -75,28 +75,28 @@ export const SERVER_CONFIG = {
     password: process.env.DB_PASSWORD || config.get("database.password") || 'password',
     database: process.env.DB_DATABASE || config.get("database.database") || 'muyfadu',
     logging: false,
-    synchronize: env === 'development' ? true : true,
+    synchronize: false,
     // synchronize:  true, 
     autoLoadEntities: true
 
   }
 
-/*    db: {
-    type: 'mysql',
-    host: "db",
-    port: 3306,
-    username: "user",
-    password: "user",
-    database:"masfadu",
-    logging: true,
-    synchronize: env === 'development' ? false : true,
-    // synchronize:  true, 
-    autoLoadEntities: true
-
-  }  */
+  /*    db: {
+      type: 'mysql',
+      host: "db",
+      port: 3306,
+      username: "user",
+      password: "user",
+      database:"masfadu",
+      logging: true,
+      synchronize: env === 'development' ? false : true,
+      // synchronize:  true, 
+      autoLoadEntities: true
+  
+    }  */
 }
 
-console.log({SERVER_CONFIG});
+console.log({ SERVER_CONFIG });
 export function extendDatabaseConfig(source: IEnvironmentConfig) {
   const DB_CONFIG: any = {};
   Object.assign(DB_CONFIG, source.db, {
@@ -114,6 +114,8 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
 }
 
 export const DatabaseConnection = extendDatabaseConfig(SERVER_CONFIG);
+
+console.log(DatabaseConnection);
 
 export const databaseProviders = [
   {
