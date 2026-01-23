@@ -234,9 +234,14 @@ export class AuthController {
   }
 
   async generateToken(data) {
+    // Asegurarse de incluir career_id en el payload
+    const userData = {
+      ...data,
+      career_id: data.career_id || (data.career ? data.career.id : undefined)
+    };
     return jwt.sign(
       {
-        userData: data,
+        userData,
       },
       config.get("keys.jwtKey"),
       {

@@ -1,3 +1,7 @@
+import { Expose } from 'class-transformer';
+    @ApiProperty({ description: 'Whether the opinion is new (created in the last 7 days)' })
+    @Expose()
+    isNew?: boolean;
 import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsNotEmpty, IsString, IsBoolean, IsDate, IsNumber, IsOptional } from 'class-validator';
 import { OpinionTag } from 'src/models/opinionTag.entity';

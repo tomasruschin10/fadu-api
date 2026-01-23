@@ -126,36 +126,41 @@ export class OfferRepository {
     }
 
     async getWorkOffers(career: string, search: string, onlyAvailable: boolean): Promise<Offer[] | string> {
-        const queryBuilder = this.offersRepository.createQueryBuilder('o')
-          .innerJoinAndSelect('o.offerCategory', 'oo')
-          .leftJoinAndSelect('o.image', 'oi')
-          .leftJoinAndSelect('o.partner', 'op')
-          .leftJoinAndSelect('o.career', 'oc')
-          .where('o.offer_category_id = 1')
-          .andWhere('o.approved = 1');
-      
-        if (career) {
-          queryBuilder.andWhere('o.career_id = :career', { career });
-        }
-      
-        if (search) {
-          queryBuilder.andWhere('(o.description LIKE :search OR o.title LIKE :search)', { search: `%${search}%` });
-        }
+        try {
+            const queryBuilder = this.offersRepository.createQueryBuilder('o')
+              .innerJoinAndSelect('o.offerCategory', 'oo')
+              .leftJoinAndSelect('o.images', 'oi')
+              .leftJoinAndSelect('o.partner', 'op')
+              .leftJoinAndSelect('o.career', 'oc')
+              .where('o.offer_category_id = 1')
+              .andWhere('o.approved = 1');
 
-        if (onlyAvailable) {
-          const currentDate = new Date();
-          queryBuilder.andWhere(
-            '( (o.start_date <= :currentDate AND o.end_date >= :currentDate) OR (o.start_date IS NULL AND o.end_date IS NULL) )', 
-            { currentDate }
-          );
+            if (career) {
+                queryBuilder.andWhere('o.career_id = :career', { career });
+            }
+
+            if (search) {
+                queryBuilder.andWhere('(o.description LIKE :search OR o.title LIKE :search)', { search: `%${search}%` });
+            }
+
+            if (onlyAvailable) {
+                const currentDate = new Date();
+                queryBuilder.andWhere(
+                    '( (o.start_date <= :currentDate AND o.end_date >= :currentDate) OR (o.start_date IS NULL AND o.end_date IS NULL) )',
+                    { currentDate }
+                );
+            }
+
+            const offers = await queryBuilder
+                .orderBy('o.id', 'DESC')
+                .getMany();
+
+            return await this.normalizeImages(offers) as Offer[];
+        } catch (error) {
+            console.error('Error in getWorkOffers:', error);
+            throw new Error('getWorkOffers error: ' + (error?.message || error));
         }
-      
-        const offers = await queryBuilder
-          .orderBy('o.id', 'DESC')
-          .getMany();
-      
-        return await this.normalizeImages(offers) as Offer[];
-      }
+    }
       
 
 

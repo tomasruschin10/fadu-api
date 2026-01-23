@@ -140,6 +140,12 @@ export class OpinionService {
   }
 
   private toDto(opinion: Opinion) {
-    return plainToClass(OpinionDto, opinion, { excludeExtraneousValues: true });
+    const dto = plainToClass(OpinionDto, opinion, { excludeExtraneousValues: true });
+    // Marcar como nueva si fue creada en los últimos 7 días
+    const createdAt = new Date(opinion.created_at);
+    const now = new Date();
+    const diffDays = (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24);
+    dto.isNew = diffDays <= 7;
+    return dto;
   }
 }
