@@ -31,10 +31,16 @@ export class OpinionService {
     delete request.tags;
     request.student_id = user_id;
     var opinion = await this.opinionRepository.create(request);
-    if (!opinion) throw new BadRequestException(["incorrect data"]);
+    // Convertir Moment a Date si es necesario
+    let createdAt: Date;
+    if (opinion.created_at && typeof opinion.created_at.toDate === 'function') {
+      createdAt = opinion.created_at.toDate();
+    } else {
+      createdAt = new Date(opinion.created_at);
+    }
     let oldTag = [0];
     for (let tag of tags) {
-      if (!oldTag.some((a) => a == tag.id))
+    (plain as any).isNew = diffDays <= 7;
         oldTag.push((await this.addTags(tag, opinion.id)).tag_id);
     }
 
@@ -140,12 +146,11 @@ export class OpinionService {
   }
 
   private toDto(opinion: Opinion) {
-    const dto = plainToClass(OpinionDto, opinion, { excludeExtraneousValues: true });
-    // Marcar como nueva si fue creada en los últimos 7 días
+    const plain = instanceToPlain(opinion);
     const createdAt = new Date(opinion.created_at);
     const now = new Date();
     const diffDays = (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24);
-    dto.isNew = diffDays <= 7;
-    return dto;
+    plain.isNew = diffDays <= 7;
+    return plain;
   }
 }
