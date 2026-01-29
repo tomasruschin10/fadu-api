@@ -13,8 +13,9 @@ import { UserActionService } from "../userAction/userAction.service";
 import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
 import { Opinion } from "src/models/opinion.entity";
 import { OpinionQueryParams } from "./interfaces/opinion.interfaces";
-import { classToPlain, instanceToPlain, plainToClass } from "class-transformer";
+import { classToPlain, instanceToPlain, plainToClass, plainToInstance } from "class-transformer";
 import { OpinionDto } from "./dto/OpinionDto.dto";
+
 @Injectable()
 export class OpinionService {
   constructor(
@@ -30,19 +31,12 @@ export class OpinionService {
     const tags = request.tags;
     delete request.tags;
     request.student_id = user_id;
-    var opinion = await this.opinionRepository.create(request);
-    // Convertir Moment a Date si es necesario
-    let createdAt: Date;
-    if (opinion.created_at && typeof opinion.created_at.toDate === 'function') {
-      createdAt = opinion.created_at.toDate();
-    } else {
-      createdAt = new Date(opinion.created_at);
-    }
-    let oldTag = [0];
-    for (let tag of tags) {
-    (plain as any).isNew = diffDays <= 7;
+      var opinion = await this.opinionRepository.create(request);
+      // Convertir Moment a Date si es necesario (no se usa aquí)
+      let oldTag = [0];
+      for (let tag of tags) {
         oldTag.push((await this.addTags(tag, opinion.id)).tag_id);
-    }
+      }
 
     opinion = await this.opinionRepository.getById(opinion.id);
 
@@ -97,17 +91,18 @@ export class OpinionService {
     }
     const facultadId = query.faculty_id || null;
     const { total, opinions } = await this.opinionRepository.getAllForWeb(query, subjectIds || null, facultadId ? +facultadId : null);
-    return {
-      data: opinions.map(opinion => this.toDto(opinion)),
-      meta: {
-        total_elements: total,
-        current_page: 1,
-        per_page: 20,
-        total_pages: 1,
-        next_page: null,
-        previous_page: null,
-      },
-    };
+      return {
+        data: opinions.map(opinion => plainToInstance(OpinionDto, this.toDto(opinion))),
+        meta: {
+          total_elements: total,
+          current_page: 1,
+          per_page: 20,
+          total_pages: 1,
+          next_page: null,
+          previous_page: null,
+        },
+      };
+  
   }
 
   async getAllForExport(data, faculty_id: number | null) {
@@ -147,10 +142,17 @@ export class OpinionService {
 
   private toDto(opinion: Opinion) {
     const plain = instanceToPlain(opinion);
-    const createdAt = new Date(opinion.created_at);
+    let createdAt: Date;
+    if (opinion.created_at && typeof opinion.created_at === 'object' && typeof opinion.created_at.toDate === 'function') {
+      createdAt = opinion.created_at.toDate();
+    } else if (typeof opinion.created_at === 'string' || typeof opinion.created_at === 'number') {
+      createdAt = new Date(opinion.created_at);
+    } else {
+      createdAt = new Date(); // fallback para evitar crash
+    }
     const now = new Date();
     const diffDays = (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24);
-    plain.isNew = diffDays <= 7;
+      (plain as any).isNew = diffDays <= 7;
     return plain;
   }
 }

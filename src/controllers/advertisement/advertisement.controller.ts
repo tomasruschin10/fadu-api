@@ -33,7 +33,7 @@ export class AdvertisementController {
     @ApiResponse({status: 200, description: 'Correct', type: advertisementDto})
     async getAll(@Param('active') active: string, @Query('key') key: string, @Query('career_id') career_id: string, @Req() req) {
       if (key) return await this.advertisementService.getByKey(key, career_id);
-      const faculty_id = req['facultyId'];
+      const faculty_id = req.query.faculty_id ? Number(req.query.faculty_id) : null;
       return await this.advertisementService.getAll(active, faculty_id);
     }
 

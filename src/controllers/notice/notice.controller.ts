@@ -36,8 +36,8 @@ export class NoticeController {
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: noticeDto})
     async getAll(@Param('active') active: string, @Req() req) {
-      const faculty_id = req['facultyId'];
-      return await this.noticeService.getAll(active, faculty_id || null);
+      const faculty_id = req.query.faculty_id ? Number(req.query.faculty_id) : null;
+      return await this.noticeService.getAll(active, faculty_id);
     }
 
     
