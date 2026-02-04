@@ -1,0 +1,26 @@
+"use strict";
+exports.__esModule = true;
+exports.ActionTypeEnum = void 0;
+var ActionTypeEnum;
+(function (ActionTypeEnum) {
+    ActionTypeEnum["LOGIN"] = "LOGIN";
+    ActionTypeEnum["ADD_OPINION"] = "ADD_OPINION";
+    ActionTypeEnum["UPLOAD_RESOURCE"] = "UPLOAD_RESOURCE";
+    ActionTypeEnum["CONTACT_MARKETPLACE"] = "CONTACT_MARKETPLACE";
+    ActionTypeEnum["INTERACT_DISCOUNT"] = "INTERACT_DISCOUNT";
+    ActionTypeEnum["COMPLETE_ACADEMIC_YEAR_1"] = "COMPLETE_ACADEMIC_YEAR_1";
+    ActionTypeEnum["COMPLETE_ACADEMIC_YEAR_2"] = "COMPLETE_ACADEMIC_YEAR_2";
+    ActionTypeEnum["COMPLETE_ACADEMIC_YEAR_3"] = "COMPLETE_ACADEMIC_YEAR_3";
+    ActionTypeEnum["COMPLETE_ACADEMIC_YEAR_4"] = "COMPLETE_ACADEMIC_YEAR_4";
+    ActionTypeEnum["COMPLETE_ACADEMIC_YEAR_5"] = "COMPLETE_ACADEMIC_YEAR_5";
+    ActionTypeEnum["MOST_ACTIVE_USER"] = "MOST_ACTIVE_USER";
+    ActionTypeEnum["ACHIEVE_10_OPINIONS"] = "ACHIEVE_10_OPINIONS";
+    ActionTypeEnum["INVITE_FRIEND"] = "INVITE_FRIEND";
+    ActionTypeEnum["LOGIN_STREAK_5_DAYS"] = "LOGIN_STREAK_5_DAYS";
+    ActionTypeEnum["FIRST_OPINION_ON_SUBJECT"] = "FIRST_OPINION_ON_SUBJECT";
+    ActionTypeEnum["COMPLETE_PROFILE"] = "COMPLETE_PROFILE";
+    ActionTypeEnum["PARTICIPATE_FORUM"] = "PARTICIPATE_FORUM";
+    ActionTypeEnum["ADD_SUBJECT_NOTE"] = "ADD_SUBJECT_NOTE";
+    ActionTypeEnum["COMMENT_OPINION"] = "COMMENT_OPINION";
+    ActionTypeEnum["PROFILE_BONUS"] = "PROFILE_BONUS";
+})(ActionTypeEnum = exports.ActionTypeEnum || (exports.ActionTypeEnum = {}));

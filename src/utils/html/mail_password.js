@@ -1,0 +1,20 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+exports.__esModule = true;
+exports.MailPasswordHtml = void 0;
+var common_1 = require("@nestjs/common");
+var MailPasswordHtml = /** @class */ (function () {
+    function MailPasswordHtml() {
+        this.html = "<!DOCTYPE html>\n  <html lang=\"en\">\n      <head>\n          <meta charset=\"UTF-8\">\n          <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n          <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n          <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n          <link href=\"https://fonts.googleapis.com/css2?family=Bungee+Shade&family=Signika+Negative:wght@300&display=swap\" rel=\"stylesheet\">\n          <title>Forgot Password</title>\n          <style>\n              *{\n                  font-family: 'Signika Negative', sans-serif;\n              }\n              h1, h2, h3{\n                  margin-top: 0;\n              }\n              .btn{\n                  background: #306eed;\n                  border: 1px solid #306eed;\n                  padding: 10px;\n                  color: #fff !important;\n                  border-radius: 5px;\n                  cursor: pointer;\n                  display: inline-block;\n                  text-decoration: none;\n                  margin: 0 auto;\n              }\n              .btn:hover{\n                  background: #2a66df;\n              }\n              .btn:focus{\n                  box-shadow: 0 0 0 3.5px #306fed6d;\n              }\n          </style>\n      </head>\n      <body style=\"margin: 0;\">\n          <main style=\"padding: 5%;\">\n              <div style=\"max-width: 1300px; margin: auto; border: 1px solid #ccc; border-radius: 20px;\">\n                  <div class=\"head\" style=\"padding: 15px 30px; border-radius: 20px 20px 0 0; border-bottom: 1px solid #ccc;\">\n                      <img width=\"50px\" src=\"{{url}}/assets/img/logo.png\" alt=\"logo\"> \n                  </div>\n                  <div style=\"padding: 30px;\">\n                      <h2 style=\" text-align: center;\">\u00BFOlvidaste tu contrase\u00F1a?</h2>\n                      <span style=\"font-size: 18px;\">Hola, {{name}}</span>\n                      <p style=\"margin-top: 5px;\">Has hecho una solicitud para recuperar tu contrase\u00F1a. Para recuperarla presiona el bot\u00F3n que te llevara al enlace de recuperaci\u00F3n de contrase\u00F1a.</p>\n                      <div style=\"text-align: center; margin: 30px 0;\">\n                          <a href=\"{{url}}/auth/reset-password?token={{token}}\" class=\"btn\">Recuperar contrase\u00F1a</a>\n                      </div>\n                      <p>\n                          <b>Aviso!</b> este enlace expirar\u00E1 luego de haber ingresado.\n                      </p>\n                      <p style=\"margin: 0;\">\n                          Si necesitas asistencia puedes contactarte con nosotros <a href=\"#\">info@Fadu.com</a>\n                      </p>\n                  </div>\n                  <div style=\"background: #306eed; padding: 20px 30px; color: #fff; border-radius: 0 0 20px 20px;\">\n                      <span><b>Enviado por: </b> Fadu | {{date}}</span>\n                  </div>\n              </div>\n          </main>\n      </body>\n  </html>";
+    }
+    MailPasswordHtml = __decorate([
+        (0, common_1.Injectable)()
+    ], MailPasswordHtml);
+    return MailPasswordHtml;
+}());
+exports.MailPasswordHtml = MailPasswordHtml;
