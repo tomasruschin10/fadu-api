@@ -1,0 +1,57 @@
+{
+  "server": {
+    "port": 3000,
+    "ip": "localhost",
+    "url": "http://localhost:3000",
+    "url-web": "https://fadu-1c40d.web.app"
+  },
+  "firebase": {
+    "apiKey": "",
+    "authDomain": "",
+    "databaseURL": "",
+    "projectId": "",
+    "storageBucket": "",
+    "messagingSenderId": "",
+    "appId": ""
+  },
+  "enviroment": "development",
+  "database": {
+    "host": "localhost",
+    "port": 3306,
+    "username": "",
+    "password": "",
+    "database": ""
+  },
+  "discord": {
+    "bitbucket": ""
+  },
+  "oneSignal": {
+    "restApiKey": "",
+    "appId": ""
+  },
+  "keys": {
+    "jwtKey": ""
+  },
+  "globals": {
+    "expJWT": "12h",
+    "timeOut": 10000
+  },
+  "private":{
+    "type": "",
+    "project_id": "",
+    "private_key_id": "",
+    "private_key": "",
+    "client_email": "",
+    "client_id": "",
+    "auth_uri": "",
+    "token_uri": "",
+    "auth_provider_x509_cert_url": "",
+    "client_x509_cert_url": ""
+  },  
+  "mailchimp": {
+    "host": "smtp.zeptomail.com",
+    "port": 587,
+    "username": "",
+    "password": ""
+  }
+}
