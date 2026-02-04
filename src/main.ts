@@ -1,10 +1,4 @@
-import * as dotenv from 'dotenv';
-import * as path from 'path';
-
-// Cargar .env PRIMERO, ANTES que nada
-dotenv.config({ 
-  path: path.resolve(process.cwd(), '.env') 
-});
+import './config.loader';
 
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
@@ -22,6 +16,35 @@ import { ValidationPipe } from '@nestjs/common';
 
 const crPath = '/home/nodejs/public.crt';
 const pkPath = '/home/nodejs/private.key';
+
+function normalizePrivateKey(value: string): string {
+  if (!value) return value;
+  const trimmed = value.trim();
+  const unquoted =
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+      ? trimmed.slice(1, -1)
+      : trimmed;
+  const withNewlines = unquoted
+    .replace(/\\\\n/g, '\n')
+    .replace(/\\n/g, '\n')
+    .replace(/\r/g, '');
+  if (/BEGIN [A-Z ]*PRIVATE KEY/.test(withNewlines)) {
+    return withNewlines;
+  }
+  try {
+    const decoded = Buffer.from(withNewlines, 'base64').toString('utf8').replace(/\r/g, '');
+    if (/BEGIN [A-Z ]*PRIVATE KEY/.test(decoded)) {
+      return decoded.endsWith('\n') ? decoded : `${decoded}\n`;
+    }
+  } catch {
+    // fall through to original
+  }
+  if (/BEGIN [A-Z ]*PRIVATE KEY/.test(withNewlines)) {
+    return withNewlines.endsWith('\n') ? withNewlines : `${withNewlines}\n`;
+  }
+  return withNewlines;
+}
 
 
 async function bootstrap() {
@@ -41,7 +64,7 @@ async function bootstrap() {
 
   const adminConfig: ServiceAccount = {
     "projectId": config.get("firebase.projectId"),
-    "privateKey": config.get("private.private_key").replace(/\\n/g, '\n'),
+    "privateKey": normalizePrivateKey(config.get("private.private_key")),
     "clientEmail": config.get("private.client_email"),
   };
   // Initialize the firebase admin app

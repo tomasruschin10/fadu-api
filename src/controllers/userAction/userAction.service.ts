@@ -193,7 +193,7 @@ export class UserActionService {
     const userActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
     const today = moment().startOf('day');
 
-    const alreadyLoggedInToday = userActions.length > 0 && moment(userActions[0].created_at).isSame(today, 'day')
+    const alreadyLoggedInToday = userActions.length > 0 && moment(userActions[0].created_at as moment.MomentInput).isSame(today, 'day')
 
     // Check if the last login was today
     if (alreadyLoggedInToday) {
@@ -212,15 +212,15 @@ export class UserActionService {
     const loginActions = await this.userActionRepository.findByUserId(userId, actionTypeLogin.id, "DESC", 5);
     const streakActions = await this.userActionRepository.findByUserId(userId, actionTypeLoginStreak.id, "DESC", 1);
 
-    if (streakActions.length > 0 && moment(streakActions[0].created_at).isSame(moment().startOf('day'), 'day')) {
+    if (streakActions.length > 0 && moment(streakActions[0].created_at as moment.MomentInput).isSame(moment().startOf('day'), 'day')) {
       return false;
     }
 
     let actionsSinceLastStreak = []
 
     if (streakActions.length > 0) {
-      const lastStreakDate = moment(streakActions[0].created_at).startOf('day');
-      actionsSinceLastStreak = loginActions.filter(action => moment(action.created_at).isAfter(lastStreakDate, 'day'));
+      const lastStreakDate = moment(streakActions[0].created_at as moment.MomentInput).startOf('day');
+      actionsSinceLastStreak = loginActions.filter(action => moment(action.created_at as moment.MomentInput).isAfter(lastStreakDate, 'day'));
     }
 
     const consecutiveDays = this.countConsecutiveDays(actionsSinceLastStreak.length > 0 ? actionsSinceLastStreak : loginActions);
@@ -303,10 +303,10 @@ export class UserActionService {
     if (actions.length === 0) return 0;
 
     let consecutiveDays = 1; // Start with 1 for the most recent login
-    let lastDate = moment(actions[0].created_at).startOf('day');
+    let lastDate = moment(actions[0].created_at as moment.MomentInput).startOf('day');
 
     for (let i = 1; i < actions.length; i++) {
-      const actionDate = moment(actions[i].created_at).startOf('day');
+      const actionDate = moment(actions[i].created_at as moment.MomentInput).startOf('day');
       if (lastDate.diff(actionDate, 'days') === 1) {
         consecutiveDays++;
         lastDate = actionDate;
