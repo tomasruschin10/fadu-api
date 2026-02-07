@@ -32,15 +32,12 @@ export class CareerController {
     @Get('all')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: careerDto})
-    async getAll(@Body() body, @Headers() header, @Response() res, @Req() req) {
-      const data: any = jwt.decode(header.authorization.replace('Bearer ', ''));
-      body.user_id = data.userData.id
-
+    async getAll(@Query('faculty_id') faculty_id: string, @Headers() header, @Response() res, @Req() req) {
       try {
-        const faculty_id = req['facultyId'];
-        const careers = await this.careerService.getAll(faculty_id || null);
+        // Si faculty_id viene como string, convertir a número, si no, null
+        const facultyIdNum = faculty_id ? Number(faculty_id) : null;
+        const careers = await this.careerService.getAll(facultyIdNum);
         return res.json(careers);
-
       } catch (error) {
         console.log("ERROR: ", error)
         return res.status(401).json({message: "rol no encontrado"});
