@@ -143,16 +143,30 @@ export class OpinionService {
   private toDto(opinion: Opinion) {
     const plain = instanceToPlain(opinion);
     let createdAt: Date;
-    if (opinion.created_at && typeof opinion.created_at === 'object' && typeof opinion.created_at.toDate === 'function') {
-      createdAt = opinion.created_at.toDate();
+    if (opinion.created_at instanceof Date) {
+      createdAt = opinion.created_at;
     } else if (typeof opinion.created_at === 'string' || typeof opinion.created_at === 'number') {
       createdAt = new Date(opinion.created_at);
     } else {
       createdAt = new Date(); // fallback para evitar crash
     }
+    // Usar fechas en UTC para evitar problemas de timezone
     const now = new Date();
-    const diffDays = (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24);
-      (plain as any).isNew = diffDays <= 7;
+    const utcNow = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const utcCreated = Date.UTC(createdAt.getUTCFullYear(), createdAt.getUTCMonth(), createdAt.getUTCDate());
+    const diffDays = (utcNow - utcCreated) / (1000 * 60 * 60 * 24);
+    const isNew = diffDays >= 0 && diffDays < 7;
+    // LOGS PARA DEBUG
+    console.log('[isNew DEBUG]', {
+      opinionId: opinion.id,
+      createdAt: createdAt.toISOString(),
+      now: now.toISOString(),
+      utcNow,
+      utcCreated,
+      diffDays,
+      isNew
+    });
+    (plain as any).isNew = isNew;
     return plain;
   }
 }

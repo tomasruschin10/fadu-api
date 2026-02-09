@@ -35,10 +35,10 @@ export class Opinion {
     professor: string
 
     @CreateDateColumn({ type: "timestamp" })
-    created_at: Moment
+    created_at: Date
 
     @UpdateDateColumn({ type: "timestamp", nullable: true })
-    updated_at: Moment
+    updated_at: Date
 
 
     // Relations
