@@ -16,29 +16,39 @@ export class OfferRepository {
 
     // Normaliza imágenes según la nueva lógica
     private readonly normalizeImages = async <T extends Record<string, any>>(itemOrItems: T | T[]): Promise<T | T[]> => {
-        // Convertir a array si es un solo objeto
-        const items = Array.isArray(itemOrItems) ? itemOrItems : [itemOrItems];
+        try {
+          // Convertir a array si es un solo objeto
+          const items = Array.isArray(itemOrItems) ? itemOrItems : [itemOrItems];
 
-        const normalizedItems = await Promise.all(items.map(async (item) => {
-            if (Array.isArray(item.images)) {
+          const normalizedItems = await Promise.all(items.map(async (item) => {
+            try {
+              if (Array.isArray(item.images)) {
                 if (item.images.length > 1) {
-                    return item; // Si tiene varias imágenes, lo dejamos igual
+                  return item; // Si tiene varias imágenes, lo dejamos igual
                 } else if (item.images.length === 1) {
-                    return { ...item, image: item.images[0], images: undefined }; // Si tiene una imagen, cambiamos 'images' a 'image'
+                  return { ...item, image: item.images[0], images: undefined }; // Si tiene una imagen, cambiamos 'images' a 'image'
                 }
-            }
+              }
 
-            // Si no tiene imágenes pero tiene un image_id, buscar una imagen en la BD
-            if ((!item.images || item.images.length === 0) && item.image_id) {
+              // Si no tiene imágenes pero tiene un image_id, buscar una imagen en la BD
+              if ((!item.images || item.images.length === 0) && item.image_id) {
                 const fallbackImage = await this.imageRepository.getById(item.image_id);
                 return { ...item, image: fallbackImage || null };
+              }
+
+              return item;
+            } catch (err) {
+              console.error('Error normalizing image for item:', item, err);
+              return item;
             }
+          }));
 
-            return item;
-        }));
-
-        // Si el input original era un solo objeto, devolver un solo objeto
-        return Array.isArray(itemOrItems) ? normalizedItems : normalizedItems[0];
+          // Si el input original era un solo objeto, devolver un solo objeto
+          return Array.isArray(itemOrItems) ? normalizedItems : normalizedItems[0];
+        } catch (err) {
+          console.error('Error in normalizeImages:', err);
+          return itemOrItems;
+        }
     };
 
 
@@ -217,23 +227,31 @@ export class OfferRepository {
         return await this.normalizeImages(offers) as Offer[];
       }
 
-    async getAdminWorkOffers(search): Promise<Offer[] | string> {
+    async getAdminWorkOffers(search: string, faculty_id: number | null): Promise<Offer[] | string> {
+      try {
         const queryBuilder = this.offersRepository.createQueryBuilder('o')
           .innerJoinAndSelect('o.offerCategory', 'oo')
-          .leftJoinAndSelect('o.image', 'oi')
+          .leftJoinAndSelect('o.images', 'oi')
           .leftJoinAndSelect('o.partner', 'op')
           .leftJoinAndSelect('o.career', 'oc')
           .where('o.offer_category_id = 1');
 
+        if (faculty_id) {
+          queryBuilder.andWhere('o.faculty_id = :faculty_id', { faculty_id });
+        }
         if (search) {
           queryBuilder.andWhere('(o.description LIKE :search OR o.title LIKE :search)', { search: `%${search}%` });
         }
-      
+
         const offers = await queryBuilder
           .orderBy('o.id', 'DESC')
           .getMany();
-      
+
         return await this.normalizeImages(offers) as Offer[];
+      } catch (error) {
+        console.error('Error in getAdminWorkOffers:', error);
+        return 'Error retrieving admin work offers.';
+      }
     }
       async getAllCourseOffers(search: string): Promise<Offer[] | string> {
         let query = this.offersRepository.createQueryBuilder('o')

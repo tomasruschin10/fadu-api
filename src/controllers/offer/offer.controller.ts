@@ -120,11 +120,15 @@ export class OfferController {
     }
 
     @UseGuards(JwtAuthGuard)
-    @Get('admin/all/work')
+    @Get('admin/all/work/:faculty_id?')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: offerDto})
-    async getAdminWorkOffers(@Headers() header, @Query() query: {search: string}) {
-      return await this.offerService.getAdminWorkOffers(query.search);
+    async getAdminWorkOffers(
+      @Param('faculty_id') faculty_id: string,
+      @Query() query: {search: string}
+    ) {
+      const facultyIdNum = faculty_id ? parseInt(faculty_id, 10) : null;
+      return await this.offerService.getAdminWorkOffers(query.search, facultyIdNum);
     }
 
     @UseGuards(JwtAuthGuard)

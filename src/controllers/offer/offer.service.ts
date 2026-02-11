@@ -214,8 +214,8 @@ Context: ${contextInfo}
     const offers = await this.offerRepository.getAllCourseOffers(search);
     return offers;
   }
-  async getAdminWorkOffers(search) {
-    const offers = await this.offerRepository.getAdminWorkOffers(search);
+  async getAdminWorkOffers(search, faculty_id: number | null) {
+    const offers = await this.offerRepository.getAdminWorkOffers(search, faculty_id);
     return offers;
   }
   async getAdminAll(search, faculty_id: number | null) {
