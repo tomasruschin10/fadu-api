@@ -18,15 +18,16 @@ export class UserController {
     async getUsers(
       @Req() req,
       @Param('id') id: number,
-
       @Query('search') search: string = '',
       @Query('page') page: string = "1",
       @Query('per_page') per_page: string = "10",
+      @Query('faculty_id') faculty_id?: string,
       @Query('startDate') startDate?: string,
       @Query('endDate') endDate?: string,
     ) {
-      const faculty_id = req['facultyId'];
-      return await this.userService.getAll(id, page, per_page, search, faculty_id || null, startDate, endDate);
+      // Prioridad: query > req
+      const facultyIdNum = faculty_id ? parseInt(faculty_id, 10) : req['facultyId'] || null;
+      return await this.userService.getAll(id, page, per_page, search, facultyIdNum, startDate, endDate);
     }
 
     @Get('export/:id?')
