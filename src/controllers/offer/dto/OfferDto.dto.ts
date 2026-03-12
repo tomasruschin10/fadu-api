@@ -1,132 +1,141 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Expose } from 'class-transformer';
-import { IsDateString, IsNotEmpty, IsString } from 'class-validator';
+import { ApiProperty } from "@nestjs/swagger";
+import { Expose } from "class-transformer";
+import { IsNotEmpty, IsOptional, IsString, IsNumber } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class offerCreateDto {
-    @ApiProperty()
-    @IsNotEmpty()
-    @IsString()
-    title: string;
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsString()
+  title: string;
 
-    @ApiProperty()
-    point: number;
+  @ApiProperty()
+  point: number;
 
-    @ApiProperty()
-    @IsNotEmpty()
-    offer_category_id: number;
+  @ApiProperty()
+  @IsNotEmpty()
+  offer_category_id: number;
 
-    @ApiProperty()
-    @IsNotEmpty()
-    career_id: number
+  @ApiProperty({ required: false, nullable: true })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  career_id?: number | null;
 
-    @ApiProperty()
-    @IsString()
-    description: string;
+  @ApiProperty({ required: false, nullable: true })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  faculty_id?: number | null;
 
-    @ApiProperty()
-    url: string;
+  @ApiProperty()
+  @IsString()
+  description: string;
 
-    @ApiProperty()
-    images: Express.Multer.File[]
+  @ApiProperty()
+  url: string;
 
-    @ApiProperty()
-    approved: boolean
+  @ApiProperty()
+  images: Express.Multer.File[];
 
-    @ApiProperty()
-    name?:string;
+  @ApiProperty()
+  approved: boolean;
 
-    @ApiProperty()
-    company?: string;
+  @ApiProperty()
+  name?: string;
 
-    @ApiProperty()
-    phone?: string;
+  @ApiProperty()
+  company?: string;
 
-    @ApiProperty()
-    start_date?: string;
+  @ApiProperty()
+  phone?: string;
 
-    @ApiProperty()
-    end_date?: string;
+  @ApiProperty()
+  start_date?: string;
 
-    @ApiProperty()
-    order?: number;
+  @ApiProperty()
+  end_date?: string;
+
+  @ApiProperty()
+  order?: number;
 }
 
 export class offerUpdateDto {
-    @ApiProperty()
-    title: string;
+  @ApiProperty()
+  title: string;
 
-    @ApiProperty()
-    point: number;
+  @ApiProperty()
+  point: number;
 
-    @ApiProperty()
-    offer_category_id: number;
+  @ApiProperty()
+  offer_category_id: number;
 
-    @ApiProperty()
-    career_id: number
+  @ApiProperty()
+  career_id: number;
 
-    @ApiProperty()
-    description: string;
+  @ApiProperty()
+  description: string;
 
-    @ApiProperty()
-    url: string;
+  @ApiProperty()
+  url: string;
 
-    @ApiProperty()
-    images: Express.Multer.File[]
+  @ApiProperty()
+  images: Express.Multer.File[];
 
-    @ApiProperty()
-    name?:string;
-    @ApiProperty()
-    company?: string;
-    @ApiProperty()
-    phone?: string;
-} 
+  @ApiProperty()
+  name?: string;
+  @ApiProperty()
+  company?: string;
+  @ApiProperty()
+  phone?: string;
+}
 
 export class offerDto {
-    @ApiProperty()
-    @Expose()
-    id: number;
+  @ApiProperty()
+  @Expose()
+  id: number;
 
-    @ApiProperty()
-    @Expose()
-    title: string;
+  @ApiProperty()
+  @Expose()
+  title: string;
 
-    @ApiProperty()
-    @Expose()
-    point: number;
+  @ApiProperty()
+  @Expose()
+  point: number;
 
-    @ApiProperty()
-    offer_category_id: number;
+  @ApiProperty()
+  offer_category_id: number;
 
-    @ApiProperty()
-    partner_id: number
+  @ApiProperty()
+  partner_id: number;
 
-    @ApiProperty()
-    @Expose()
-    career_id: number
+  @ApiProperty()
+  @Expose()
+  career_id: number;
 
-    @ApiProperty()
-    @Expose()
-    description: string;
+  @ApiProperty()
+  @Expose()
+  description: string;
 
-    @ApiProperty()
-    @Expose()
-    url: string;
+  @ApiProperty()
+  @Expose()
+  url: string;
 
-    @ApiProperty()
-    image_id: number
-  
-    @ApiProperty()
-    @Expose()
-    created_at: Date
+  @ApiProperty()
+  image_id: number;
 
-    @ApiProperty()
-    @Expose()
-    updated_at: Date
+  @ApiProperty()
+  @Expose()
+  created_at: Date;
 
-    @ApiProperty()
-    name?:string;
-    @ApiProperty()
-    company?: string;
-    @ApiProperty()
-    phone?: string;
+  @ApiProperty()
+  @Expose()
+  updated_at: Date;
+
+  @ApiProperty()
+  name?: string;
+  @ApiProperty()
+  company?: string;
+  @ApiProperty()
+  phone?: string;
 }
