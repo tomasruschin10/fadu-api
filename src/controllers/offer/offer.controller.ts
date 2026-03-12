@@ -69,7 +69,7 @@ export class OfferController {
       faculty_id,
     );
   }
-  
+
   @Patch(":id/change-approved-status")
   @ApiParam({ name: "id", required: true, description: "Record Identifier" })
   @ApiResponse({ status: 500, description: "Server Error" })
@@ -89,9 +89,11 @@ export class OfferController {
     @Query("onlyAvailable") onlyAvailable: string = "false",
   ) {
     const data: any = jwt.decode(header.authorization.replace("Bearer ", ""));
-    const onlyAvailableBool = onlyAvailable === "true" ? true : false;
+    const onlyAvailableBool = onlyAvailable === "true";
+
     return await this.offerService.getAll(
       data.userData.career_id,
+      data.userData.faculty_id,
       query.search,
       onlyAvailableBool,
     );

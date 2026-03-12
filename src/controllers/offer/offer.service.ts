@@ -11,7 +11,7 @@ import { OfferRepository } from "../../modules/database/repositories/offerReposi
 import { FirestorageService } from "../firestorage/firestorage.service";
 import { Offer } from "src/models/offer.entity";
 import { UserActionService } from "../userAction/userAction.service";
-import { WinstonLogger } from '@payk/nestjs-winston';
+import { WinstonLogger } from "@payk/nestjs-winston";
 
 @Injectable()
 export class OfferService {
@@ -26,7 +26,9 @@ export class OfferService {
 
   private logInfo(method: string, message: string, data?: any) {
     const timestamp = new Date().toISOString();
-    const dataInfo = data ? JSON.stringify(data, null, 2) : 'No additional data';
+    const dataInfo = data
+      ? JSON.stringify(data, null, 2)
+      : "No additional data";
 
     const logMessage = `
 [INFO] ${timestamp} - ${this.constructor.name}.${method}
@@ -37,10 +39,18 @@ Data: ${dataInfo}
     this.logger.log(logMessage);
   }
 
-  private logError(method: string, message: string, error?: any, context?: any) {
+  private logError(
+    method: string,
+    message: string,
+    error?: any,
+    context?: any,
+  ) {
     const timestamp = new Date().toISOString();
-    const errorMessage = error instanceof Error ? error.stack : JSON.stringify(error);
-    const contextInfo = context ? JSON.stringify(context, null, 2) : 'No additional context';
+    const errorMessage =
+      error instanceof Error ? error.stack : JSON.stringify(error);
+    const contextInfo = context
+      ? JSON.stringify(context, null, 2)
+      : "No additional context";
 
     const logMessage = `
 [ERROR] ${timestamp} - ${this.constructor.name}.${method}
@@ -53,29 +63,33 @@ Context: ${contextInfo}
   }
 
   async create(request: any, files, faculty_id: number | null) {
-    this.logInfo('create', 'Starting offer creation', {
+    this.logInfo("create", "Starting offer creation", {
       userId: request.userId,
       offerCategoryId: request.offer_category_id,
       filesCount: files?.length || 0,
-      facultyId: faculty_id
+      facultyId: faculty_id,
     });
 
     try {
-      const imagesP = files.map(async (file) => await this.imageRepository.create(file));
+      const imagesP = files.map(
+        async (file) => await this.imageRepository.create(file),
+      );
       const images = await Promise.all(imagesP);
-      
-      this.logInfo('create', 'Images created successfully', {
+
+      this.logInfo("create", "Images created successfully", {
         imagesCount: images.length,
-        imageIds: images.map(img => img.id)
+        imageIds: images.map((img) => img.id),
       });
 
       const data: any = {
         title: request.title,
         offer_category_id: request.offer_category_id,
-        career_id: !isNaN(parseInt(request.career_id)) ? parseInt(request.career_id) : null ,
+        career_id: !isNaN(parseInt(request.career_id))
+          ? parseInt(request.career_id)
+          : null,
         user_id: request.userId,
         url: request.url,
-        faculty_id: faculty_id
+        faculty_id: faculty_id,
       };
       if (request?.email) {
         data.email = request.email;
@@ -104,72 +118,97 @@ Context: ${contextInfo}
         const start_date_is_valid = this.isValidDate(request.start_date);
         const end_date_is_valid = this.isValidDate(request.end_date);
 
-        this.logInfo('create', 'Validating dates', {
+        this.logInfo("create", "Validating dates", {
           startDate: request.start_date,
           endDate: request.end_date,
           startDateValid: start_date_is_valid,
-          endDateValid: end_date_is_valid
+          endDateValid: end_date_is_valid,
         });
 
         if (start_date_is_valid && end_date_is_valid) {
           data.start_date = request.start_date;
           data.end_date = request.end_date;
         } else {
-          this.logError('create', 'Invalid date format', null, {
+          this.logError("create", "Invalid date format", null, {
             startDate: request.start_date,
-            endDate: request.end_date
+            endDate: request.end_date,
           });
-          throw new HttpException('Formato de fechas invalido', HttpStatus.BAD_REQUEST);
+          throw new HttpException(
+            "Formato de fechas invalido",
+            HttpStatus.BAD_REQUEST,
+          );
         }
       }
 
-      this.logInfo('create', 'Creating offer in repository', { offerData: data });
+      this.logInfo("create", "Creating offer in repository", {
+        offerData: data,
+      });
 
       const offer = await this.offerRepository.create(data, images);
-      
+
       if (!offer) {
-        this.logError('create', 'Offer creation failed - repository returned null/undefined', null, { data });
+        this.logError(
+          "create",
+          "Offer creation failed - repository returned null/undefined",
+          null,
+          { data },
+        );
         throw new BadRequestException(["incorrect data"]);
       }
 
-      this.logInfo('create', 'Offer created successfully', {
+      this.logInfo("create", "Offer created successfully", {
         offerId: offer.id,
-        offerTitle: offer.title
+        offerTitle: offer.title,
       });
 
-      this.logInfo('create', 'Checking user action for UPLOAD_RESOURCE', { userId: request.userId });
-      
-      const actionResult = await this.userActionService.checkAndCreateAction('UPLOAD_RESOURCE', request.userId);
-      
-      this.logInfo('create', 'User action processed', {
+      this.logInfo("create", "Checking user action for UPLOAD_RESOURCE", {
+        userId: request.userId,
+      });
+
+      const actionResult = await this.userActionService.checkAndCreateAction(
+        "UPLOAD_RESOURCE",
+        request.userId,
+      );
+
+      this.logInfo("create", "User action processed", {
         userId: request.userId,
         actionCreated: actionResult.created,
-        actionDetails: actionResult.created ? actionResult.action : actionResult.message
+        actionDetails: actionResult.created
+          ? actionResult.action
+          : actionResult.message,
       });
 
       const finalOffer = await this.getById(offer.id);
-      
-      this.logInfo('create', 'Offer creation completed successfully', {
+
+      this.logInfo("create", "Offer creation completed successfully", {
         offerId: finalOffer.id,
-        offerTitle: finalOffer.title
+        offerTitle: finalOffer.title,
       });
 
       return finalOffer;
     } catch (error) {
-      this.logError('create', 'Error during offer creation', error, {
+      this.logError("create", "Error during offer creation", error, {
         userId: request.userId,
         offerCategoryId: request.offer_category_id,
-        filesCount: files?.length || 0
+        filesCount: files?.length || 0,
       });
       throw error;
     }
   }
-  
-  async getAll(career, search, onlyAvailable: boolean) {
-    const offers = await this.offerRepository.getAll(career, search, onlyAvailable);
-    return offers;
-  }
 
+  async getAll(
+    career: number | null,
+    faculty: number | null,
+    search: string,
+    onlyAvailable: boolean,
+  ) {
+    return await this.offerRepository.getAll(
+      career,
+      faculty,
+      search,
+      onlyAvailable,
+    );
+  }
   async getById(id: number) {
     const offer = await this.offerRepository.getById(id);
     return offer;
@@ -202,7 +241,11 @@ Context: ${contextInfo}
   }
 
   async getWorkOffers(career, search, onlyAvailable: boolean) {
-    const offers = await this.offerRepository.getWorkOffers(career, search, onlyAvailable);
+    const offers = await this.offerRepository.getWorkOffers(
+      career,
+      search,
+      onlyAvailable,
+    );
     return offers;
   }
 
@@ -215,7 +258,10 @@ Context: ${contextInfo}
     return offers;
   }
   async getAdminWorkOffers(search, faculty_id: number | null) {
-    const offers = await this.offerRepository.getAdminWorkOffers(search, faculty_id);
+    const offers = await this.offerRepository.getAdminWorkOffers(
+      search,
+      faculty_id,
+    );
     return offers;
   }
   async getAdminAll(search, faculty_id: number | null) {
@@ -229,13 +275,12 @@ Context: ${contextInfo}
     return true;
   }
 
-
   private isValidDate(dateString: string): boolean {
     const regex = /^\d{4}-\d{2}-\d{2}$/;
     if (!dateString.match(regex)) return false;
     const date = new Date(dateString);
     const timestamp = date.getTime();
-    if (typeof timestamp !== 'number' || Number.isNaN(timestamp)) return false;
+    if (typeof timestamp !== "number" || Number.isNaN(timestamp)) return false;
     return date.toISOString().startsWith(dateString);
   }
 }
