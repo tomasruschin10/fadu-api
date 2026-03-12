@@ -240,13 +240,18 @@ Context: ${contextInfo}
     return;
   }
 
-  async getWorkOffers(career, search, onlyAvailable: boolean) {
-    const offers = await this.offerRepository.getWorkOffers(
+  async getWorkOffers(
+    career: number | null,
+    faculty: number | null,
+    search: string,
+    onlyAvailable: boolean,
+  ) {
+    return await this.offerRepository.getWorkOffers(
       career,
+      faculty,
       search,
       onlyAvailable,
     );
-    return offers;
   }
 
   async getCourseOffers(career, search) {

@@ -151,9 +151,11 @@ export class OfferController {
     @Query("onlyAvailable") onlyAvailable: string = "false",
   ) {
     const data: any = jwt.decode(header.authorization.replace("Bearer ", ""));
-    const onlyAvailableBool = onlyAvailable === "true" ? true : false;
+    const onlyAvailableBool = onlyAvailable === "true";
+
     return await this.offerService.getWorkOffers(
       data.userData.career_id,
+      data.userData.faculty_id,
       query.search,
       onlyAvailableBool,
     );
