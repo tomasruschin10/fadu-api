@@ -11,7 +11,7 @@ import * as bcrypt from "bcrypt";
 import { RewardsRequestStatus } from "src/controllers/rewards-requests/enum/status.enum";
 import { UsersPoints } from "src/controllers/user/enums/UsersPoints.enum";
 import { UserAction } from "src/models/user-action.entity";
-import * as moment from 'moment-timezone';
+import * as moment from "moment-timezone";
 import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
 import { UserWithcounters } from "src/controllers/user/interfaces/user.interfaces";
 import { parseDate } from "src/utils/helpers";
@@ -22,6 +22,7 @@ export interface IUserLogin {
   username: string;
   email: string;
   password: string;
+  phone: string | null;
   active: boolean;
   isConfirm: boolean;
   userRole?: { role_id: number; role?: { id?: number; name?: string } }[];
@@ -39,7 +40,6 @@ export class UserRepository {
     private readonly userActionRepository: Repository<UserAction>,
   ) {}
 
-
   async findForLogin(uoe: string): Promise<IUserLogin | null> {
     const param = (uoe || "").trim();
 
@@ -55,6 +55,7 @@ export class UserRepository {
       id: user.id,
       username: user.username,
       email: user.email,
+      phone: user.phone ?? null,
       password: user.password,
       active: !!user.active,
       isConfirm: !!user.isConfirm,
@@ -66,10 +67,11 @@ export class UserRepository {
         : undefined,
       image_id: (user as any).image_id ?? null,
       faculty_id: (user as any).faculty_id ?? null,
-      career: user.career ? { id: user.career.id, name: user.career.name } : null,
+      career: user.career
+        ? { id: user.career.id, name: user.career.name }
+        : null,
     };
   }
-
   async findUsername(uoe: string): Promise<User> {
     const param = (uoe || "").trim();
 
@@ -86,7 +88,7 @@ export class UserRepository {
 
   async findUserByGoogleEmail(
     email: string,
-    google_user: boolean
+    google_user: boolean,
   ): Promise<User> {
     const queryBuilder = this.usersRepository
       .createQueryBuilder("u")
@@ -107,7 +109,7 @@ export class UserRepository {
 
   async findUserByAppleEmail(
     email: string,
-    apple_user: boolean
+    apple_user: boolean,
   ): Promise<User> {
     const queryBuilder = this.usersRepository
       .createQueryBuilder("u")
@@ -149,7 +151,9 @@ export class UserRepository {
       apple_user: request.apple_user ? request.apple_user : false,
       device_token: request.device_token ? request.device_token : null,
       isConfirm: request.isConfirm ? request.isConfirm : false,
-      emailConfirmationCode: request.emailConfirmationCode ? request.emailConfirmationCode : null,
+      emailConfirmationCode: request.emailConfirmationCode
+        ? request.emailConfirmationCode
+        : null,
     });
 
     await this.usersRepository.save(user);
@@ -164,8 +168,7 @@ export class UserRepository {
     faculty_id: number | null,
     startDate?: string,
     endDate?: string,
-  ): Promise<{ users: User[], total: number}> {
-
+  ): Promise<{ users: User[]; total: number }> {
     const offset = (parseInt(page) - 1) * parseInt(per_page);
     const queryBuilder = this.usersRepository
       .createQueryBuilder("u")
@@ -174,26 +177,28 @@ export class UserRepository {
       .leftJoinAndSelect("u.career", "uc")
       .leftJoinAndSelect("u.image", "ui")
       .where(id ? `ur.role_id = ${id}` : "")
-      .andWhere(new Brackets(qb => {
-        qb.where('u.name LIKE :search', { search: `%${search}%` })
-          .orWhere('u.lastname LIKE :search', { search: `%${search}%` })
-          .orWhere('u.email LIKE :search', { search: `%${search}%` })
-          .orWhere('u.username LIKE :search', { search: `%${search}%` });
-      }));
+      .andWhere(
+        new Brackets((qb) => {
+          qb.where("u.name LIKE :search", { search: `%${search}%` })
+            .orWhere("u.lastname LIKE :search", { search: `%${search}%` })
+            .orWhere("u.email LIKE :search", { search: `%${search}%` })
+            .orWhere("u.username LIKE :search", { search: `%${search}%` });
+        }),
+      );
 
     // Filtrar por faculty_id si está presente
     if (faculty_id !== null && faculty_id !== undefined) {
-      queryBuilder.andWhere('u.faculty_id = :faculty_id', { faculty_id });
+      queryBuilder.andWhere("u.faculty_id = :faculty_id", { faculty_id });
     }
 
     // A&ntilde;adir filtro por fecha de creaci&oacute;n si se proporcionan ambas fechas
     if (startDate && endDate) {
       const parsedStartDate = parseDate(startDate);
       const parsedEndDate = parseDate(endDate);
-      parsedEndDate.setHours(23, 59, 59, 999);    
-      queryBuilder.andWhere('u.created_at BETWEEN :startDate AND :endDate', {
+      parsedEndDate.setHours(23, 59, 59, 999);
+      queryBuilder.andWhere("u.created_at BETWEEN :startDate AND :endDate", {
         startDate: parsedStartDate,
-        endDate: parsedEndDate
+        endDate: parsedEndDate,
       });
     }
 
@@ -206,14 +211,13 @@ export class UserRepository {
     return { users, total };
   }
 
-    async getAllForExport(
+  async getAllForExport(
     id: number,
     search: string,
     faculty_id: number | null,
     startDate?: string,
-    endDate?: string
-  ): Promise<{ users: User[], total: number}> {
-
+    endDate?: string,
+  ): Promise<{ users: User[]; total: number }> {
     const queryBuilder = this.usersRepository
       .createQueryBuilder("u")
       .leftJoinAndSelect("u.userRole", "ur")
@@ -221,25 +225,27 @@ export class UserRepository {
       .leftJoinAndSelect("u.career", "uc")
       .leftJoinAndSelect("u.image", "ui")
       .where(id ? `ur.role_id = ${id}` : "")
-      .andWhere(new Brackets(qb => {
-        qb.where('u.name LIKE :search', { search: `%${search}%` })
-          .orWhere('u.lastname LIKE :search', { search: `%${search}%` })
-          .orWhere('u.email LIKE :search', { search: `%${search}%` })
-          .orWhere('u.username LIKE :search', { search: `%${search}%` });
-      }));
+      .andWhere(
+        new Brackets((qb) => {
+          qb.where("u.name LIKE :search", { search: `%${search}%` })
+            .orWhere("u.lastname LIKE :search", { search: `%${search}%` })
+            .orWhere("u.email LIKE :search", { search: `%${search}%` })
+            .orWhere("u.username LIKE :search", { search: `%${search}%` });
+        }),
+      );
 
     // Filtrar por faculty_id si está presente
     if (faculty_id !== null && faculty_id !== undefined) {
-      queryBuilder.andWhere('u.faculty_id = :faculty_id', { faculty_id });
+      queryBuilder.andWhere("u.faculty_id = :faculty_id", { faculty_id });
     }
 
     if (startDate && endDate) {
       const parsedStartDate = parseDate(startDate);
       const parsedEndDate = parseDate(endDate);
-      parsedEndDate.setHours(23, 59, 59, 999);    
-      queryBuilder.andWhere('u.created_at BETWEEN :startDate AND :endDate', {
+      parsedEndDate.setHours(23, 59, 59, 999);
+      queryBuilder.andWhere("u.created_at BETWEEN :startDate AND :endDate", {
         startDate: parsedStartDate,
-        endDate: parsedEndDate
+        endDate: parsedEndDate,
       });
     }
 
@@ -283,7 +289,7 @@ export class UserRepository {
     if (request.password) {
       const validatePass = await bcrypt.compare(
         request.password,
-        user.password
+        user.password,
       );
       if (!validatePass) {
         throw new BadRequestException(["incorrect current password"]);
@@ -336,7 +342,7 @@ export class UserRepository {
     if (!user)
       throw new HttpException(
         "error! wrong token or expired",
-        HttpStatus.NOT_FOUND
+        HttpStatus.NOT_FOUND,
       );
 
     user.remember_token = null;
@@ -367,48 +373,86 @@ export class UserRepository {
       .getMany();
   }
 
-  async getOpinionPoints(userId: number) :  Promise<number> {
-    const cutoffDate = moment('2025-05-01').toDate();
-    const user = await this.usersRepository.createQueryBuilder('user')
-      .leftJoinAndSelect('user.opinions', 'opinion', 'opinion.created_at < :cutoffDate', { cutoffDate })
-      .leftJoinAndSelect('user.rewardRequests', 'rewardRequest', 'rewardRequest.status <> :status', { status: RewardsRequestStatus.REJECTED })
-      .leftJoinAndSelect('user.referralHistory', 'referralHistory', 'referralHistory.created_at < :cutoffDate', { cutoffDate })
-      .where('user.id = :id', { id: userId })
+  async getOpinionPoints(userId: number): Promise<number> {
+    const cutoffDate = moment("2025-05-01").toDate();
+    const user = await this.usersRepository
+      .createQueryBuilder("user")
+      .leftJoinAndSelect(
+        "user.opinions",
+        "opinion",
+        "opinion.created_at < :cutoffDate",
+        { cutoffDate },
+      )
+      .leftJoinAndSelect(
+        "user.rewardRequests",
+        "rewardRequest",
+        "rewardRequest.status <> :status",
+        { status: RewardsRequestStatus.REJECTED },
+      )
+      .leftJoinAndSelect(
+        "user.referralHistory",
+        "referralHistory",
+        "referralHistory.created_at < :cutoffDate",
+        { cutoffDate },
+      )
+      .where("user.id = :id", { id: userId })
       .getOne();
 
-    if(!user) throw new HttpException('error! record not found',HttpStatus.NOT_FOUND);
+    if (!user)
+      throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);
 
     const opinoinCount = user ? user.opinionCount : 0;
-    const rewardRequestsCount = user ? user.rewardRequestsCount : 0; 
+    const rewardRequestsCount = user ? user.rewardRequestsCount : 0;
 
-    const opinionsToPoints = opinoinCount * UsersPoints.DEFAULT; 
+    const opinionsToPoints = opinoinCount * UsersPoints.DEFAULT;
     const pointsToBeDeducted = rewardRequestsCount * UsersPoints.DEFAULT;
 
-    const pointsFromReferrals = user.referralHistory ? user.referralHistory.length * UsersPoints.DEFAULT : 0;
+    const pointsFromReferrals = user.referralHistory
+      ? user.referralHistory.length * UsersPoints.DEFAULT
+      : 0;
 
-    const actionsByUser = await this.userActionRepository.find({ where: { user_id: userId } });
-    const pointsFromActions = actionsByUser.reduce((acc, curr) => acc + curr.points_earned, 0);
+    const actionsByUser = await this.userActionRepository.find({
+      where: { user_id: userId },
+    });
+    const pointsFromActions = actionsByUser.reduce(
+      (acc, curr) => acc + curr.points_earned,
+      0,
+    );
 
-    const total = ( pointsFromReferrals + opinionsToPoints + pointsFromActions) - pointsToBeDeducted;
+    const total =
+      pointsFromReferrals +
+      opinionsToPoints +
+      pointsFromActions -
+      pointsToBeDeducted;
 
     return total;
   }
   async getUsersRankedByPoints(
     page: number = 1,
     per_page: number = 10,
-    orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' | 'weeklyPoints' | 'monthlyPoints' = 'totalPoints',
-    order: 'DESC' | 'ASC' = 'DESC',
+    orderBy:
+      | "referralCount"
+      | "opinionCount"
+      | "rewardRequestsCount"
+      | "actionPoints"
+      | "totalPoints"
+      | "weeklyPoints"
+      | "monthlyPoints" = "totalPoints",
+    order: "DESC" | "ASC" = "DESC",
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ): Promise<PaginationResponseDto<UserWithcounters[]>> {
     const offset = (page - 1) * per_page;
 
-    let dateFilterClause = '';
+    let dateFilterClause = "";
     let dateFilterParams = [];
 
     if (startDate && endDate) {
-      dateFilterClause = 'AND u.created_at BETWEEN ? AND ?';
-      dateFilterParams = [parseDate(startDate), parseDate(endDate).setHours(23, 59, 59, 999)];
+      dateFilterClause = "AND u.created_at BETWEEN ? AND ?";
+      dateFilterParams = [
+        parseDate(startDate),
+        parseDate(endDate).setHours(23, 59, 59, 999),
+      ];
     }
 
     const query = `
@@ -438,18 +482,18 @@ export class UserRepository {
       LIMIT ? OFFSET ?
     `;
 
-    const countQuery = `SELECT COUNT(*) as total FROM users ${dateFilterClause ? `WHERE ${dateFilterClause}` : ''}`;
+    const countQuery = `SELECT COUNT(*) as total FROM users ${dateFilterClause ? `WHERE ${dateFilterClause}` : ""}`;
 
     try {
-      const cutoffDate = moment('2025-05-01').toDate();
+      const cutoffDate = moment("2025-05-01").toDate();
       const defaultPoints = UsersPoints.DEFAULT;
       const rejectedStatus = RewardsRequestStatus.REJECTED;
-      
-      const now = moment().tz('America/Argentina/Buenos_Aires');
-      const startOfWeek = now.clone().startOf('week').toDate();
-      const endOfWeek = now.clone().endOf('week').toDate();
-      const startOfMonth = now.clone().startOf('month').toDate();
-      const endOfMonth = now.clone().endOf('month').toDate();
+
+      const now = moment().tz("America/Argentina/Buenos_Aires");
+      const startOfWeek = now.clone().startOf("week").toDate();
+      const endOfWeek = now.clone().endOf("week").toDate();
+      const startOfMonth = now.clone().startOf("month").toDate();
+      const endOfMonth = now.clone().endOf("month").toDate();
 
       const queryParams = [
         cutoffDate,
@@ -466,19 +510,21 @@ export class UserRepository {
         endOfMonth,
         ...dateFilterParams,
         per_page,
-        offset
+        offset,
       ];
 
       const [users, totalCount] = await Promise.all([
-        this.usersRepository.query(query, queryParams) as Promise<UserWithcounters[]>,
-        this.usersRepository.query(countQuery, dateFilterParams)
+        this.usersRepository.query(query, queryParams) as Promise<
+          UserWithcounters[]
+        >,
+        this.usersRepository.query(countQuery, dateFilterParams),
       ]);
 
       const total = parseInt(totalCount[0].total);
       const last_page = Math.ceil(total / per_page);
 
       return {
-        data: users.map(user => {
+        data: users.map((user) => {
           return {
             ...user,
             opinionCount: Number(user.opinionCount),
@@ -488,8 +534,8 @@ export class UserRepository {
             actionPoints: Number(user.actionPoints),
             weeklyPoints: Number(user.weeklyPoints),
             monthlyPoints: Number(user.monthlyPoints),
-          }}
-        ),
+          };
+        }),
         meta: {
           per_page,
           total_elements: total,
@@ -497,27 +543,39 @@ export class UserRepository {
           current_page: page,
           next_page: page < last_page ? page + 1 : null,
           previous_page: page > 1 ? page - 1 : null,
-        }
+        },
       };
     } catch (error) {
-      console.error('Error in getUsersRankedByPoints:', error);
-      throw new HttpException('Error al obtener el ranking de usuarios', HttpStatus.INTERNAL_SERVER_ERROR);
+      console.error("Error in getUsersRankedByPoints:", error);
+      throw new HttpException(
+        "Error al obtener el ranking de usuarios",
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 
   async getUsersRankedByPointsForExport(
-    order: 'DESC' | 'ASC' = 'DESC',
-    orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' | 'weeklyPoints' | 'monthlyPoints' = 'totalPoints',
+    order: "DESC" | "ASC" = "DESC",
+    orderBy:
+      | "referralCount"
+      | "opinionCount"
+      | "rewardRequestsCount"
+      | "actionPoints"
+      | "totalPoints"
+      | "weeklyPoints"
+      | "monthlyPoints" = "totalPoints",
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ): Promise<UserWithcounters[]> {
-
-    let dateFilterClause = '';
+    let dateFilterClause = "";
     let dateFilterParams = [];
 
     if (startDate && endDate) {
-      dateFilterClause = 'AND u.created_at BETWEEN ? AND ?';
-      dateFilterParams = [parseDate(startDate), parseDate(endDate).setHours(23, 59, 59, 999)];
+      dateFilterClause = "AND u.created_at BETWEEN ? AND ?";
+      dateFilterParams = [
+        parseDate(startDate),
+        parseDate(endDate).setHours(23, 59, 59, 999),
+      ];
     }
 
     const query = `
@@ -546,18 +604,18 @@ export class UserRepository {
         ${orderBy} ${order}
     `;
 
-    const countQuery = `SELECT COUNT(*) as total FROM users ${dateFilterClause ? `WHERE ${dateFilterClause}` : ''}`;
+    const countQuery = `SELECT COUNT(*) as total FROM users ${dateFilterClause ? `WHERE ${dateFilterClause}` : ""}`;
 
     try {
-      const cutoffDate = moment('2025-05-01').toDate();
+      const cutoffDate = moment("2025-05-01").toDate();
       const defaultPoints = UsersPoints.DEFAULT;
       const rejectedStatus = RewardsRequestStatus.REJECTED;
-      
-      const now = moment().tz('America/Argentina/Buenos_Aires');
-      const startOfWeek = now.clone().startOf('week').toDate();
-      const endOfWeek = now.clone().endOf('week').toDate();
-      const startOfMonth = now.clone().startOf('month').toDate();
-      const endOfMonth = now.clone().endOf('month').toDate();
+
+      const now = moment().tz("America/Argentina/Buenos_Aires");
+      const startOfWeek = now.clone().startOf("week").toDate();
+      const endOfWeek = now.clone().endOf("week").toDate();
+      const startOfMonth = now.clone().startOf("month").toDate();
+      const endOfMonth = now.clone().endOf("month").toDate();
 
       const queryParams = [
         cutoffDate,
@@ -576,16 +634,21 @@ export class UserRepository {
       ];
 
       const [users, totalCount] = await Promise.all([
-        this.usersRepository.query(query, queryParams) as Promise<UserWithcounters[]>,
-        this.usersRepository.query(countQuery, dateFilterParams)
+        this.usersRepository.query(query, queryParams) as Promise<
+          UserWithcounters[]
+        >,
+        this.usersRepository.query(countQuery, dateFilterParams),
       ]);
 
       const total = parseInt(totalCount[0].total);
 
-      return users
+      return users;
     } catch (error) {
-      console.error('Error in getUsersRankedByPoints:', error);
-      throw new HttpException('Error al obtener el ranking de usuarios', HttpStatus.INTERNAL_SERVER_ERROR);
+      console.error("Error in getUsersRankedByPoints:", error);
+      throw new HttpException(
+        "Error al obtener el ranking de usuarios",
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 
@@ -595,15 +658,14 @@ export class UserRepository {
       .where("user.id = :id", { id: user_id })
       .getOne();
 
-    if (!user)
-      throw new HttpException("User not found", HttpStatus.NOT_FOUND);
+    if (!user) throw new HttpException("User not found", HttpStatus.NOT_FOUND);
 
     let token = user.referral_token;
     if (!token) {
-      token = await this.giveUserReferralToken(user_id)
+      token = await this.giveUserReferralToken(user_id);
     }
 
-    return token
+    return token;
   }
 
   private generateRandomToken(): string {
@@ -611,7 +673,6 @@ export class UserRepository {
   }
 
   async giveUserReferralToken(user_id: number): Promise<string> {
-
     let token: string;
     let tokenAlreadyInUse: User | undefined | null;
 
@@ -619,11 +680,10 @@ export class UserRepository {
       token = this.generateRandomToken();
 
       tokenAlreadyInUse = await this.usersRepository
-        .createQueryBuilder('user')
-        .where('user.referral_token = :token', { token: token })
+        .createQueryBuilder("user")
+        .where("user.referral_token = :token", { token: token })
         .getOne();
-
-    } while ( tokenAlreadyInUse );
+    } while (tokenAlreadyInUse);
 
     await this.usersRepository.update(user_id, { referral_token: token });
     return token;
@@ -631,27 +691,26 @@ export class UserRepository {
 
   async getUserByToken(token: string): Promise<User | undefined> {
     const user = await this.usersRepository
-      .createQueryBuilder('user')
-      .where('user.referral_token = :token', { token })
+      .createQueryBuilder("user")
+      .where("user.referral_token = :token", { token })
       .getOne();
 
     return user;
   }
 
-
   async search(
     page: string,
     per_page: string,
-    search: string
+    search: string,
   ): Promise<User[]> {
-
     const offset = (parseInt(page) - 1) * parseInt(per_page);
 
-    const users = await this.usersRepository.createQueryBuilder('u')
-      .where('u.name LIKE :search', { search: `%${search}%` })
-      .orWhere('u.lastname LIKE :search', { search: `%${search}%` })
-      .orWhere('u.email LIKE :search', { search: `%${search}%` })
-      .orWhere('u.username LIKE :search', { search: `%${search}%` })
+    const users = await this.usersRepository
+      .createQueryBuilder("u")
+      .where("u.name LIKE :search", { search: `%${search}%` })
+      .orWhere("u.lastname LIKE :search", { search: `%${search}%` })
+      .orWhere("u.email LIKE :search", { search: `%${search}%` })
+      .orWhere("u.username LIKE :search", { search: `%${search}%` })
       .skip(offset)
       .take(parseInt(per_page))
       .getMany();
@@ -662,5 +721,4 @@ export class UserRepository {
   getRepository(): Repository<User> {
     return this.usersRepository;
   }
-
 }
