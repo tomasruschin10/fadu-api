@@ -55,12 +55,16 @@ export class AdvertisementService {
     return await this.advertisementRepository.getById(advertisement.id);
   }
 
-  async getAll(active, faculty_id: number | null) {
-    const advertisements = await this.advertisementRepository.getAll(
+  async getAll(
+    active: string,
+    career_id: number | null,
+    faculty_id: number | null,
+  ) {
+    return await this.advertisementRepository.getAll(
       active,
+      career_id,
       faculty_id,
     );
-    return advertisements;
   }
 
   async getByKey(

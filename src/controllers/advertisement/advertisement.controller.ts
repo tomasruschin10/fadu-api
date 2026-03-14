@@ -95,7 +95,7 @@ export class AdvertisementController {
       );
     }
 
-    return await this.advertisementService.getAll(active, facultyId);
+    return await this.advertisementService.getAll(active, careerId, facultyId);
   }
 
   // @UseGuards(JwtAuthGuard)
