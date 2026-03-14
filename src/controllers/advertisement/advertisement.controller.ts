@@ -17,6 +17,7 @@ import {
   UploadedFile,
   BadRequestException,
   Query,
+  Headers,
   Req,
 } from "@nestjs/common";
 
@@ -31,6 +32,7 @@ import {
 } from "./dto/AdvertisementDto.dto";
 import { FirestorageService } from "../firestorage/firestorage.service";
 import { FileInterceptor } from "@nestjs/platform-express";
+import * as jwt from "jsonwebtoken";
 
 @ApiTags("Advertisement")
 @Controller("advertisement")
@@ -67,20 +69,33 @@ export class AdvertisementController {
   }
 
   // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get("all/:active?")
   @ApiResponse({ status: 500, description: "Server Error" })
   @ApiResponse({ status: 200, description: "Correct", type: advertisementDto })
   async getAll(
     @Param("active") active: string,
     @Query("key") key: string,
-    @Query("career_id") career_id: string,
-    @Req() req,
+    @Headers() header,
   ) {
-    if (key) return await this.advertisementService.getByKey(key, career_id);
-    const faculty_id = req.query.faculty_id
-      ? Number(req.query.faculty_id)
-      : null;
-    return await this.advertisementService.getAll(active, faculty_id);
+    const data: any = jwt.decode(header.authorization.replace("Bearer ", ""));
+
+    const careerId =
+      data?.userData?.career_id ?? data?.userData?.career?.id ?? null;
+
+    const facultyId =
+      data?.userData?.faculty_id ?? data?.userData?.faculty?.id ?? null;
+
+    if (key) {
+      return await this.advertisementService.getByKey(
+        key,
+        careerId,
+        facultyId,
+        active,
+      );
+    }
+
+    return await this.advertisementService.getAll(active, facultyId);
   }
 
   // @UseGuards(JwtAuthGuard)

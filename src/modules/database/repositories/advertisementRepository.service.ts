@@ -1,101 +1,188 @@
-import { Injectable, Inject, HttpException, HttpStatus } from '@nestjs/common';
+import { Injectable, Inject, HttpException, HttpStatus } from "@nestjs/common";
 import { Repository } from "typeorm";
-import { Advertisement } from '../../../models/advertisement.entity';
-import { SharedService } from 'src/modules/shared/shared.service';
+import { Advertisement } from "../../../models/advertisement.entity";
+import { SharedService } from "src/modules/shared/shared.service";
 @Injectable()
 export class AdvertisementRepository {
-    constructor(
-        @Inject('ADVERTISEMENT_REPOSITORY')
-        private advertisementsRepository: Repository<Advertisement>,
-        private sharedService: SharedService
-    ) {}
+  constructor(
+    @Inject("ADVERTISEMENT_REPOSITORY")
+    private advertisementsRepository: Repository<Advertisement>,
+    private sharedService: SharedService,
+  ) {}
 
+  async create(request): Promise<any> {
+    //save advertisement
+    const advertisement = await this.advertisementsRepository.create(request);
+    await this.advertisementsRepository.save(advertisement);
 
-    async create(request): Promise<any>{
-        //save advertisement
-        const advertisement = await this.advertisementsRepository.create(request)
-        await this.advertisementsRepository.save(advertisement)
-        
-        //return
-        return advertisement
+    //return
+    return advertisement;
+  }
+
+  async getAll(
+    active: string,
+    career: number | null,
+    faculty: number | null,
+  ): Promise<Advertisement[] | string> {
+    const date = new Date();
+
+    const queryBuilder = this.advertisementsRepository
+      .createQueryBuilder("a")
+      .innerJoinAndSelect("a.image", "ai")
+      .innerJoinAndSelect("a.partner", "ap")
+      .leftJoinAndSelect("a.career", "ac");
+
+    if (active === "active") {
+      queryBuilder.andWhere(
+        "((a.date_start <= :date AND a.date_end >= :date) OR (a.date_start IS NULL AND a.date_end IS NULL))",
+        { date },
+      );
     }
 
-    async getAll(active, faculty_id: number | null): Promise<Advertisement[] | string> {
-        let date = new Date(Date.now()).toISOString()
-        const query = this.advertisementsRepository.createQueryBuilder('a')
-            .innerJoinAndSelect('a.image', 'ai')
-            .innerJoinAndSelect('a.partner', 'ap')
-            .leftJoinAndSelect('a.career', 'ac')
-            .where(active && active == 'active' ? `a.date_start <= '${date}' && a.date_end >= '${date}'`:'')
-            .orderBy('a.order', 'ASC')
-        
-        if (faculty_id) {
-            query.andWhere(`a.faculty_id = ${faculty_id}`)
-        }
-
-        return await query.getMany()
+    if (career && faculty) {
+      queryBuilder.andWhere(
+        `
+      (
+        a.career_id = :career
+        OR (a.career_id IS NULL AND a.faculty_id = :faculty)
+        OR (a.career_id IS NULL AND a.faculty_id IS NULL)
+      )
+      `,
+        { career, faculty },
+      );
+    } else if (career) {
+      queryBuilder.andWhere(
+        `
+      (
+        a.career_id = :career
+        OR (a.career_id IS NULL AND a.faculty_id IS NULL)
+      )
+      `,
+        { career },
+      );
+    } else if (faculty) {
+      queryBuilder.andWhere(
+        `
+      (
+        (a.career_id IS NULL AND a.faculty_id = :faculty)
+        OR (a.career_id IS NULL AND a.faculty_id IS NULL)
+      )
+      `,
+        { faculty },
+      );
+    } else {
+      queryBuilder.andWhere(
+        `
+      a.career_id IS NULL AND a.faculty_id IS NULL
+      `,
+      );
     }
 
-    async getByKey(key, career_id, faculty_id: number | null): Promise<Advertisement[] | string> {
-        // Create a query builder for advertisements
-        const query = this.advertisementsRepository.createQueryBuilder('a')
-            .innerJoinAndSelect('a.image', 'ai')
-            .innerJoinAndSelect('a.partner', 'ap')
-            .leftJoinAndSelect('a.career', 'ac')
-            .where('a.key = :key', { key });
+    return await queryBuilder.orderBy("a.order", "ASC").getMany();
+  }
 
-        query.andWhere('DATE(a.date_start) <= DATE(NOW()) AND DATE(a.date_end) >= DATE(NOW())');
-        
-        query.orderBy('a.order', 'ASC');
+  async getByKey(
+    key: string,
+    career: number | null,
+    faculty: number | null,
+    active?: string,
+  ): Promise<Advertisement[] | string> {
+    const date = new Date(Date.now()).toISOString();
 
-        if (career_id) {
-            query.andWhere('(a.career_id = :careerId OR a.career_id IS NULL)', { careerId: career_id });
-        }
+    const queryBuilder = this.advertisementsRepository
+      .createQueryBuilder("a")
+      .innerJoinAndSelect("a.image", "ai")
+      .innerJoinAndSelect("a.partner", "ap")
+      .leftJoinAndSelect("a.career", "ac")
+      .where("a.key = :key", { key })
+      .orderBy("a.order", "ASC");
 
-        if (faculty_id) {
-            query.andWhere(`a.faculty_id = :facultyId`, { facultyId: faculty_id });
-        }
-
-        return await query.getMany();
+    if (active === "active") {
+      queryBuilder.andWhere("a.date_start <= :date AND a.date_end >= :date", {
+        date,
+      });
     }
 
-
-    async getById(id): Promise<Advertisement | string> {
-        const advertisement = await this.advertisementsRepository.createQueryBuilder('a')
-            .innerJoinAndSelect('a.image', 'ai')
-            .innerJoinAndSelect('a.partner', 'ap')
-            .leftJoinAndSelect('a.career', 'ac')
-            .leftJoinAndSelect('a.promotion', 'apr')
-            .where(`a.id = ${id}`)
-            .getOne()
-        if (!advertisement) {
-            throw new HttpException('error! record not found',HttpStatus.NOT_FOUND); 
-        }
-        return advertisement;
+    if (career && faculty) {
+      queryBuilder.andWhere(
+        `
+      (
+        a.career_id = :career
+        OR (a.career_id IS NULL AND a.faculty_id = :faculty)
+        OR (a.career_id IS NULL AND a.faculty_id IS NULL)
+      )
+      `,
+        { career, faculty },
+      );
+    } else if (career) {
+      queryBuilder.andWhere(
+        `
+      (
+        a.career_id = :career
+        OR (a.career_id IS NULL AND a.faculty_id IS NULL)
+      )
+      `,
+        { career },
+      );
+    } else if (faculty) {
+      queryBuilder.andWhere(
+        `
+      (
+        (a.career_id IS NULL AND a.faculty_id = :faculty)
+        OR (a.career_id IS NULL AND a.faculty_id IS NULL)
+      )
+      `,
+        { faculty },
+      );
+    } else {
+      queryBuilder.andWhere(
+        `
+      a.career_id IS NULL AND a.faculty_id IS NULL
+      `,
+      );
     }
 
+    return await queryBuilder.getMany();
+  }
 
-    async update(id: number, request): Promise<any> {
-        let advertisement = await this.advertisementsRepository.findOne(id);
-        if (!advertisement)
-            throw new HttpException('error! record not found',HttpStatus.NOT_FOUND); 
-        
-        advertisement = await this.sharedService.updateObject(advertisement, request)
-        advertisement.career_id = request.career_id == null ?  null : advertisement.career_id
-
-        await this.advertisementsRepository.save(advertisement);
-
-        return advertisement;
+  async getById(id): Promise<Advertisement | string> {
+    const advertisement = await this.advertisementsRepository
+      .createQueryBuilder("a")
+      .innerJoinAndSelect("a.image", "ai")
+      .innerJoinAndSelect("a.partner", "ap")
+      .leftJoinAndSelect("a.career", "ac")
+      .leftJoinAndSelect("a.promotion", "apr")
+      .where(`a.id = ${id}`)
+      .getOne();
+    if (!advertisement) {
+      throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);
     }
+    return advertisement;
+  }
 
-    async delete(id): Promise<any> {
-        const advertisement = await this.advertisementsRepository.findOne(id);
-        if (!advertisement)
-            throw new HttpException('error! record not found',HttpStatus.NOT_FOUND); 
-        await this.advertisementsRepository.delete(advertisement.id);
+  async update(id: number, request): Promise<any> {
+    let advertisement = await this.advertisementsRepository.findOne(id);
+    if (!advertisement)
+      throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);
 
-        return advertisement;
+    advertisement = await this.sharedService.updateObject(
+      advertisement,
+      request,
+    );
+    advertisement.career_id =
+      request.career_id == null ? null : advertisement.career_id;
 
-    }
+    await this.advertisementsRepository.save(advertisement);
 
+    return advertisement;
+  }
+
+  async delete(id): Promise<any> {
+    const advertisement = await this.advertisementsRepository.findOne(id);
+    if (!advertisement)
+      throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);
+    await this.advertisementsRepository.delete(advertisement.id);
+
+    return advertisement;
+  }
 }

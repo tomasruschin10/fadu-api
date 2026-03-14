@@ -63,15 +63,18 @@ export class AdvertisementService {
     return advertisements;
   }
 
-  async getByKey(key, career_id) {
-    const career = await this.careerRepository.getById(career_id);
-    const faculty_id = career?.faculty_id || null;
-    const advertisements = await this.advertisementRepository.getByKey(
+  async getByKey(
+    key: string,
+    career_id: number | null,
+    faculty_id: number | null,
+    active?: string,
+  ) {
+    return await this.advertisementRepository.getByKey(
       key,
       career_id,
       faculty_id,
+      active,
     );
-    return advertisements;
   }
 
   async getById(id: number) {

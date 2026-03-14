@@ -209,6 +209,7 @@ Context: ${contextInfo}
       onlyAvailable,
     );
   }
+  
   async getById(id: number) {
     const offer = await this.offerRepository.getById(id);
     return offer;
