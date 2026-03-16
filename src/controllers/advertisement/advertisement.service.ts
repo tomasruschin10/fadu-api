@@ -8,11 +8,13 @@ import { ImageRepository } from "src/modules/database/repositories/imageReposito
 import { AdvertisementRepository } from "../../modules/database/repositories/advertisementRepository.service";
 import { FirestorageService } from "../firestorage/firestorage.service";
 import { CareerRepository } from "@/modules/database/repositories/careerRepository.service";
+import { UserInteractionRepository } from "@/modules/database/repositories/userInteraction.repository";
 @Injectable()
 export class AdvertisementService {
   constructor(
     private readonly advertisementRepository: AdvertisementRepository,
     private readonly imageRepository: ImageRepository,
+    private readonly userInteractionRepository: UserInteractionRepository,
     private firestorageService: FirestorageService,
     private careerRepository: CareerRepository,
   ) {}
@@ -107,6 +109,9 @@ export class AdvertisementService {
     const advertisement = await this.advertisementRepository.getById(id);
     const imageId = advertisement.image_id || advertisement.image?.id;
 
+    await this.userInteractionRepository.deleteByAdvertisementId(
+      advertisement.id,
+    );
     await this.advertisementRepository.delete(advertisement.id);
 
     if (imageId) {
