@@ -12,6 +12,7 @@ import { FirestorageService } from "../firestorage/firestorage.service";
 import { Offer } from "src/models/offer.entity";
 import { UserActionService } from "../userAction/userAction.service";
 import { WinstonLogger } from "@payk/nestjs-winston";
+import { UserInteractionRepository } from "@/modules/database/repositories/userInteraction.repository";
 
 @Injectable()
 export class OfferService {
@@ -20,6 +21,8 @@ export class OfferService {
   constructor(
     private readonly offerRepository: OfferRepository,
     private readonly imageRepository: ImageRepository,
+    private readonly userInteractionRepository: UserInteractionRepository,
+
     private firestorageService: FirestorageService,
     private readonly userActionService: UserActionService,
   ) {}
@@ -209,7 +212,7 @@ Context: ${contextInfo}
       onlyAvailable,
     );
   }
-  
+
   async getById(id: number) {
     const offer = await this.offerRepository.getById(id);
     return offer;
@@ -234,11 +237,23 @@ Context: ${contextInfo}
   }
 
   async delete(id: number) {
-    const offer = await this.offerRepository.delete(id);
-    await this.deleteFirebase(offer.image_id);
-    // await this.imageRepository.delete(offer.image_id);
+    const offer = await this.offerRepository.getById(id);
+    const images = offer?.images || [];
 
-    return;
+    await this.userInteractionRepository.deleteByOfferId(offer.id);
+    await this.offerRepository.delete(offer.id);
+
+    for (const image of images) {
+      try {
+        if (image?.name) {
+          await this.firestorageService.remove(image.name);
+        }
+      } catch (error) {
+        console.error("Error deleting firebase image:", error);
+      }
+    }
+
+    return { statusCode: 200, message: "removed" };
   }
 
   async getWorkOffers(

@@ -197,4 +197,10 @@ export class UserInteractionRepository {
       advertisement_id: advertisementId,
     });
   }
+
+  async deleteByOfferId(offerId: number) {
+    return await this.userInteractionRepository.delete({
+      offer_id: offerId,
+    });
+  }
 }
