@@ -203,4 +203,10 @@ export class UserInteractionRepository {
       offer_id: offerId,
     });
   }
+
+  async deleteByNewsId(newsId: number) {
+    return await this.userInteractionRepository.delete({
+      news_id: newsId,
+    });
+  }
 }

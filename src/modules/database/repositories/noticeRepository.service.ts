@@ -35,7 +35,7 @@ export class NoticeRepository {
     }
 
 
-    async getById(id): Promise<Notice | string> {
+    async getById(id): Promise<Notice> {
         const notice = await this.noticesRepository.createQueryBuilder('n')
             .innerJoinAndSelect('n.image', 'ni')
             .leftJoinAndSelect('n.promotion', 'np')
