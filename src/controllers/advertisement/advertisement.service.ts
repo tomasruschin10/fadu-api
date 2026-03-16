@@ -111,10 +111,21 @@ export class AdvertisementService {
     return { statusCode: 200, message: "removed" };
   }
 
-  async deleteFirebase(image_id) {
-    let image = await this.imageRepository.getById(image_id);
+  async deleteFirebase(image_id: number) {
+    if (!image_id) return true;
 
-    image ? await this.firestorageService.remove(image.name) : null;
+    try {
+      const image = await this.imageRepository.getById(image_id);
+
+      if (!image || !image.name) {
+        return true;
+      }
+
+      await this.firestorageService.remove(image.name);
+    } catch (error) {
+      console.error("Error deleting image from Firebase:", error);
+    }
+
     return true;
   }
 }
