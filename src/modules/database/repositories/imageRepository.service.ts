@@ -32,7 +32,7 @@ export class ImageRepository {
     return image;
   }
 
-  async delete(id): Promise<any> {
+  async delete(id: number): Promise<any> {
     const image = await this.imagesRepository.findOne(id);
     if (!image)
       throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);

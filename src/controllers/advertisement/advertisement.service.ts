@@ -104,9 +104,14 @@ export class AdvertisementService {
   }
 
   async delete(id: number) {
-    const advertisement = await this.advertisementRepository.delete(id);
-    await this.deleteFirebase(advertisement.image_id);
-    await this.imageRepository.delete(advertisement.image_id);
+    const advertisement = await this.advertisementRepository.getById(id);
+
+    if (advertisement.image_id) {
+      await this.deleteFirebase(advertisement.image_id);
+      await this.imageRepository.delete(advertisement.image_id);
+    }
+
+    await this.advertisementRepository.delete(advertisement.id);
 
     return { statusCode: 200, message: "removed" };
   }

@@ -1,18 +1,17 @@
-import { Injectable } from '@nestjs/common';
-import { CreateFirestorageDto } from './dto/create-firestorage.dto';
-import { UpdateFirestorageDto } from './dto/update-firestorage.dto';
-import * as admin from 'firebase-admin';
+import { Injectable } from "@nestjs/common";
+import { CreateFirestorageDto } from "./dto/create-firestorage.dto";
+import { UpdateFirestorageDto } from "./dto/update-firestorage.dto";
+import * as admin from "firebase-admin";
 import * as config from "config";
 
 @Injectable()
 export class FirestorageService {
-
   private bucketUrl: string = config.get("firebase.storageBucket");
 
-  constructor() { }
+  constructor() {}
 
   create(createFirestorageDto: CreateFirestorageDto) {
-    return 'This action adds a new firestorage';
+    return "This action adds a new firestorage";
   }
 
   findAll() {
@@ -20,29 +19,37 @@ export class FirestorageService {
   }
 
   async uploadFile(bucket, file, tm?) {
-    let time = ''
-    tm? time = tm:null
-    var storageRef = await admin.storage().bucket(this.bucketUrl).file(`${bucket}/${time+file.originalname}`)
+    let time = "";
+    tm ? (time = tm) : null;
+    var storageRef = await admin
+      .storage()
+      .bucket(this.bucketUrl)
+      .file(`${bucket}/${time + file.originalname}`);
     const blobWriter = storageRef.createWriteStream({
       metadata: {
-          contentType: file.mimetype
-      }
-    })
-      blobWriter.on('error', (err) => {
-        console.log(err)
-    })
+        contentType: file.mimetype,
+      },
+    });
+    blobWriter.on("error", (err) => {
+      console.log(err);
+    });
 
-    blobWriter.on('finish', () => {
-        console.log('success')
-    })
+    blobWriter.on("finish", () => {
+      console.log("success");
+    });
 
-    blobWriter.end(file.buffer)
-      
-        return {url: storageRef.publicUrl(), name: `${bucket}/${time+file.originalname}` };
+    blobWriter.end(file.buffer);
+
+    return {
+      url: storageRef.publicUrl(),
+      name: `${bucket}/${time + file.originalname}`,
+    };
   }
 
-  async uploadFiles( bucket, files: Express.Multer.File[], tm? ) {
-    const uploadedFilesPromises = files.map(async (file) => await this.uploadFile(bucket, file, tm));
+  async uploadFiles(bucket, files: Express.Multer.File[], tm?) {
+    const uploadedFilesPromises = files.map(
+      async (file) => await this.uploadFile(bucket, file, tm),
+    );
     const uploadedFiles = await Promise.all(uploadedFilesPromises);
 
     return uploadedFiles;
@@ -58,10 +65,12 @@ export class FirestorageService {
     return `removed`;
   }
 
-
   static async getFileUrl(name: string): Promise<string> {
     try {
-      const fileRef = admin.storage().bucket(config.get("firebase.storageBucket")).file(name);
+      const fileRef = admin
+        .storage()
+        .bucket(config.get("firebase.storageBucket"))
+        .file(name);
       const [url] = await fileRef.getSignedUrl({
         action: "read",
         expires: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 días

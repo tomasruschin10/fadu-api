@@ -145,18 +145,20 @@ export class AdvertisementRepository {
     return await queryBuilder.getMany();
   }
 
-  async getById(id): Promise<Advertisement | string> {
+  async getById(id: number): Promise<Advertisement> {
     const advertisement = await this.advertisementsRepository
       .createQueryBuilder("a")
       .innerJoinAndSelect("a.image", "ai")
       .innerJoinAndSelect("a.partner", "ap")
       .leftJoinAndSelect("a.career", "ac")
       .leftJoinAndSelect("a.promotion", "apr")
-      .where(`a.id = ${id}`)
+      .where("a.id = :id", { id })
       .getOne();
+
     if (!advertisement) {
       throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);
     }
+
     return advertisement;
   }
 
@@ -177,12 +179,13 @@ export class AdvertisementRepository {
     return advertisement;
   }
 
-  async delete(id): Promise<any> {
-    const advertisement = await this.advertisementsRepository.findOne(id);
-    if (!advertisement)
-      throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);
-    await this.advertisementsRepository.delete(advertisement.id);
+  async delete(id: number) {
+    const result = await this.advertisementsRepository.delete(id);
 
-    return advertisement;
+    if (!result.affected) {
+      throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);
+    }
+
+    return { message: "removed" };
   }
 }
