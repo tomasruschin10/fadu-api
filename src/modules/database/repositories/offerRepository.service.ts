@@ -183,8 +183,6 @@ export class OfferRepository {
   }
 
   async getWorkOffers(
-    career: number | null,
-    faculty: number | null,
     search: string,
     onlyAvailable: boolean,
   ): Promise<Offer[] | string> {
@@ -198,47 +196,9 @@ export class OfferRepository {
         .where("o.offer_category_id = 1")
         .andWhere("o.approved = 1");
 
-      if (career && faculty) {
-        queryBuilder.andWhere(
-          `
-        (
-          o.career_id = :career
-          OR (o.career_id IS NULL AND o.faculty_id = :faculty)
-          OR (o.career_id IS NULL AND o.faculty_id IS NULL)
-        )
-        `,
-          { career, faculty },
-        );
-      } else if (career) {
-        queryBuilder.andWhere(
-          `
-        (
-          o.career_id = :career
-          OR (o.career_id IS NULL AND o.faculty_id IS NULL)
-        )
-        `,
-          { career },
-        );
-      } else if (faculty) {
-        queryBuilder.andWhere(
-          `
-        (
-          (o.career_id IS NULL AND o.faculty_id = :faculty)
-          OR (o.career_id IS NULL AND o.faculty_id IS NULL)
-        )
-        `,
-          { faculty },
-        );
-      } else {
-        queryBuilder.andWhere(
-          `
-        o.career_id IS NULL AND o.faculty_id IS NULL
-        `,
-        );
-      }
-
       if (search) {
         const searchQuery = search.trim();
+
         if (searchQuery.length > 0) {
           queryBuilder.andWhere(
             "(o.description LIKE :search OR o.title LIKE :search)",
@@ -249,6 +209,7 @@ export class OfferRepository {
 
       if (onlyAvailable) {
         const currentDate = new Date();
+
         queryBuilder.andWhere(
           "((o.start_date <= :currentDate AND o.end_date >= :currentDate) OR (o.start_date IS NULL AND o.end_date IS NULL))",
           { currentDate },

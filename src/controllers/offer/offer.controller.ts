@@ -146,16 +146,12 @@ export class OfferController {
   @ApiResponse({ status: 500, description: "Server Error" })
   @ApiResponse({ status: 200, description: "Correct", type: offerDto })
   async getWorkOffers(
-    @Headers() header,
     @Query() query: { search: string },
     @Query("onlyAvailable") onlyAvailable: string = "false",
   ) {
-    const data: any = jwt.decode(header.authorization.replace("Bearer ", ""));
     const onlyAvailableBool = onlyAvailable === "true";
 
     return await this.offerService.getWorkOffers(
-      data.userData.career_id,
-      data.userData.faculty_id,
       query.search,
       onlyAvailableBool,
     );

@@ -257,14 +257,10 @@ Context: ${contextInfo}
   }
 
   async getWorkOffers(
-    career: number | null,
-    faculty: number | null,
     search: string,
     onlyAvailable: boolean,
   ) {
     return await this.offerRepository.getWorkOffers(
-      career,
-      faculty,
       search,
       onlyAvailable,
     );
