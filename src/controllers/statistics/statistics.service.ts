@@ -31,8 +31,8 @@ export class StatisticsService {
 
     const activeDiscounts = await this.advertisementRepository
       .createQueryBuilder("a")
-      .where("a.start_date <= :now", { now })
-      .andWhere("a.end_date >= :now", { now })
+      .where("a.date_start <= :now", { now })
+      .andWhere("a.date_end >= :now", { now })
       .getCount();
 
     const newJobOffers = await this.offerRepository
