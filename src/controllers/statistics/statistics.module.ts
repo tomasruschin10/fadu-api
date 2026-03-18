@@ -9,7 +9,7 @@ import { User } from '../../models/user.entity';
 import { Advertisement } from '@/models/advertisement.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Opinion, Offer, Promotion, User, Advertisement])],
+  imports: [TypeOrmModule.forFeature([Opinion, Offer, User, Advertisement])],
   controllers: [StatisticsController],
   providers: [StatisticsService],
 })

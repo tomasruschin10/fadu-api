@@ -3,7 +3,6 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Opinion } from "../../models/opinion.entity";
 import { Offer } from "../../models/offer.entity";
-import { Promotion } from "../../models/promotion.entity";
 import { User } from "../../models/user.entity";
 import { Advertisement } from "@/models/advertisement.entity";
 
@@ -14,8 +13,6 @@ export class StatisticsService {
     private readonly opinionRepository: Repository<Opinion>,
     @InjectRepository(Offer)
     private readonly offerRepository: Repository<Offer>,
-    @InjectRepository(Promotion)
-    private readonly promotionRepository: Repository<Promotion>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     @InjectRepository(Advertisement)
@@ -33,9 +30,9 @@ export class StatisticsService {
       .getCount();
 
     const activeDiscounts = await this.advertisementRepository
-      .createQueryBuilder("p")
-      .where("p.start_date <= :now", { now })
-      .andWhere("p.end_date >= :now", { now })
+      .createQueryBuilder("a")
+      .where("a.start_date <= :now", { now })
+      .andWhere("a.end_date >= :now", { now })
       .getCount();
 
     const newJobOffers = await this.offerRepository
