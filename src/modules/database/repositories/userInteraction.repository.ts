@@ -209,4 +209,10 @@ export class UserInteractionRepository {
       news_id: newsId,
     });
   }
+
+  async deleteByPromotionId(promotionId: number) {
+    return await this.userInteractionRepository.delete({
+      promotion_id: promotionId,
+    });
+  }
 }
