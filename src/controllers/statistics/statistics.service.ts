@@ -31,8 +31,7 @@ export class StatisticsService {
 
     const activeDiscounts = await this.advertisementRepository
       .createQueryBuilder("a")
-      .where("a.date_start <= :now", { now })
-      .andWhere("a.date_end >= :now", { now })
+      .where("a.created_at >= :sevenDaysAgo", { sevenDaysAgo })
       .getCount();
 
     const newJobOffers = await this.offerRepository
@@ -54,7 +53,7 @@ export class StatisticsService {
       timestamp: new Date(),
       period: {
         opinions: "Last 7 days",
-        discounts: "Active now",
+        discounts: "Last 7 days",
         jobOffers: "Last 7 days",
         users: "Last 30 days",
       },
