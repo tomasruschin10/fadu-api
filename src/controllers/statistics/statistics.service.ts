@@ -1,10 +1,10 @@
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Opinion } from '../../models/opinion.entity';
-import { Offer } from '../../models/offer.entity';
-import { Promotion } from '../../models/promotion.entity';
-import { User } from '../../models/user.entity';
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { Opinion } from "../../models/opinion.entity";
+import { Offer } from "../../models/offer.entity";
+import { Promotion } from "../../models/promotion.entity";
+import { User } from "../../models/user.entity";
 
 @Injectable()
 export class StatisticsService {
@@ -21,33 +21,29 @@ export class StatisticsService {
 
   async getDashboardStats() {
     const now = new Date();
-    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-    // Opiniones nuevas en las últimas 24 horas (todas las facultades)
     const newOpinions = await this.opinionRepository
-      .createQueryBuilder('o')
-      .where('o.created_at >= :oneDayAgo', { oneDayAgo })
+      .createQueryBuilder("o")
+      .where("o.created_at >= :sevenDaysAgo", { sevenDaysAgo })
       .getCount();
 
-    // Descuentos activos (promotions con fecha vigente)
     const activeDiscounts = await this.promotionRepository
-      .createQueryBuilder('p')
-      .where('p.start_date <= :now', { now })
-      .andWhere('p.end_date >= :now', { now })
+      .createQueryBuilder("p")
+      .where("p.start_date <= :now", { now })
+      .andWhere("p.end_date >= :now", { now })
       .getCount();
 
-    // Ofertas laborales nuevas en las últimas 24 horas
     const newJobOffers = await this.offerRepository
-      .createQueryBuilder('o')
-      .where('o.created_at >= :oneDayAgo', { oneDayAgo })
-      .andWhere('o.approved = true')
+      .createQueryBuilder("o")
+      .where("o.created_at >= :sevenDaysAgo", { sevenDaysAgo })
+      .andWhere("o.approved = true")
       .getCount();
 
-    // Nuevos usuarios en los últimos 30 días
     const newUsers = await this.userRepository
-      .createQueryBuilder('u')
-      .where('u.created_at >= :thirtyDaysAgo', { thirtyDaysAgo })
+      .createQueryBuilder("u")
+      .where("u.created_at >= :thirtyDaysAgo", { thirtyDaysAgo })
       .getCount();
 
     return {
@@ -57,10 +53,10 @@ export class StatisticsService {
       newUsers,
       timestamp: new Date(),
       period: {
-        opinions: 'Last 24 hours',
-        discounts: 'Active now',
-        jobOffers: 'Last 24 hours',
-        users: 'Last 30 days',
+        opinions: "Last 7 days",
+        discounts: "Active now",
+        jobOffers: "Last 7 days",
+        users: "Last 30 days",
       },
     };
   }
@@ -72,17 +68,17 @@ export class StatisticsService {
 
     // Opiniones nuevas por facultad
     const newOpinionsByFaculty = await this.opinionRepository
-      .createQueryBuilder('o')
-      .innerJoin('o.student', 's')
-      .where('s.faculty_id = :facultyId', { facultyId })
-      .andWhere('o.created_at >= :oneDayAgo', { oneDayAgo })
+      .createQueryBuilder("o")
+      .innerJoin("o.student", "s")
+      .where("s.faculty_id = :facultyId", { facultyId })
+      .andWhere("o.created_at >= :oneDayAgo", { oneDayAgo })
       .getCount();
 
     // Nuevos usuarios en esa facultad
     const newUsersByFaculty = await this.userRepository
-      .createQueryBuilder('u')
-      .where('u.faculty_id = :facultyId', { facultyId })
-      .andWhere('u.created_at >= :thirtyDaysAgo', { thirtyDaysAgo })
+      .createQueryBuilder("u")
+      .where("u.faculty_id = :facultyId", { facultyId })
+      .andWhere("u.created_at >= :thirtyDaysAgo", { thirtyDaysAgo })
       .getCount();
 
     return {
