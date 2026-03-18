@@ -6,9 +6,10 @@ import { Opinion } from '../../models/opinion.entity';
 import { Offer } from '../../models/offer.entity';
 import { Promotion } from '../../models/promotion.entity';
 import { User } from '../../models/user.entity';
+import { Advertisement } from '@/models/advertisement.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Opinion, Offer, Promotion, User])],
+  imports: [TypeOrmModule.forFeature([Opinion, Offer, Promotion, User, Advertisement])],
   controllers: [StatisticsController],
   providers: [StatisticsService],
 })
