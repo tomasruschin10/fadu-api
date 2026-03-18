@@ -5,6 +5,7 @@ import { Opinion } from "../../models/opinion.entity";
 import { Offer } from "../../models/offer.entity";
 import { Promotion } from "../../models/promotion.entity";
 import { User } from "../../models/user.entity";
+import { Advertisement } from "@/models/advertisement.entity";
 
 @Injectable()
 export class StatisticsService {
@@ -17,6 +18,8 @@ export class StatisticsService {
     private readonly promotionRepository: Repository<Promotion>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    @InjectRepository(Advertisement)
+    private readonly advertisementRepository: Repository<Advertisement>,
   ) {}
 
   async getDashboardStats() {
@@ -29,7 +32,7 @@ export class StatisticsService {
       .where("o.created_at >= :sevenDaysAgo", { sevenDaysAgo })
       .getCount();
 
-    const activeDiscounts = await this.promotionRepository
+    const activeDiscounts = await this.advertisementRepository
       .createQueryBuilder("p")
       .where("p.start_date <= :now", { now })
       .andWhere("p.end_date >= :now", { now })
