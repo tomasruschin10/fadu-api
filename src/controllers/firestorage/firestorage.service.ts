@@ -21,24 +21,31 @@ export class FirestorageService {
   async uploadFile(bucket, file, tm?) {
     let time = "";
     tm ? (time = tm) : null;
-    var storageRef = await admin
+    
+    const storageRef = admin
       .storage()
       .bucket(this.bucketUrl)
       .file(`${bucket}/${time + file.originalname}`);
-    const blobWriter = storageRef.createWriteStream({
-      metadata: {
-        contentType: file.mimetype,
-      },
-    });
-    blobWriter.on("error", (err) => {
-      console.log(err);
-    });
 
-    blobWriter.on("finish", () => {
-      console.log("success");
-    });
+    await new Promise<void>((resolve, reject) => {
+      const blobWriter = storageRef.createWriteStream({
+        metadata: {
+          contentType: file.mimetype,
+        },
+      });
 
-    blobWriter.end(file.buffer);
+      blobWriter.on("error", (err) => {
+        console.log(err);
+        reject(err);
+      });
+
+      blobWriter.on("finish", () => {
+        console.log("success");
+        resolve();
+      });
+
+      blobWriter.end(file.buffer);
+    });
 
     return {
       url: storageRef.publicUrl(),
