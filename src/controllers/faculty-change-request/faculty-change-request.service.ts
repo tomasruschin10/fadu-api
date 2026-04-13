@@ -165,12 +165,17 @@ export class FacultyChangeRequestService {
       );
     }
 
-    const updatedRequest = await this.facultyChangeRequestRepository.update(
-      id,
-      { status: FacultyChangeRequestStatus.APPROVED },
-    );
+const updatedRequest = await this.facultyChangeRequestRepository.update(
+  id,
+  { status: FacultyChangeRequestStatus.APPROVED },
+);
 
-    return this.toResponseDto(updatedRequest);
+// Actualizar la facultad del usuario
+await this.userRepository.update(request.user_id, {
+  faculty_id: request.requested_faculty_id
+});
+
+return this.toResponseDto(updatedRequest);
   }
 
   async reject(
