@@ -86,6 +86,8 @@ export class SubjectCategoryService {
             chairs: sub.chairs,
             conditions: sub.conditions,
             label: sub.label,
+            points: sub.points,
+            department: sub.department,
             subject_category_id: sub.subject_category_id,
             opinionsCount: sub.opinionsCount,
             available: false,
