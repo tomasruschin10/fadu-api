@@ -45,6 +45,12 @@ export class Subject {
   @Column("json", { nullable: true })
   conditions: any;
 
+  @Column({ nullable: true, type: 'int' })
+  points: number | null;
+
+  @Column({ nullable: true })
+  department: string | null;
+
   @Column({ nullable: true })
   url: string;
 

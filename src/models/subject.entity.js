@@ -44,6 +44,12 @@ var Subject = /** @class */ (function () {
         (0, typeorm_1.Column)("json", { nullable: true })
     ], Subject.prototype, "conditions");
     __decorate([
+        (0, typeorm_1.Column)({ nullable: true, type: 'int' })
+    ], Subject.prototype, "points");
+    __decorate([
+        (0, typeorm_1.Column)({ nullable: true })
+    ], Subject.prototype, "department");
+    __decorate([
         (0, typeorm_1.Column)({ nullable: true })
     ], Subject.prototype, "url");
     __decorate([

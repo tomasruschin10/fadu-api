@@ -66,6 +66,16 @@ export class CreateSubjectDto {
   @IsString({ each: true })
   selectiveSubjects: string[];
 
+  @ApiProperty({ description: 'Credit points of the subject', required: false })
+  @IsOptional()
+  @IsNumber()
+  points?: number;
+
+  @ApiProperty({ description: 'Department the subject belongs to', required: false })
+  @IsOptional()
+  @IsString()
+  department?: string;
+
   @ApiProperty({ description: 'The parent subjects', required: false, type: [SubjectParentPartialDto] })
   @IsOptional()
   @IsArray()
@@ -119,6 +129,16 @@ export class UpdateSubjectDto {
   @IsOptional()
   @IsString()
   selectiveSubjects?: string;
+
+  @ApiProperty({ description: 'Credit points of the subject', required: false })
+  @IsOptional()
+  @IsNumber()
+  points?: number;
+
+  @ApiProperty({ description: 'Department the subject belongs to', required: false })
+  @IsOptional()
+  @IsString()
+  department?: string;
 
   @ApiProperty({ description: 'The parent subjects', required: false, type: [SubjectParentPartialDto] })
   @IsOptional()
@@ -176,6 +196,14 @@ export class SubjectResponseDto {
   @ApiProperty({ required: false })
   @Expose()
   conditions?: any;
+
+  @ApiProperty({ required: false })
+  @Expose()
+  points?: number;
+
+  @ApiProperty({ required: false })
+  @Expose()
+  department?: string;
 
   @ApiProperty({ required: false })
   @Expose()

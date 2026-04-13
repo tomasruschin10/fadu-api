@@ -37,6 +37,8 @@ export class SubjectService {
         conditions: dataItem.conditions,
         label: dataItem.label,
         prefix: dataItem.prefix,
+        points: dataItem.points,
+        department: dataItem.department,
       };
 
       /*         for (const parent of dataItem?.subjectParent) {
@@ -115,7 +117,9 @@ export class SubjectService {
         chairs: request.data[i].chairs,
         label: request.data[i].label,
         prefix: request.data[i].prefix,
-        conditions: request.data[i].conditions, 
+        conditions: request.data[i].conditions,
+        points: request.data[i].points,
+        department: request.data[i].department,
       };
 
       if (request.data[i].subjectParent && request.data[i].subjectParent.length > 0) {

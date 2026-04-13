@@ -87,7 +87,9 @@ var SubjectService = /** @class */ (function () {
                             chairs: dataItem.chairs,
                             conditions: dataItem.conditions,
                             label: dataItem.label,
-                            prefix: dataItem.prefix
+                            prefix: dataItem.prefix,
+                            points: dataItem.points,
+                            department: dataItem.department
                         };
                         _b.label = 2;
                     case 2:
@@ -190,7 +192,9 @@ var SubjectService = /** @class */ (function () {
                             chairs: request.data[i].chairs,
                             label: request.data[i].label,
                             prefix: request.data[i].prefix,
-                            conditions: request.data[i].conditions
+                            conditions: request.data[i].conditions,
+                            points: request.data[i].points,
+                            department: request.data[i].department
                         };
                         if (request.data[i].subjectParent && request.data[i].subjectParent.length > 0) {
                             for (_i = 0, _a = request.data[i].subjectParent; _i < _a.length; _i++) {

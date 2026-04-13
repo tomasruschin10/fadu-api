@@ -79,6 +79,16 @@ var CreateSubjectDto = /** @class */ (function () {
         (0, class_validator_1.IsString)({ each: true })
     ], CreateSubjectDto.prototype, "selectiveSubjects");
     __decorate([
+        (0, swagger_1.ApiProperty)({ description: 'Credit points of the subject', required: false }),
+        (0, class_validator_1.IsOptional)(),
+        (0, class_validator_1.IsNumber)()
+    ], CreateSubjectDto.prototype, "points");
+    __decorate([
+        (0, swagger_1.ApiProperty)({ description: 'Department the subject belongs to', required: false }),
+        (0, class_validator_1.IsOptional)(),
+        (0, class_validator_1.IsString)()
+    ], CreateSubjectDto.prototype, "department");
+    __decorate([
         (0, swagger_1.ApiProperty)({ description: 'The parent subjects', required: false, type: [SubjectParentPartialDto] }),
         (0, class_validator_1.IsOptional)(),
         (0, class_validator_1.IsArray)(),
@@ -136,6 +146,16 @@ var UpdateSubjectDto = /** @class */ (function () {
         (0, class_validator_1.IsOptional)(),
         (0, class_validator_1.IsString)()
     ], UpdateSubjectDto.prototype, "selectiveSubjects");
+    __decorate([
+        (0, swagger_1.ApiProperty)({ description: 'Credit points of the subject', required: false }),
+        (0, class_validator_1.IsOptional)(),
+        (0, class_validator_1.IsNumber)()
+    ], UpdateSubjectDto.prototype, "points");
+    __decorate([
+        (0, swagger_1.ApiProperty)({ description: 'Department the subject belongs to', required: false }),
+        (0, class_validator_1.IsOptional)(),
+        (0, class_validator_1.IsString)()
+    ], UpdateSubjectDto.prototype, "department");
     __decorate([
         (0, swagger_1.ApiProperty)({ description: 'The parent subjects', required: false, type: [SubjectParentPartialDto] }),
         (0, class_validator_1.IsOptional)(),
@@ -201,6 +221,14 @@ var SubjectResponseDto = /** @class */ (function () {
         (0, swagger_1.ApiProperty)({ required: false }),
         (0, class_transformer_1.Expose)()
     ], SubjectResponseDto.prototype, "conditions");
+    __decorate([
+        (0, swagger_1.ApiProperty)({ required: false }),
+        (0, class_transformer_1.Expose)()
+    ], SubjectResponseDto.prototype, "points");
+    __decorate([
+        (0, swagger_1.ApiProperty)({ required: false }),
+        (0, class_transformer_1.Expose)()
+    ], SubjectResponseDto.prototype, "department");
     __decorate([
         (0, swagger_1.ApiProperty)({ required: false }),
         (0, class_transformer_1.Expose)()
