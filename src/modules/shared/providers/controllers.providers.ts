@@ -44,6 +44,7 @@ import { UserInteractionsModule } from "src/controllers/userInteractions/user-in
 import { FacultyModule } from "src/controllers/faculty/faculty.module";
 import { PaidBannerModule } from "@/controllers/paidBanner/paidBanner.module";
 import { FacultyChangeRequestModule } from "@/controllers/faculty-change-request/faculty-change-request.module";
+import { AcademicEventModule } from "src/controllers/academicEvent/academicEvent.module";
 
 export const controllers = [
   AuthModule,
@@ -92,4 +93,5 @@ export const controllers = [
   FacultyModule,
   PaidBannerModule,
   FacultyChangeRequestModule,
+  AcademicEventModule,
 ];
