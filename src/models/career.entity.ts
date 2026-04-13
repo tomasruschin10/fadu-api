@@ -22,6 +22,9 @@ export class Career {
   @Column({nullable:true, default: null, type: 'int'})
   faculty_id: number | null;
 
+  @Column({type: 'json', nullable: true})
+  limits: Record<string, number> | null;
+
   @CreateDateColumn({type: "timestamp"})
   created_at: Moment
 

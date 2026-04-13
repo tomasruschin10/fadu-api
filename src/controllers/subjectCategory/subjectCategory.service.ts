@@ -1,13 +1,15 @@
 import { HttpStatus, Injectable, HttpException, BadRequestException } from '@nestjs/common';
 import { UserSubjectRepository } from 'src/modules/database/repositories/userSubjectRepository.service';
 import { SubjectCategoryRepository } from '../../modules/database/repositories/subjectCategoryRepository.service';
+import { CareerRepository } from 'src/modules/database/repositories/careerRepository.service';
 import { PayloadSubjectCategory, PayloadUpdateSubjectCategory, subjectCategoryBody } from './interfaces/subjectCategory.interfaces';
 @Injectable()
 export class SubjectCategoryService {
 
    constructor(
       private readonly subjectCategoryRepository: SubjectCategoryRepository,
-      private readonly userSubjectRepository: UserSubjectRepository
+      private readonly userSubjectRepository: UserSubjectRepository,
+      private readonly careerRepository: CareerRepository,
    ) { }
 
    async create(body: subjectCategoryBody) {
@@ -19,11 +21,14 @@ export class SubjectCategoryService {
    }
 
    async getAll(data, id) {
-      let subjectCategorys = await this.subjectCategoryRepository.getAll(id)
+      const subjectCategorys = await this.subjectCategoryRepository.getAll(id)
+      const limits = id ? await this.careerRepository.getById(id).then(c => c?.limits ?? null).catch(() => null) : null;
+
       if (data.userData.userRole && data.userData.userRole[0] && data.userData.userRole[0].role_id == 2) {
-        subjectCategorys = await this.addStudentExtraInfo(data.userData, subjectCategorys)
+        const studentRes = await this.addStudentExtraInfo(data.userData, subjectCategorys)
+        return { limits, ...studentRes };
       }
-      return subjectCategorys;
+      return { limits, data: subjectCategorys };
    }
 
     async getById(id: number) {

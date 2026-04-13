@@ -31,6 +31,9 @@ var Career = /** @class */ (function () {
         (0, typeorm_1.Column)({ nullable: true, "default": null, type: 'int' })
     ], Career.prototype, "faculty_id");
     __decorate([
+        (0, typeorm_1.Column)({ type: 'json', nullable: true })
+    ], Career.prototype, "limits");
+    __decorate([
         (0, typeorm_1.CreateDateColumn)({ type: "timestamp" })
     ], Career.prototype, "created_at");
     __decorate([

@@ -45,9 +45,10 @@ exports.__esModule = true;
 exports.SubjectCategoryService = void 0;
 var common_1 = require("@nestjs/common");
 var SubjectCategoryService = /** @class */ (function () {
-    function SubjectCategoryService(subjectCategoryRepository, userSubjectRepository) {
+    function SubjectCategoryService(subjectCategoryRepository, userSubjectRepository, careerRepository) {
         this.subjectCategoryRepository = subjectCategoryRepository;
         this.userSubjectRepository = userSubjectRepository;
+        this.careerRepository = careerRepository;
     }
     SubjectCategoryService.prototype.create = function (body) {
         return __awaiter(this, void 0, void 0, function () {
@@ -66,18 +67,26 @@ var SubjectCategoryService = /** @class */ (function () {
     };
     SubjectCategoryService.prototype.getAll = function (data, id) {
         return __awaiter(this, void 0, void 0, function () {
-            var subjectCategorys;
+            var subjectCategorys, limits, career, studentRes;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0: return [4 /*yield*/, this.subjectCategoryRepository.getAll(id)];
                     case 1:
                         subjectCategorys = _a.sent();
-                        if (!(data.userData.userRole && data.userData.userRole[0] && data.userData.userRole[0].role_id == 2)) return [3 /*break*/, 3];
-                        return [4 /*yield*/, this.addStudentExtraInfo(data.userData, subjectCategorys)];
+                        limits = null;
+                        if (!id) return [3 /*break*/, 3];
+                        return [4 /*yield*/, this.careerRepository.getById(id)["catch"](function () { return null; })];
                     case 2:
-                        subjectCategorys = _a.sent();
+                        career = _a.sent();
+                        limits = (career && career.limits) ? career.limits : null;
                         _a.label = 3;
-                    case 3: return [2 /*return*/, subjectCategorys];
+                    case 3:
+                        if (!(data.userData.userRole && data.userData.userRole[0] && data.userData.userRole[0].role_id == 2)) return [3 /*break*/, 5];
+                        return [4 /*yield*/, this.addStudentExtraInfo(data.userData, subjectCategorys)];
+                    case 4:
+                        studentRes = _a.sent();
+                        return [2 /*return*/, Object.assign({ limits: limits }, studentRes)];
+                    case 5: return [2 /*return*/, { limits: limits, data: subjectCategorys }];
                 }
             });
         });
