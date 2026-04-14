@@ -49,6 +49,7 @@ import { PaidBannerRepository } from '@/modules/database/repositories/paidBanner
 import { FacultyChangeRequestRepository } from '@/modules/database/repositories/facultyChangeRequest.repository';
 import { AcademicEventRepository } from 'src/modules/database/repositories/academicEventRepository.service';
 import { AiUsageRepository } from 'src/modules/database/repositories/aiUsageRepository.service';
+import { OpinionReportRepository } from 'src/modules/database/repositories/opinionReportRepository.service';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -100,4 +101,5 @@ export const repositories = [
     FacultyChangeRequestRepository,
     AcademicEventRepository,
     AiUsageRepository,
+    OpinionReportRepository,
 ]

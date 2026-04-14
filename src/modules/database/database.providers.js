@@ -91,6 +91,7 @@ var paidBanner_entity_1 = require("@/models/paidBanner.entity");
 var faculty_change_request_entity_1 = require("@/models/faculty-change-request.entity");
 var academicEvent_entity_1 = require("../../models/academicEvent.entity");
 var aiUsage_entity_1 = require("../../models/aiUsage.entity");
+var opinionReport_entity_1 = require("../../models/opinionReport.entity");
 exports.env = (_a = process.env.NODE_ENV) !== null && _a !== void 0 ? _a : 'development';
 exports.SERVER_CONFIG = {
     db: {
@@ -116,7 +117,7 @@ function extendDatabaseConfig(source) {
             balance_entity_1.Balance, opinion_entity_1.Opinion, tag_entity_1.Tag, opinionTag_entity_1.OpinionTag, opinionAnswer_entity_1.OpinionAnswer, lostObject_entity_1.LostObject, config_entity_1.Config, generalNotification_entity_1.GeneralNotification, subjectParent_entity_1.SubjectParent, rewards_entity_1.Reward, rewards_requests_entity_1.RewardRequest, scheduled_push_notification_entity_1.ScheduledPushNotification, referralHistory_entity_1.ReferralHistory,
             event_entity_1.Event, thread_entity_1.Thread, post_entity_1.Post, comment_entity_1.Comment, vote_entity_1.Vote, action_entity_1.Action, user_action_entity_1.UserAction, action_type_entity_1.ActionType, modal_entity_1.Modal, user_modal_interaction_entity_1.UserModalInteraction, promotion_entity_1.Promotion, promotionInteraction_entity_1.PromotionInteraction, userInteraction_entity_1.UserInteraction,
             faculty_entity_1.Faculty, paidBanner_entity_1.PaidBanner, faculty_change_request_entity_1.FacultyChangeRequest,
-            academicEvent_entity_1.AcademicEvent, aiUsage_entity_1.AiUsage,
+            academicEvent_entity_1.AcademicEvent, aiUsage_entity_1.AiUsage, opinionReport_entity_1.OpinionReport,
         ]
     });
     return DB_CONFIG;

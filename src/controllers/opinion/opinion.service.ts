@@ -9,12 +9,20 @@ import { OpinionTagRepository } from "src/modules/database/repositories/opinionT
 import { SubjectRepository } from "src/modules/database/repositories/subjectRepository.service";
 import { TagRepository } from "src/modules/database/repositories/tagRepository.service";
 import { OpinionRepository } from "../../modules/database/repositories/opinionRepository.service";
+import { OpinionReportRepository } from "../../modules/database/repositories/opinionReportRepository.service";
 import { UserActionService } from "../userAction/userAction.service";
 import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
 import { Opinion } from "src/models/opinion.entity";
 import { OpinionQueryParams } from "./interfaces/opinion.interfaces";
 import { classToPlain, instanceToPlain, plainToClass, plainToInstance } from "class-transformer";
 import { OpinionDto } from "./dto/OpinionDto.dto";
+
+const VALID_REPORT_REASONS = new Set([
+  "spam",
+  "offensive",
+  "false_info",
+  "other",
+]);
 
 @Injectable()
 export class OpinionService {
@@ -25,7 +33,31 @@ export class OpinionService {
     private readonly activityRepository: ActivityRepository,
     private readonly subjectRepository: SubjectRepository,
     private readonly UserActionService: UserActionService,
+    private readonly opinionReportRepository: OpinionReportRepository,
   ) {}
+
+  async report(
+    opinionId: number,
+    userId: number,
+    reason: string,
+  ): Promise<{ statusCode: number; message: string }> {
+    if (!reason || !VALID_REPORT_REASONS.has(reason)) {
+      throw new BadRequestException(["invalid reason"]);
+    }
+    const opinion = await this.opinionRepository.getById(opinionId);
+    if (!opinion) {
+      throw new HttpException("opinion not found", HttpStatus.NOT_FOUND);
+    }
+    const existing = await this.opinionReportRepository.findByOpinionAndUser(
+      opinionId,
+      userId,
+    );
+    if (existing) {
+      return { statusCode: 201, message: "already reported" };
+    }
+    await this.opinionReportRepository.create(opinionId, userId, reason);
+    return { statusCode: 201, message: "reported" };
+  }
 
   async create(request: any, user_id: any) {
     const tags = request.tags;

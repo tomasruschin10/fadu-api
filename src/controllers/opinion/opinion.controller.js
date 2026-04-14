@@ -148,6 +148,19 @@ var OpinionController = /** @class */ (function () {
             });
         });
     };
+    OpinionController.prototype.report = function (id, body, req) {
+        return __awaiter(this, void 0, void 0, function () {
+            var userId;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        userId = req.user.userId;
+                        return [4 /*yield*/, this.opinionService.report(id, userId, body === null || body === void 0 ? void 0 : body.reason)];
+                    case 1: return [2 /*return*/, _a.sent()];
+                }
+            });
+        });
+    };
     __decorate([
         (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
         (0, common_1.Post)('create'),
@@ -216,6 +229,17 @@ var OpinionController = /** @class */ (function () {
         (0, swagger_1.ApiResponse)({ status: 200, description: 'Record Removed', type: OpinionDto_dto_1.OpinionDto }),
         __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe))
     ], OpinionController.prototype, "delete");
+    __decorate([
+        (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+        (0, common_1.Post)(':id/report'),
+        (0, swagger_1.ApiParam)({ name: 'id', required: true, description: 'Opinion id' }),
+        (0, swagger_1.ApiResponse)({ status: 201, description: 'Report registered' }),
+        (0, swagger_1.ApiResponse)({ status: 400, description: 'Invalid reason' }),
+        (0, swagger_1.ApiResponse)({ status: 404, description: 'Opinion not found' }),
+        __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+        __param(1, (0, common_1.Body)()),
+        __param(2, (0, common_1.Req)())
+    ], OpinionController.prototype, "report");
     OpinionController = __decorate([
         (0, swagger_1.ApiTags)('Opinion'),
         (0, common_1.Controller)('opinion')

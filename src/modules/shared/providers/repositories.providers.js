@@ -51,6 +51,7 @@ var paidBanner_repository_1 = require("@/modules/database/repositories/paidBanne
 var facultyChangeRequest_repository_1 = require("@/modules/database/repositories/facultyChangeRequest.repository");
 var academicEventRepository_service_1 = require("../../database/repositories/academicEventRepository.service");
 var aiUsageRepository_service_1 = require("../../database/repositories/aiUsageRepository.service");
+var opinionReportRepository_service_1 = require("../../database/repositories/opinionReportRepository.service");
 exports.repositories = [
     userRepository_service_1.UserRepository,
     userRoleRepository_service_1.UserRoleRepository,
@@ -102,4 +103,5 @@ exports.repositories = [
     facultyChangeRequest_repository_1.FacultyChangeRequestRepository,
     academicEventRepository_service_1.AcademicEventRepository,
     aiUsageRepository_service_1.AiUsageRepository,
+    opinionReportRepository_service_1.OpinionReportRepository,
 ];

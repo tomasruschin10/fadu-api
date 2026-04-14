@@ -46,15 +46,46 @@ exports.OpinionService = void 0;
 var common_1 = require("@nestjs/common");
 var class_transformer_1 = require("class-transformer");
 var OpinionDto_dto_1 = require("./dto/OpinionDto.dto");
+var VALID_REPORT_REASONS = new Set(["spam", "offensive", "false_info", "other"]);
 var OpinionService = /** @class */ (function () {
-    function OpinionService(opinionRepository, opinionTagRepository, tagRepository, activityRepository, subjectRepository, UserActionService) {
+    function OpinionService(opinionRepository, opinionTagRepository, tagRepository, activityRepository, subjectRepository, UserActionService, opinionReportRepository) {
         this.opinionRepository = opinionRepository;
         this.opinionTagRepository = opinionTagRepository;
         this.tagRepository = tagRepository;
         this.activityRepository = activityRepository;
         this.subjectRepository = subjectRepository;
         this.UserActionService = UserActionService;
+        this.opinionReportRepository = opinionReportRepository;
     }
+    OpinionService.prototype.report = function (opinionId, userId, reason) {
+        return __awaiter(this, void 0, void 0, function () {
+            var opinion, existing;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        if (!reason || !VALID_REPORT_REASONS.has(reason)) {
+                            throw new common_1.BadRequestException(["invalid reason"]);
+                        }
+                        return [4 /*yield*/, this.opinionRepository.getById(opinionId)];
+                    case 1:
+                        opinion = _a.sent();
+                        if (!opinion) {
+                            throw new common_1.HttpException("opinion not found", common_1.HttpStatus.NOT_FOUND);
+                        }
+                        return [4 /*yield*/, this.opinionReportRepository.findByOpinionAndUser(opinionId, userId)];
+                    case 2:
+                        existing = _a.sent();
+                        if (existing) {
+                            return [2 /*return*/, { statusCode: 201, message: "already reported" }];
+                        }
+                        return [4 /*yield*/, this.opinionReportRepository.create(opinionId, userId, reason)];
+                    case 3:
+                        _a.sent();
+                        return [2 /*return*/, { statusCode: 201, message: "reported" }];
+                }
+            });
+        });
+    };
     OpinionService.prototype.create = function (request, user_id) {
         return __awaiter(this, void 0, void 0, function () {
             var tags, opinion, oldTag, _i, tags_1, tag, _a, _b;

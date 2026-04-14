@@ -106,4 +106,19 @@ export class OpinionController {
     return await this.opinionService.delete(id);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Post(':id/report')
+  @ApiParam({ name: 'id', required: true, description: 'Opinion id' })
+  @ApiResponse({ status: 201, description: 'Report registered' })
+  @ApiResponse({ status: 400, description: 'Invalid reason' })
+  @ApiResponse({ status: 404, description: 'Opinion not found' })
+  async report(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { reason: string },
+    @Req() req: any,
+  ) {
+    const userId = req.user.userId;
+    return await this.opinionService.report(id, userId, body?.reason);
+  }
+
 }

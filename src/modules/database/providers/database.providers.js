@@ -51,6 +51,7 @@ var paidBanner_entity_1 = require("@/models/paidBanner.entity");
 var faculty_change_request_entity_1 = require("@/models/faculty-change-request.entity");
 var academicEvent_entity_1 = require("../../../models/academicEvent.entity");
 var aiUsage_entity_1 = require("../../../models/aiUsage.entity");
+var opinionReport_entity_1 = require("../../../models/opinionReport.entity");
 exports.databaseProviders = [
     {
         provide: 'USER_REPOSITORY',
@@ -300,6 +301,11 @@ exports.databaseProviders = [
     {
         provide: 'AI_USAGE_REPOSITORY',
         useFactory: function (connection) { return connection.getRepository(aiUsage_entity_1.AiUsage); },
+        inject: ['DbConnectionToken']
+    },
+    {
+        provide: 'OPINION_REPORT_REPOSITORY',
+        useFactory: function (connection) { return connection.getRepository(opinionReport_entity_1.OpinionReport); },
         inject: ['DbConnectionToken']
     }
 ];

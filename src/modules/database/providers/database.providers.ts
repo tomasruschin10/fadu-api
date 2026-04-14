@@ -50,6 +50,7 @@ import { PaidBanner } from '@/models/paidBanner.entity';
 import { FacultyChangeRequest } from '@/models/faculty-change-request.entity';
 import { AcademicEvent } from 'src/models/academicEvent.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
+import { OpinionReport } from 'src/models/opinionReport.entity';
 
 export const databaseProviders = [
   {
@@ -300,6 +301,11 @@ export const databaseProviders = [
   {
     provide: 'AI_USAGE_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(AiUsage),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'OPINION_REPORT_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(OpinionReport),
     inject: ['DbConnectionToken'],
   }
 ];
