@@ -1,6 +1,7 @@
-import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiResponse } from '@nestjs/swagger';
 import { StatisticsService } from './statistics.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @ApiTags('Statistics')
 @Controller('statistics')
@@ -32,5 +33,19 @@ export class StatisticsController {
     @Param('facultyId', ParseIntPipe) facultyId: number,
   ) {
     return await this.statisticsService.getDashboardStatsByFaculty(facultyId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('overview')
+  @ApiResponse({ status: 200, description: 'Overview metrics' })
+  async getOverview() {
+    return await this.statisticsService.getOverview();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('commercial')
+  @ApiResponse({ status: 200, description: 'Commercial metrics' })
+  async getCommercial() {
+    return await this.statisticsService.getCommercial();
   }
 }
