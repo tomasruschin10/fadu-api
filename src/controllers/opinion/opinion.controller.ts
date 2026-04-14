@@ -27,6 +27,22 @@ export class OpinionController {
 
 
   @UseGuards(JwtAuthGuard)
+  @Get('reports')
+  @ApiResponse({ status: 200, description: 'Opiniones reportadas agrupadas' })
+  async listReports() {
+    return await this.opinionService.listReports();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete('reports/:opinionId')
+  @ApiParam({ name: 'opinionId', required: true })
+  @ApiResponse({ status: 200, description: 'Reports descartados' })
+  async dismissReports(@Param('opinionId', ParseIntPipe) opinionId: number) {
+    return await this.opinionService.dismissReports(opinionId);
+  }
+
+
+  @UseGuards(JwtAuthGuard)
   @Get('all/')
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 200, description: 'Correct', type: OpinionDto })

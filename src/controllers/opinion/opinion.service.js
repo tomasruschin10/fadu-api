@@ -86,6 +86,46 @@ var OpinionService = /** @class */ (function () {
             });
         });
     };
+    OpinionService.prototype.listReports = function () {
+        var _this = this;
+        return __awaiter(this, void 0, void 0, function () {
+            var aggregated, withOpinions;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, this.opinionReportRepository.listAggregated()];
+                    case 1:
+                        aggregated = _a.sent();
+                        return [4 /*yield*/, Promise.all(aggregated.map(function (r) { return __awaiter(_this, void 0, void 0, function () {
+                            var opinion;
+                            return __generator(this, function (_a) {
+                                switch (_a.label) {
+                                    case 0: return [4 /*yield*/, this.opinionRepository.getById(r.opinion_id)];
+                                    case 1:
+                                        opinion = _a.sent();
+                                        return [2 /*return*/, Object.assign({}, r, { opinion: opinion })];
+                                }
+                            });
+                        }); }))];
+                    case 2:
+                        withOpinions = _a.sent();
+                        return [2 /*return*/, withOpinions];
+                }
+            });
+        });
+    };
+    OpinionService.prototype.dismissReports = function (opinionId) {
+        return __awaiter(this, void 0, void 0, function () {
+            var deleted;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, this.opinionReportRepository.deleteByOpinionId(opinionId)];
+                    case 1:
+                        deleted = _a.sent();
+                        return [2 /*return*/, { statusCode: 200, deleted: deleted }];
+                }
+            });
+        });
+    };
     OpinionService.prototype.create = function (request, user_id) {
         return __awaiter(this, void 0, void 0, function () {
             var tags, opinion, oldTag, _i, tags_1, tag, _a, _b;

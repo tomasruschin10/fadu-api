@@ -73,6 +73,46 @@ var OpinionReportRepository = /** @class */ (function () {
             });
         });
     };
+    OpinionReportRepository.prototype.listAggregated = function () {
+        return __awaiter(this, void 0, void 0, function () {
+            var raw;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, this.repo
+                            .createQueryBuilder("r")
+                            .select("r.opinion_id", "opinion_id")
+                            .addSelect("COUNT(*)", "count")
+                            .addSelect("GROUP_CONCAT(DISTINCT r.reason)", "reasons")
+                            .addSelect("MAX(r.created_at)", "last_at")
+                            .groupBy("r.opinion_id")
+                            .orderBy("last_at", "DESC")
+                            .getRawMany()];
+                    case 1:
+                        raw = _a.sent();
+                        return [2 /*return*/, raw.map(function (r) { return ({
+                                opinion_id: Number(r.opinion_id),
+                                count: Number(r.count),
+                                reasons: r.reasons,
+                                last_at: r.last_at
+                            }); })];
+                }
+            });
+        });
+    };
+    OpinionReportRepository.prototype.deleteByOpinionId = function (opinionId) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            var _a;
+            return __generator(this, function (_b) {
+                switch (_b.label) {
+                    case 0: return [4 /*yield*/, this.repo["delete"]({ opinion_id: opinionId })];
+                    case 1:
+                        res = _b.sent();
+                        return [2 /*return*/, (_a = res.affected) !== null && _a !== void 0 ? _a : 0];
+                }
+            });
+        });
+    };
     OpinionReportRepository = __decorate([
         (0, common_1.Injectable)(),
         __param(0, (0, common_1.Inject)("OPINION_REPORT_REPOSITORY"))

@@ -59,6 +59,22 @@ export class OpinionService {
     return { statusCode: 201, message: "reported" };
   }
 
+  async listReports(): Promise<any[]> {
+    const aggregated = await this.opinionReportRepository.listAggregated();
+    const withOpinions = await Promise.all(
+      aggregated.map(async (r) => {
+        const opinion = await this.opinionRepository.getById(r.opinion_id);
+        return { ...r, opinion };
+      }),
+    );
+    return withOpinions;
+  }
+
+  async dismissReports(opinionId: number): Promise<{ statusCode: number; deleted: number }> {
+    const deleted = await this.opinionReportRepository.deleteByOpinionId(opinionId);
+    return { statusCode: 200, deleted };
+  }
+
   async create(request: any, user_id: any) {
     const tags = request.tags;
     delete request.tags;

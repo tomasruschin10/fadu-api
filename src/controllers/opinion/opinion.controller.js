@@ -161,6 +161,26 @@ var OpinionController = /** @class */ (function () {
             });
         });
     };
+    OpinionController.prototype.listReports = function () {
+        return __awaiter(this, void 0, void 0, function () {
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, this.opinionService.listReports()];
+                    case 1: return [2 /*return*/, _a.sent()];
+                }
+            });
+        });
+    };
+    OpinionController.prototype.dismissReports = function (opinionId) {
+        return __awaiter(this, void 0, void 0, function () {
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, this.opinionService.dismissReports(opinionId)];
+                    case 1: return [2 /*return*/, _a.sent()];
+                }
+            });
+        });
+    };
     __decorate([
         (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
         (0, common_1.Post)('create'),
@@ -229,6 +249,18 @@ var OpinionController = /** @class */ (function () {
         (0, swagger_1.ApiResponse)({ status: 200, description: 'Record Removed', type: OpinionDto_dto_1.OpinionDto }),
         __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe))
     ], OpinionController.prototype, "delete");
+    __decorate([
+        (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+        (0, common_1.Get)('reports'),
+        (0, swagger_1.ApiResponse)({ status: 200, description: 'Opiniones reportadas agrupadas' })
+    ], OpinionController.prototype, "listReports");
+    __decorate([
+        (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+        (0, common_1.Delete)('reports/:opinionId'),
+        (0, swagger_1.ApiParam)({ name: 'opinionId', required: true }),
+        (0, swagger_1.ApiResponse)({ status: 200, description: 'Reports descartados' }),
+        __param(0, (0, common_1.Param)('opinionId', common_1.ParseIntPipe))
+    ], OpinionController.prototype, "dismissReports");
     __decorate([
         (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
         (0, common_1.Post)(':id/report'),
