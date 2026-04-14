@@ -15,12 +15,20 @@ export class UserSubjectService {
    ) { }
 
    async create(request: any) {
-      if (request.score && request.score != 0) request.finish = 1
+      if (request.score && request.score != 0) {
+         request.finish = 1
+         request.status = 'approved'
+      } else if (!request.status) {
+         // No score and no explicit status — treat as in_progress
+         request.status = 'in_progress'
+      }
       const userSubject = await this.userSubjectRepository.create(request)
       if (!userSubject) throw new BadRequestException(['incorrect data'])
 
-      await this.userActionService.checkAndCreateAction("ADD_SUBJECT_NOTE", userSubject.user_id, userSubject.subject_id)
-      await this.userActionService.checkIfYearIsCompleteAndCreateAction(userSubject.user_id, userSubject.subject_id)
+      if (request.status === 'approved') {
+         await this.userActionService.checkAndCreateAction("ADD_SUBJECT_NOTE", userSubject.user_id, userSubject.subject_id)
+         await this.userActionService.checkIfYearIsCompleteAndCreateAction(userSubject.user_id, userSubject.subject_id)
+      }
       return userSubject;
    }
 
@@ -35,7 +43,10 @@ export class UserSubjectService {
    }
 
    async update(id: number, request: any) {
-      if (request.score && request.score != 0) request.finish = 1
+      if (request.score && request.score != 0) {
+         request.finish = 1
+         request.status = 'approved'
+      }
       const userSubject = await this.userSubjectRepository.update(id, request)
 
       return userSubject;

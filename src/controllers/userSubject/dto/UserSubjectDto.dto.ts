@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class userSubjectCreateDto {
     @ApiProperty()
@@ -37,6 +37,11 @@ export class userSubjectCreateDto {
 
     @ApiProperty()
     finish: number;
+
+    @ApiProperty({ required: false, description: "approved | in_progress" })
+    @IsOptional()
+    @IsString()
+    status?: string;
 }
 
 export class userSubjectUpdateDto {
@@ -71,6 +76,11 @@ export class userSubjectUpdateDto {
 
     @ApiProperty()
     finish: number;
+
+    @ApiProperty({ required: false })
+    @IsOptional()
+    @IsString()
+    status?: string;
 }
 
 export class userSubjectDto {
@@ -108,6 +118,9 @@ export class userSubjectDto {
 
     @ApiProperty()
     finish: number;
+
+    @ApiProperty({ required: false })
+    status?: string;
 
     @ApiProperty()
     created_at: Date

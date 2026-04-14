@@ -48,6 +48,11 @@ var userSubjectCreateDto = /** @class */ (function () {
     __decorate([
         (0, swagger_1.ApiProperty)()
     ], userSubjectCreateDto.prototype, "finish");
+    __decorate([
+        (0, swagger_1.ApiProperty)({ required: false, description: "approved | in_progress" }),
+        (0, class_validator_1.IsOptional)(),
+        (0, class_validator_1.IsString)()
+    ], userSubjectCreateDto.prototype, "status");
     return userSubjectCreateDto;
 }());
 exports.userSubjectCreateDto = userSubjectCreateDto;
@@ -86,6 +91,11 @@ var userSubjectUpdateDto = /** @class */ (function () {
     __decorate([
         (0, swagger_1.ApiProperty)()
     ], userSubjectUpdateDto.prototype, "finish");
+    __decorate([
+        (0, swagger_1.ApiProperty)({ required: false }),
+        (0, class_validator_1.IsOptional)(),
+        (0, class_validator_1.IsString)()
+    ], userSubjectUpdateDto.prototype, "status");
     return userSubjectUpdateDto;
 }());
 exports.userSubjectUpdateDto = userSubjectUpdateDto;
@@ -127,6 +137,9 @@ var userSubjectDto = /** @class */ (function () {
     __decorate([
         (0, swagger_1.ApiProperty)()
     ], userSubjectDto.prototype, "finish");
+    __decorate([
+        (0, swagger_1.ApiProperty)({ required: false })
+    ], userSubjectDto.prototype, "status");
     __decorate([
         (0, swagger_1.ApiProperty)()
     ], userSubjectDto.prototype, "created_at");

@@ -37,6 +37,9 @@ export class UserSubject {
     @Column({ default: 0, type: 'boolean' })
     finish: number;
 
+    @Column({ type: 'varchar', length: 20, nullable: true })
+    status: string;
+
     @CreateDateColumn({ type: "timestamp" })
     created_at: Moment
 

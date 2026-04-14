@@ -45,6 +45,9 @@ var UserSubject = /** @class */ (function () {
         (0, typeorm_1.Column)({ "default": 0, type: 'boolean' })
     ], UserSubject.prototype, "finish");
     __decorate([
+        (0, typeorm_1.Column)({ type: 'varchar', length: 20, nullable: true })
+    ], UserSubject.prototype, "status");
+    __decorate([
         (0, typeorm_1.CreateDateColumn)({ type: "timestamp" })
     ], UserSubject.prototype, "created_at");
     __decorate([

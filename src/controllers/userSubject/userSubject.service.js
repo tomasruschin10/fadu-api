@@ -77,19 +77,27 @@ var UserSubjectService = /** @class */ (function () {
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
-                        if (request.score && request.score != 0)
+                        if (request.score && request.score != 0) {
                             request.finish = 1;
+                            request.status = 'approved';
+                        }
+                        else if (!request.status) {
+                            request.status = 'in_progress';
+                        }
                         return [4 /*yield*/, this.userSubjectRepository.create(request)];
                     case 1:
                         userSubject = _a.sent();
                         if (!userSubject)
                             throw new common_1.BadRequestException(['incorrect data']);
+                        if (!(request.status === 'approved')) return [3 /*break*/, 4];
                         return [4 /*yield*/, this.userActionService.checkAndCreateAction("ADD_SUBJECT_NOTE", userSubject.user_id, userSubject.subject_id)];
                     case 2:
                         _a.sent();
                         return [4 /*yield*/, this.userActionService.checkIfYearIsCompleteAndCreateAction(userSubject.user_id, userSubject.subject_id)];
                     case 3:
                         _a.sent();
+                        _a.label = 4;
+                    case 4:
                         return [2 /*return*/, userSubject];
                 }
             });
@@ -127,8 +135,10 @@ var UserSubjectService = /** @class */ (function () {
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
-                        if (request.score && request.score != 0)
+                        if (request.score && request.score != 0) {
                             request.finish = 1;
+                            request.status = 'approved';
+                        }
                         return [4 /*yield*/, this.userSubjectRepository.update(id, request)];
                     case 1:
                         userSubject = _a.sent();
