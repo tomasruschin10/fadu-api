@@ -54,7 +54,8 @@ export class OpinionController {
      startDate?: string, endDate?: string,
   }) {
     const faculty_id = req['facultyId'];
-    return await this.opinionService.getAll(query, +faculty_id || null);
+    const userId = req?.user?.userId || null;
+    return await this.opinionService.getAll(query, +faculty_id || null, userId);
   }
 
   @Get('all/web')
@@ -120,6 +121,18 @@ export class OpinionController {
   @ApiResponse({ status: 200, description: 'Record Removed', type: OpinionDto })
   async delete(@Param('id', ParseIntPipe) id: number) {
     return await this.opinionService.delete(id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post(':id/useful')
+  @ApiParam({ name: 'id', required: true, description: 'Opinion id' })
+  @ApiResponse({ status: 200, description: 'Toggle useful' })
+  async toggleUseful(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: any,
+  ) {
+    const userId = req.user.userId;
+    return await this.opinionService.toggleUseful(id, userId);
   }
 
   @UseGuards(JwtAuthGuard)

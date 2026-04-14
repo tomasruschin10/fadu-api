@@ -51,6 +51,7 @@ import { FacultyChangeRequest } from '@/models/faculty-change-request.entity';
 import { AcademicEvent } from 'src/models/academicEvent.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
+import { OpinionUseful } from 'src/models/opinionUseful.entity';
 
 export const databaseProviders = [
   {
@@ -306,6 +307,11 @@ export const databaseProviders = [
   {
     provide: 'OPINION_REPORT_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(OpinionReport),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'OPINION_USEFUL_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(OpinionUseful),
     inject: ['DbConnectionToken'],
   }
 ];

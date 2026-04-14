@@ -48,7 +48,7 @@ var class_transformer_1 = require("class-transformer");
 var OpinionDto_dto_1 = require("./dto/OpinionDto.dto");
 var VALID_REPORT_REASONS = new Set(["spam", "offensive", "false_info", "other"]);
 var OpinionService = /** @class */ (function () {
-    function OpinionService(opinionRepository, opinionTagRepository, tagRepository, activityRepository, subjectRepository, UserActionService, opinionReportRepository) {
+    function OpinionService(opinionRepository, opinionTagRepository, tagRepository, activityRepository, subjectRepository, UserActionService, opinionReportRepository, opinionUsefulRepository) {
         this.opinionRepository = opinionRepository;
         this.opinionTagRepository = opinionTagRepository;
         this.tagRepository = tagRepository;
@@ -56,7 +56,25 @@ var OpinionService = /** @class */ (function () {
         this.subjectRepository = subjectRepository;
         this.UserActionService = UserActionService;
         this.opinionReportRepository = opinionReportRepository;
+        this.opinionUsefulRepository = opinionUsefulRepository;
     }
+    OpinionService.prototype.toggleUseful = function (opinionId, userId) {
+        return __awaiter(this, void 0, void 0, function () {
+            var opinion;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, this.opinionRepository.getById(opinionId)];
+                    case 1:
+                        opinion = _a.sent();
+                        if (!opinion) {
+                            throw new common_1.HttpException("opinion not found", common_1.HttpStatus.NOT_FOUND);
+                        }
+                        return [4 /*yield*/, this.opinionUsefulRepository.toggle(opinionId, userId)];
+                    case 2: return [2 /*return*/, _a.sent()];
+                }
+            });
+        });
+    };
     OpinionService.prototype.report = function (opinionId, userId, reason) {
         return __awaiter(this, void 0, void 0, function () {
             var opinion, existing;
@@ -235,14 +253,37 @@ var OpinionService = /** @class */ (function () {
             });
         });
     };
-    OpinionService.prototype.getAll = function (data, faculty_id) {
+    OpinionService.prototype.getAll = function (data, faculty_id, userId) {
+        if (userId === void 0) { userId = null; }
         return __awaiter(this, void 0, void 0, function () {
-            var opinions;
+            var opinions, ids, counts, liked;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0: return [4 /*yield*/, this.opinionRepository.getAll(data, faculty_id)];
                     case 1:
                         opinions = _a.sent();
+                        if (!(opinions && opinions.length > 0)) return [3 /*break*/, 5];
+                        ids = opinions.map(function (o) { return o.id; });
+                        return [4 /*yield*/, this.opinionUsefulRepository.countByOpinionIds(ids)];
+                    case 2:
+                        counts = _a.sent();
+                        if (!userId) return [3 /*break*/, 4];
+                        return [4 /*yield*/, this.opinionUsefulRepository.likedByUser(userId, ids)];
+                    case 3:
+                        liked = _a.sent();
+                        return [3 /*break*/, 5];
+                    case 4:
+                        liked = new Set();
+                        _a.label = 5;
+                    case 5:
+                        if (opinions && opinions.length > 0) {
+                            opinions = opinions.map(function (o) {
+                                return Object.assign({}, o, {
+                                    usefulCount: counts.get(o.id) || 0,
+                                    usefulByMe: liked.has(o.id)
+                                });
+                            });
+                        }
                         return [2 /*return*/, opinions];
                 }
             });

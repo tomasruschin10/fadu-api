@@ -10,6 +10,7 @@ import { SubjectRepository } from "src/modules/database/repositories/subjectRepo
 import { TagRepository } from "src/modules/database/repositories/tagRepository.service";
 import { OpinionRepository } from "../../modules/database/repositories/opinionRepository.service";
 import { OpinionReportRepository } from "../../modules/database/repositories/opinionReportRepository.service";
+import { OpinionUsefulRepository } from "../../modules/database/repositories/opinionUsefulRepository.service";
 import { UserActionService } from "../userAction/userAction.service";
 import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
 import { Opinion } from "src/models/opinion.entity";
@@ -34,7 +35,16 @@ export class OpinionService {
     private readonly subjectRepository: SubjectRepository,
     private readonly UserActionService: UserActionService,
     private readonly opinionReportRepository: OpinionReportRepository,
+    private readonly opinionUsefulRepository: OpinionUsefulRepository,
   ) {}
+
+  async toggleUseful(opinionId: number, userId: number) {
+    const opinion = await this.opinionRepository.getById(opinionId);
+    if (!opinion) {
+      throw new HttpException("opinion not found", HttpStatus.NOT_FOUND);
+    }
+    return await this.opinionUsefulRepository.toggle(opinionId, userId);
+  }
 
   async report(
     opinionId: number,
@@ -126,8 +136,20 @@ export class OpinionService {
     return tag;
   }
 
-  async getAll(data, faculty_id: number | null) {
+  async getAll(data, faculty_id: number | null, userId: number | null = null) {
     let opinions = await this.opinionRepository.getAll(data, faculty_id);
+    if (opinions && opinions.length > 0) {
+      const ids = opinions.map((o: any) => o.id);
+      const counts = await this.opinionUsefulRepository.countByOpinionIds(ids);
+      const liked = userId
+        ? await this.opinionUsefulRepository.likedByUser(userId, ids)
+        : new Set<number>();
+      opinions = opinions.map((o: any) => ({
+        ...o,
+        usefulCount: counts.get(o.id) || 0,
+        usefulByMe: liked.has(o.id),
+      }));
+    }
     return opinions;
   }
 

@@ -52,6 +52,7 @@ import { FacultyChangeRequest } from '@/models/faculty-change-request.entity';
 import { AcademicEvent } from 'src/models/academicEvent.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
+import { OpinionUseful } from 'src/models/opinionUseful.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -110,7 +111,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       Balance, Opinion, Tag, OpinionTag, OpinionAnswer, LostObject, Config, GeneralNotification, SubjectParent, Reward, RewardRequest, ScheduledPushNotification, ReferralHistory,
       Event, Thread, Post, Comment, Vote, Action, UserAction, ActionType, Modal, UserModalInteraction, Promotion, PromotionInteraction, UserInteraction,
       Faculty, PaidBanner, FacultyChangeRequest,
-      AcademicEvent, AiUsage, OpinionReport,
+      AcademicEvent, AiUsage, OpinionReport, OpinionUseful,
     ]
   });
 

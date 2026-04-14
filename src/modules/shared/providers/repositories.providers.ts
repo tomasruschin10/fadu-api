@@ -50,6 +50,7 @@ import { FacultyChangeRequestRepository } from '@/modules/database/repositories/
 import { AcademicEventRepository } from 'src/modules/database/repositories/academicEventRepository.service';
 import { AiUsageRepository } from 'src/modules/database/repositories/aiUsageRepository.service';
 import { OpinionReportRepository } from 'src/modules/database/repositories/opinionReportRepository.service';
+import { OpinionUsefulRepository } from 'src/modules/database/repositories/opinionUsefulRepository.service';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -102,4 +103,5 @@ export const repositories = [
     AcademicEventRepository,
     AiUsageRepository,
     OpinionReportRepository,
+    OpinionUsefulRepository,
 ]

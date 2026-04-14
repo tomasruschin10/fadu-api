@@ -71,12 +71,26 @@ var OpinionController = /** @class */ (function () {
     };
     OpinionController.prototype.getAll = function (req, query) {
         return __awaiter(this, void 0, void 0, function () {
-            var faculty_id;
+            var faculty_id, userId;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
                         faculty_id = req['facultyId'];
-                        return [4 /*yield*/, this.opinionService.getAll(query, +faculty_id || null)];
+                        userId = (req && req.user && req.user.userId) || null;
+                        return [4 /*yield*/, this.opinionService.getAll(query, +faculty_id || null, userId)];
+                    case 1: return [2 /*return*/, _a.sent()];
+                }
+            });
+        });
+    };
+    OpinionController.prototype.toggleUseful = function (id, req) {
+        return __awaiter(this, void 0, void 0, function () {
+            var userId;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        userId = req.user.userId;
+                        return [4 /*yield*/, this.opinionService.toggleUseful(id, userId)];
                     case 1: return [2 /*return*/, _a.sent()];
                 }
             });
@@ -261,6 +275,14 @@ var OpinionController = /** @class */ (function () {
         (0, swagger_1.ApiResponse)({ status: 200, description: 'Reports descartados' }),
         __param(0, (0, common_1.Param)('opinionId', common_1.ParseIntPipe))
     ], OpinionController.prototype, "dismissReports");
+    __decorate([
+        (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+        (0, common_1.Post)(':id/useful'),
+        (0, swagger_1.ApiParam)({ name: 'id', required: true, description: 'Opinion id' }),
+        (0, swagger_1.ApiResponse)({ status: 200, description: 'Toggle useful' }),
+        __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+        __param(1, (0, common_1.Req)())
+    ], OpinionController.prototype, "toggleUseful");
     __decorate([
         (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
         (0, common_1.Post)(':id/report'),
