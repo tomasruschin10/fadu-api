@@ -49,6 +49,7 @@ import { Faculty } from 'src/models/faculty.entity';
 import { PaidBanner } from '@/models/paidBanner.entity';
 import { FacultyChangeRequest } from '@/models/faculty-change-request.entity';
 import { AcademicEvent } from 'src/models/academicEvent.entity';
+import { AiUsage } from 'src/models/aiUsage.entity';
 
 export const databaseProviders = [
   {
@@ -294,6 +295,11 @@ export const databaseProviders = [
   {
     provide: 'ACADEMIC_EVENT_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(AcademicEvent),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'AI_USAGE_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(AiUsage),
     inject: ['DbConnectionToken'],
   }
 ];

@@ -48,6 +48,7 @@ var faculty_module_1 = require("../../../controllers/faculty/faculty.module");
 var paidBanner_module_1 = require("@/controllers/paidBanner/paidBanner.module");
 var faculty_change_request_module_1 = require("@/controllers/faculty-change-request/faculty-change-request.module");
 var academicEvent_module_1 = require("../../../controllers/academicEvent/academicEvent.module");
+var ai_module_1 = require("../../../controllers/ai/ai.module");
 exports.controllers = [
     auth_module_1.AuthModule,
     user_module_1.UserModule,
@@ -96,4 +97,5 @@ exports.controllers = [
     paidBanner_module_1.PaidBannerModule,
     faculty_change_request_module_1.FacultyChangeRequestModule,
     academicEvent_module_1.AcademicEventModule,
+    ai_module_1.AiModule,
 ];
