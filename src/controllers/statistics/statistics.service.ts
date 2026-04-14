@@ -129,6 +129,15 @@ export class StatisticsService {
     };
   }
 
+  private async safe<T>(p: Promise<T>, fallback: T, tag: string): Promise<T> {
+    try {
+      return await p;
+    } catch (e) {
+      console.error(`[stats] ${tag} failed:`, (e as Error).message);
+      return fallback;
+    }
+  }
+
   async getOverview() {
     const cached = this.getCached<any>("overview");
     if (cached) return cached;
@@ -136,6 +145,9 @@ export class StatisticsService {
     const now = new Date();
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const twelveWeeksAgo = new Date(
+      now.getTime() - 12 * 7 * 24 * 60 * 60 * 1000,
+    );
 
     const [
       totalUsers,
@@ -146,92 +158,134 @@ export class StatisticsService {
       totalCursando,
       avgGradeRow,
       activeTodayRow,
+      weeklyRegistrationsRaw,
+      topCareersRaw,
+      topSubjectsRaw,
+      facultyBreakdownRaw,
     ] = await Promise.all([
-      this.userRepository.createQueryBuilder("u").getCount(),
-      this.userRepository
-        .createQueryBuilder("u")
-        .where("u.created_at >= :d", { d: sevenDaysAgo })
-        .getCount(),
-      this.opinionRepository.createQueryBuilder("o").getCount(),
-      this.opinionRepository
-        .createQueryBuilder("o")
-        .where("o.created_at >= :d", { d: sevenDaysAgo })
-        .getCount(),
-      this.resourceRepository.createQueryBuilder("r").getCount(),
-      this.userSubjectRepository
-        .createQueryBuilder("us")
-        .where("us.status = :s", { s: "in_progress" })
-        .getCount(),
-      this.userSubjectRepository
-        .createQueryBuilder("us")
-        .select("AVG(us.score)", "avg")
-        .where("us.score IS NOT NULL AND us.score > 0")
-        .getRawOne(),
-      this.activityRepository
-        .createQueryBuilder("a")
-        .select("COUNT(DISTINCT a.user_id)", "n")
-        .where("a.created_at >= :d", { d: oneDayAgo })
-        .getRawOne(),
+      this.safe(
+        this.userRepository.createQueryBuilder("u").getCount(),
+        0,
+        "totalUsers",
+      ),
+      this.safe(
+        this.userRepository
+          .createQueryBuilder("u")
+          .where("u.created_at >= :d", { d: sevenDaysAgo })
+          .getCount(),
+        0,
+        "newUsersThisWeek",
+      ),
+      this.safe(
+        this.opinionRepository.createQueryBuilder("o").getCount(),
+        0,
+        "totalOpinions",
+      ),
+      this.safe(
+        this.opinionRepository
+          .createQueryBuilder("o")
+          .where("o.created_at >= :d", { d: sevenDaysAgo })
+          .getCount(),
+        0,
+        "opinionsThisWeek",
+      ),
+      this.safe(
+        this.resourceRepository.createQueryBuilder("r").getCount(),
+        0,
+        "totalMaterials",
+      ),
+      this.safe(
+        this.userSubjectRepository
+          .createQueryBuilder("us")
+          .where("us.status = :s", { s: "in_progress" })
+          .getCount(),
+        0,
+        "totalCursando",
+      ),
+      this.safe(
+        this.userSubjectRepository
+          .createQueryBuilder("us")
+          .select("AVG(us.score)", "avg")
+          .where("us.score IS NOT NULL AND us.score > 0")
+          .getRawOne(),
+        { avg: 0 },
+        "avgGrade",
+      ),
+      this.safe(
+        this.activityRepository
+          .createQueryBuilder("a")
+          .select("COUNT(DISTINCT a.user_id)", "n")
+          .where("a.created_at >= :d", { d: oneDayAgo })
+          .getRawOne(),
+        { n: 0 },
+        "activeToday",
+      ),
+      this.safe(
+        this.userRepository
+          .createQueryBuilder("u")
+          .select("YEARWEEK(u.created_at, 1)", "yw")
+          .addSelect("COUNT(*)", "count")
+          .where("u.created_at >= :d", { d: twelveWeeksAgo })
+          .groupBy("yw")
+          .orderBy("yw", "ASC")
+          .getRawMany(),
+        [] as any[],
+        "weeklyRegistrations",
+      ),
+      this.safe(
+        this.userRepository
+          .createQueryBuilder("u")
+          .innerJoin("u.career", "c")
+          .select("c.name", "name")
+          .addSelect("COUNT(u.id)", "users")
+          .where("u.career_id IS NOT NULL")
+          .groupBy("c.id")
+          .orderBy("users", "DESC")
+          .limit(5)
+          .getRawMany(),
+        [] as any[],
+        "topCareers",
+      ),
+      this.safe(
+        this.opinionRepository
+          .createQueryBuilder("o")
+          .innerJoin("o.subject", "s")
+          .select("s.name", "name")
+          .addSelect("COUNT(o.id)", "opinions")
+          .groupBy("s.id")
+          .orderBy("opinions", "DESC")
+          .limit(5)
+          .getRawMany(),
+        [] as any[],
+        "topSubjects",
+      ),
+      this.safe(
+        this.userRepository
+          .createQueryBuilder("u")
+          .innerJoin("u.faculty", "f")
+          .select("f.title", "name")
+          .addSelect("COUNT(u.id)", "users")
+          .where("u.faculty_id IS NOT NULL")
+          .groupBy("f.id")
+          .orderBy("users", "DESC")
+          .getRawMany(),
+        [] as any[],
+        "facultyBreakdown",
+      ),
     ]);
 
     const avgGrade = Number(avgGradeRow?.avg) || 0;
     const activeToday = Number(activeTodayRow?.n) || 0;
-
-    const weeklyRegistrationsRaw = await this.userRepository
-      .createQueryBuilder("u")
-      .select("YEARWEEK(u.created_at, 1)", "yw")
-      .addSelect("COUNT(*)", "count")
-      .where("u.created_at >= :d", {
-        d: new Date(now.getTime() - 12 * 7 * 24 * 60 * 60 * 1000),
-      })
-      .groupBy("yw")
-      .orderBy("yw", "ASC")
-      .getRawMany();
-
     const weeklyRegistrations = this.buildLast12Weeks(weeklyRegistrationsRaw);
-
-    const topCareersRaw = await this.userRepository
-      .createQueryBuilder("u")
-      .innerJoin("u.career", "c")
-      .select("c.name", "name")
-      .addSelect("COUNT(u.id)", "users")
-      .where("u.career_id IS NOT NULL")
-      .groupBy("c.id")
-      .orderBy("users", "DESC")
-      .limit(5)
-      .getRawMany();
-
-    const topCareers = topCareersRaw.map((r) => ({
+    const topCareers = topCareersRaw.map((r: any) => ({
       name: r.name,
       users: Number(r.users),
     }));
-
-    const topSubjectsRaw = await this.opinionRepository
-      .createQueryBuilder("o")
-      .innerJoin("o.subject", "s")
-      .select("s.name", "name")
-      .addSelect("COUNT(o.id)", "opinions")
-      .groupBy("s.id")
-      .orderBy("opinions", "DESC")
-      .limit(5)
-      .getRawMany();
-
-    const topSubjects = topSubjectsRaw.map((r) => ({
+    const topSubjects = topSubjectsRaw.map((r: any) => ({
       name: r.name,
       opinions: Number(r.opinions),
     }));
-
-    const facultyBreakdownRaw = await this.userRepository
-      .createQueryBuilder("u")
-      .innerJoin("u.faculty", "f")
-      .select("f.name", "name")
-      .addSelect("COUNT(u.id)", "users")
-      .where("u.faculty_id IS NOT NULL")
-      .groupBy("f.id")
-      .orderBy("users", "DESC")
-      .getRawMany();
-
-    const facultyBreakdown = facultyBreakdownRaw.map((r) => ({
+    const facultyBreakdown = facultyBreakdownRaw.map((r: any) => ({
       name: r.name,
       users: Number(r.users),
     }));
@@ -259,20 +313,28 @@ export class StatisticsService {
     const cached = this.getCached<any>("commercial");
     if (cached) return cached;
 
-    const banners = await this.paidBannerRepository
-      .createQueryBuilder("b")
-      .select(["b.id", "b.title"])
-      .getMany();
+    const banners = await this.safe(
+      this.paidBannerRepository
+        .createQueryBuilder("b")
+        .select(["b.id", "b.title"])
+        .getMany(),
+      [] as any[],
+      "banners",
+    );
 
-    const interactionRows = await this.userInteractionRepository
-      .createQueryBuilder("i")
-      .select("i.banner_id", "banner_id")
-      .addSelect("i.interaction_type", "interaction_type")
-      .addSelect("COUNT(*)", "count")
-      .where("i.banner_id IS NOT NULL")
-      .groupBy("i.banner_id")
-      .addGroupBy("i.interaction_type")
-      .getRawMany();
+    const interactionRows = await this.safe(
+      this.userInteractionRepository
+        .createQueryBuilder("i")
+        .select("i.banner_id", "banner_id")
+        .addSelect("i.interaction_type", "interaction_type")
+        .addSelect("COUNT(*)", "count")
+        .where("i.banner_id IS NOT NULL")
+        .groupBy("i.banner_id")
+        .addGroupBy("i.interaction_type")
+        .getRawMany(),
+      [] as any[],
+      "interactionRows",
+    );
 
     const byBanner = new Map<
       number,
@@ -309,18 +371,22 @@ export class StatisticsService {
     );
     const totalClicks = bannerStats.reduce((a, b) => a + b.clicks, 0);
 
-    const weeklyImpressionsRaw = await this.userInteractionRepository
-      .createQueryBuilder("i")
-      .select("YEARWEEK(i.created_at, 1)", "yw")
-      .addSelect("COUNT(*)", "count")
-      .where("i.banner_id IS NOT NULL")
-      .andWhere("i.interaction_type = :t", { t: "view" })
-      .andWhere("i.created_at >= :d", {
-        d: new Date(Date.now() - 12 * 7 * 24 * 60 * 60 * 1000),
-      })
-      .groupBy("yw")
-      .orderBy("yw", "ASC")
-      .getRawMany();
+    const weeklyImpressionsRaw = await this.safe(
+      this.userInteractionRepository
+        .createQueryBuilder("i")
+        .select("YEARWEEK(i.created_at, 1)", "yw")
+        .addSelect("COUNT(*)", "count")
+        .where("i.banner_id IS NOT NULL")
+        .andWhere("i.interaction_type = :t", { t: "view" })
+        .andWhere("i.created_at >= :d", {
+          d: new Date(Date.now() - 12 * 7 * 24 * 60 * 60 * 1000),
+        })
+        .groupBy("yw")
+        .orderBy("yw", "ASC")
+        .getRawMany(),
+      [] as any[],
+      "weeklyImpressions",
+    );
 
     const weeklyImpressions = this.buildLast12Weeks(weeklyImpressionsRaw);
 
