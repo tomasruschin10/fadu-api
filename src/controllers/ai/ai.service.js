@@ -112,17 +112,19 @@ var AiService = /** @class */ (function () {
     AiService.prototype.callAnthropic = function (userMessage, systemPrompt) {
         return __awaiter(this, void 0, void 0, function () {
             var apiKey, response, e_1, data, e_2, text;
-            var _a, _b, _c;
-            return __generator(this, function (_d) {
-                switch (_d.label) {
+            var _a, _b, _c, _d, _e;
+            return __generator(this, function (_f) {
+                switch (_f.label) {
                     case 0:
                         apiKey = process.env.APP_ANTHROPIC_API_KEY;
+                        console.log("[ai] callAnthropic \u2014 key set: " + !!apiKey + ", key length: " + ((_a = apiKey === null || apiKey === void 0 ? void 0 : apiKey.length) !== null && _a !== void 0 ? _a : 0) + ", prefix: " + ((_b = apiKey === null || apiKey === void 0 ? void 0 : apiKey.slice(0, 10)) !== null && _b !== void 0 ? _b : "n/a"));
                         if (!apiKey) {
+                            console.error("[ai] APP_ANTHROPIC_API_KEY is missing");
                             throw new common_1.InternalServerErrorException("AI service not configured");
                         }
-                        _d.label = 1;
+                        _f.label = 1;
                     case 1:
-                        _d.trys.push([1, 3, , 4]);
+                        _f.trys.push([1, 3, , 4]);
                         return [4 /*yield*/, fetch(ANTHROPIC_URL, {
                                 method: "POST",
                                 headers: {
@@ -138,28 +140,36 @@ var AiService = /** @class */ (function () {
                                 })
                             })];
                     case 2:
-                        response = _d.sent();
+                        response = _f.sent();
                         return [3 /*break*/, 4];
                     case 3:
-                        e_1 = _d.sent();
+                        e_1 = _f.sent();
+                        console.error("[ai] fetch network error:", e_1 === null || e_1 === void 0 ? void 0 : e_1.message);
                         throw new common_1.HttpException({ error: "AI_NETWORK_ERROR" }, common_1.HttpStatus.BAD_GATEWAY);
                     case 4:
-                        _d.trys.push([4, 6, , 7]);
-                        return [4 /*yield*/, response.json()];
+                        console.log("[ai] anthropic status: " + response.status);
+                        _f.label = 5;
                     case 5:
-                        data = _d.sent();
-                        return [3 /*break*/, 7];
+                        _f.trys.push([5, 7, , 8]);
+                        return [4 /*yield*/, response.json()];
                     case 6:
-                        e_2 = _d.sent();
-                        throw new common_1.HttpException({ error: "AI_INVALID_RESPONSE" }, common_1.HttpStatus.BAD_GATEWAY);
+                        data = _f.sent();
+                        return [3 /*break*/, 8];
                     case 7:
+                        e_2 = _f.sent();
+                        console.error("[ai] response parse error:", e_2 === null || e_2 === void 0 ? void 0 : e_2.message);
+                        throw new common_1.HttpException({ error: "AI_INVALID_RESPONSE" }, common_1.HttpStatus.BAD_GATEWAY);
+                    case 8:
                         if (!response.ok || (data === null || data === void 0 ? void 0 : data.type) === "error") {
-                            throw new common_1.HttpException({ error: "AI_API_ERROR", details: (_a = data === null || data === void 0 ? void 0 : data.error) === null || _a === void 0 ? void 0 : _a.message }, common_1.HttpStatus.BAD_GATEWAY);
+                            console.error("[ai] anthropic error: status=" + response.status + ", type=" + (data === null || data === void 0 ? void 0 : data.type) + ", message=" + ((_c = data === null || data === void 0 ? void 0 : data.error) === null || _c === void 0 ? void 0 : _c.message));
+                            throw new common_1.HttpException({ error: "AI_API_ERROR", details: (_d = data === null || data === void 0 ? void 0 : data.error) === null || _d === void 0 ? void 0 : _d.message }, common_1.HttpStatus.BAD_GATEWAY);
                         }
-                        text = (_c = (_b = data === null || data === void 0 ? void 0 : data.content) === null || _b === void 0 ? void 0 : _b[0]) === null || _c === void 0 ? void 0 : _c.text;
+                        text = (_e = (data === null || data === void 0 ? void 0 : data.content) === null || data === void 0 ? void 0 : data.content[0]) === null || _e === void 0 ? void 0 : _e.text;
                         if (typeof text !== "string" || !text) {
+                            console.error("[ai] unexpected payload shape:", JSON.stringify(data).slice(0, 300));
                             throw new common_1.HttpException({ error: "AI_INVALID_RESPONSE" }, common_1.HttpStatus.BAD_GATEWAY);
                         }
+                        console.log("[ai] success \u2014 text length: " + text.length);
                         return [2 /*return*/, text];
                 }
             });

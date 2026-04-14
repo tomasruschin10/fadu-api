@@ -75,7 +75,11 @@ export class AiService {
     systemPrompt: string,
   ): Promise<string> {
     const apiKey = process.env.APP_ANTHROPIC_API_KEY;
+    console.log(
+      `[ai] callAnthropic — key set: ${!!apiKey}, key length: ${apiKey?.length ?? 0}, prefix: ${apiKey?.slice(0, 10) ?? "n/a"}`,
+    );
     if (!apiKey) {
+      console.error("[ai] APP_ANTHROPIC_API_KEY is missing");
       throw new InternalServerErrorException("AI service not configured");
     }
 
@@ -95,17 +99,21 @@ export class AiService {
           messages: [{ role: "user", content: userMessage }],
         }),
       });
-    } catch (e) {
+    } catch (e: any) {
+      console.error("[ai] fetch network error:", e?.message);
       throw new HttpException(
         { error: "AI_NETWORK_ERROR" },
         HttpStatus.BAD_GATEWAY,
       );
     }
 
+    console.log(`[ai] anthropic status: ${response.status}`);
+
     let data: any;
     try {
       data = await response.json();
-    } catch (e) {
+    } catch (e: any) {
+      console.error("[ai] response parse error:", e?.message);
       throw new HttpException(
         { error: "AI_INVALID_RESPONSE" },
         HttpStatus.BAD_GATEWAY,
@@ -113,6 +121,9 @@ export class AiService {
     }
 
     if (!response.ok || data?.type === "error") {
+      console.error(
+        `[ai] anthropic error: status=${response.status}, type=${data?.type}, message=${data?.error?.message}`,
+      );
       throw new HttpException(
         { error: "AI_API_ERROR", details: data?.error?.message },
         HttpStatus.BAD_GATEWAY,
@@ -121,11 +132,13 @@ export class AiService {
 
     const text = data?.content?.[0]?.text;
     if (typeof text !== "string" || !text) {
+      console.error("[ai] unexpected payload shape:", JSON.stringify(data).slice(0, 300));
       throw new HttpException(
         { error: "AI_INVALID_RESPONSE" },
         HttpStatus.BAD_GATEWAY,
       );
     }
+    console.log(`[ai] success — text length: ${text.length}`);
     return text;
   }
 }
