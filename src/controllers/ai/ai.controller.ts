@@ -52,6 +52,9 @@ export class AiController {
   async summarize(
     @Body() body: SummarizeBody,
   ): Promise<{ text: string }> {
+    console.log(
+      `[ai] /ai/summarize body keys: ${Object.keys(body || {}).join(",")}, opinions length: ${Array.isArray(body?.opinions) ? body.opinions.length : "not array"}`,
+    );
     return this.aiService.summarize(
       body?.subjectTitle ?? "",
       body?.opinions ?? [],

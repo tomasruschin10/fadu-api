@@ -113,7 +113,11 @@ export class AiService {
     subjectTitle: string,
     opinions: { title?: string; description?: string }[],
   ): Promise<{ text: string }> {
+    console.log(
+      `[ai] summarize called — subject="${subjectTitle}", opinionsType=${typeof opinions}, isArray=${Array.isArray(opinions)}, length=${Array.isArray(opinions) ? opinions.length : "n/a"}`,
+    );
     if (!Array.isArray(opinions) || opinions.length < 3) {
+      console.log("[ai] summarize → returning empty (insufficient opinions)");
       return { text: "" };
     }
     const opinionTexts = opinions
@@ -124,8 +128,14 @@ export class AiService {
     // Para resúmenes usamos un prompt minimal sin todo el knowledge base —
     // ahorra tokens y la KB no aporta nada al contexto del resumen.
     const summarizeSystem = `Sos un asistente que sintetiza opiniones de alumnos de la UBA sobre materias. Tono neutral, conciso, en español rioplatense.`;
-    const text = await this.callAnthropic(userMessage, summarizeSystem);
-    return { text };
+    try {
+      const text = await this.callAnthropic(userMessage, summarizeSystem);
+      console.log(`[ai] summarize → success, returning text length ${text.length}`);
+      return { text };
+    } catch (e: any) {
+      console.error("[ai] summarize → callAnthropic threw:", e?.message);
+      throw e;
+    }
   }
 
   private async callAnthropic(

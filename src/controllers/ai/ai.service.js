@@ -109,11 +109,13 @@ var AiService = /** @class */ (function () {
     };
     AiService.prototype.summarize = function (subjectTitle, opinions) {
         return __awaiter(this, void 0, void 0, function () {
-            var opinionTexts, userMessage, summarizeSystem, text;
+            var opinionTexts, userMessage, summarizeSystem, text, e_3;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
+                        console.log("[ai] summarize called \u2014 subject=\"" + subjectTitle + "\", opinionsType=" + typeof opinions + ", isArray=" + Array.isArray(opinions) + ", length=" + (Array.isArray(opinions) ? opinions.length : "n/a"));
                         if (!Array.isArray(opinions) || opinions.length < 3) {
+                            console.log("[ai] summarize \u2192 returning empty (insufficient opinions)");
                             return [2 /*return*/, { text: "" }];
                         }
                         opinionTexts = opinions
@@ -122,10 +124,19 @@ var AiService = /** @class */ (function () {
                             .join("\n");
                         userMessage = "Resum\u00ED en 3 l\u00EDneas qu\u00E9 dicen los alumnos sobre la materia \"".concat(subjectTitle, "\" bas\u00E1ndote en estas opiniones:\n").concat(opinionTexts, "\nS\u00E9 conciso y objetivo. No hace falta que repitas el nombre de la materia.");
                         summarizeSystem = "Sos un asistente que sintetiza opiniones de alumnos de la UBA sobre materias. Tono neutral, conciso, en espa\u00F1ol rioplatense.";
-                        return [4 /*yield*/, this.callAnthropic(userMessage, summarizeSystem)];
+                        _a.label = 1;
                     case 1:
+                        _a.trys.push([1, 3, , 4]);
+                        return [4 /*yield*/, this.callAnthropic(userMessage, summarizeSystem)];
+                    case 2:
                         text = _a.sent();
+                        console.log("[ai] summarize \u2192 success, returning text length " + text.length);
                         return [2 /*return*/, { text: text }];
+                    case 3:
+                        e_3 = _a.sent();
+                        console.error("[ai] summarize \u2192 callAnthropic threw:", e_3 === null || e_3 === void 0 ? void 0 : e_3.message);
+                        throw e_3;
+                    case 4: return [2 /*return*/];
                 }
             });
         });

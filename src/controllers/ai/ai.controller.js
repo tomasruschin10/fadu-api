@@ -76,6 +76,7 @@ var AiController = /** @class */ (function () {
     AiController.prototype.summarize = function (body) {
         return __awaiter(this, void 0, void 0, function () {
             return __generator(this, function (_a) {
+                console.log("[ai] /ai/summarize body keys: " + Object.keys(body || {}).join(",") + ", opinions length: " + (Array.isArray(body === null || body === void 0 ? void 0 : body.opinions) ? body.opinions.length : "not array"));
                 return [2 /*return*/, this.aiService.summarize((body === null || body === void 0 ? void 0 : body.subjectTitle) !== null && (body === null || body === void 0 ? void 0 : body.subjectTitle) !== undefined ? body.subjectTitle : "", (body === null || body === void 0 ? void 0 : body.opinions) !== null && (body === null || body === void 0 ? void 0 : body.opinions) !== undefined ? body.opinions : [])];
             });
         });
