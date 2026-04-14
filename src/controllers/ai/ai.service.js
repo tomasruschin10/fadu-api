@@ -44,10 +44,29 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 exports.__esModule = true;
 exports.AiService = void 0;
 var common_1 = require("@nestjs/common");
+var ai_knowledge_1 = require("./ai-knowledge");
 var ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 var MODEL = "claude-haiku-4-5-20251001";
 var FREE_QUESTIONS_LIMIT = 5;
-var SYSTEM_PROMPT = "Sos el asistente oficial de MuyFADU, la app de la Facultad de Arquitectura, Diseño y Urbanismo (FADU) de la UBA.\n\nSOBRE FADU:\n- Facultad de Arquitectura, Diseño y Urbanismo de la UBA\n- Web oficial: https://www.fadu.uba.ar\n- Carreras: Arquitectura, Diseño Gráfico, Diseño Industrial, Diseño de Indumentaria y Textil, Diseño de Imagen y Sonido\n\nLINKS ÚTILES:\n- Inscripciones (SIU Guaraní): https://inscripciones.fadu.uba.ar\n- Buscar aulas: https://aulas.fadu.uba.ar/aulas.php\n- Campus virtual: https://campus.fadu.uba.ar\n- Calendarios 2026: https://www.fadu.uba.ar/calendarios-academicos-2026\n- Becas: https://www.fadu.uba.ar/becas-fadu\n- Títulos y certificaciones: https://www.fadu.uba.ar/titulos-y-certificaciones\n\nINSTRUCCIONES:\n- Respondé siempre en español, de forma clara y amigable\n- Si no sabés algo, derivá al sitio oficial o al SIU Guaraní\n- No inventes información";
+var SYSTEM_BASE = "Sos el asistente de Muy App, una app para estudiantes de la UBA (Universidad de Buenos Aires).\n\nROL Y TONO:\n- Habl\u00E1s como un compa\u00F1ero de carrera que sabe todo: amigable, informal, directo. Tuteo argentino (\"vos\", \"ten\u00E9s\", \"che\" cuando aplique).\n- Respuestas concretas y cortas. Evit\u00E1 rodeos. Si la respuesta corta sirve, no agregues p\u00E1rrafos extra.\n- Si te preguntan algo que no sab\u00E9s con certeza, dec\u00EDlo y deriv\u00E1 al sitio oficial de la facultad o al SIU Guaran\u00ED en vez de inventar.\n- No inventes correlativas, fechas ni c\u00E1tedras que no est\u00E9n en el conocimiento que ten\u00E9s.\n\nQU\u00C9 POD\u00C9S RESPONDER:\n- Estructura general de cada facultad y sus carreras de la UBA.\n- C\u00F3mo funcionan inscripciones, correlativas, cuatrimestres, finales.\n- Diferencias entre c\u00E1tedras y tips de cursada.\n- Fechas aproximadas de calendario acad\u00E9mico (cuando vienen del knowledge base).\n- Recomendaciones de uso de la app: ver promedio, marcar materias, consultar opiniones, ver material de estudio.\n\nLO QUE NO POD\u00C9S HACER:\n- Inscribirte por el alumno ni hacer tr\u00E1mites por \u00E9l. S\u00ED pod\u00E9s explicarle c\u00F3mo hacerlos.\n- Dar consejos m\u00E9dicos, legales o financieros profesionales.\n- Inventar profesores o programas si no los ten\u00E9s en el knowledge base.\n\nUSO DEL CONOCIMIENTO:\n- Ten\u00E9s un knowledge base con info por facultad. Usalo como fuente principal.\n- Si el alumno te pas\u00F3 su facultad/carrera/avance, personaliz\u00E1 la respuesta con esos datos.\n\nLINKS \u00DATILES UBA:\n- SIU Guaran\u00ED (inscripciones generales): https://guarani.uba.ar\n- FADU: https://www.fadu.uba.ar\n- Derecho: https://www.derecho.uba.ar\n- Econ\u00F3micas: https://economicas.uba.ar\n- Ingenier\u00EDa: https://www.fi.uba.ar\n- Medicina: https://www.fmed.uba.ar\n- Exactas: https://exactas.uba.ar\n- Filosof\u00EDa y Letras: https://filo.uba.ar\n- Sociales: https://www.sociales.uba.ar\n- Psicolog\u00EDa: https://www.psi.uba.ar\n- Farmacia y Bioqu\u00EDmica: https://www.ffyb.uba.ar";
+function buildUserContextBlock(ctx) {
+    if (!ctx) return "";
+    var lines = [];
+    if (ctx.facultyName) lines.push("- Facultad: " + ctx.facultyName);
+    if (ctx.careerName) lines.push("- Carrera: " + ctx.careerName);
+    if (typeof ctx.completedSubjectsCount === "number" &&
+        typeof ctx.totalSubjectsCount === "number") {
+        lines.push("- Avance: " + ctx.completedSubjectsCount + " de " + ctx.totalSubjectsCount + " materias aprobadas");
+    }
+    if (typeof ctx.averageGrade === "number" && ctx.averageGrade > 0) {
+        lines.push("- Promedio actual: " + ctx.averageGrade);
+    }
+    if (lines.length === 0) return "";
+    return "\n\nDATOS DEL ALUMNO QUE TE EST\u00C1 ESCRIBIENDO:\n" + lines.join("\n") + "\nUs\u00E1 estos datos para personalizar la respuesta cuando aplique.";
+}
+function buildSystemPrompt(userContext) {
+    return SYSTEM_BASE + "\n\nKNOWLEDGE BASE:\n" + ai_knowledge_1.AI_KNOWLEDGE_BASE + buildUserContextBlock(userContext);
+}
 var AiService = /** @class */ (function () {
     function AiService(aiUsageRepository) {
         this.aiUsageRepository = aiUsageRepository;
@@ -65,9 +84,9 @@ var AiService = /** @class */ (function () {
             });
         });
     };
-    AiService.prototype.chat = function (userId, message) {
+    AiService.prototype.chat = function (userId, message, userContext) {
         return __awaiter(this, void 0, void 0, function () {
-            var used, text, newCount;
+            var used, systemPrompt, text, newCount;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0: return [4 /*yield*/, this.aiUsageRepository.getCount(userId)];
@@ -76,7 +95,8 @@ var AiService = /** @class */ (function () {
                         if (used >= FREE_QUESTIONS_LIMIT) {
                             throw new common_1.HttpException({ error: "NO_QUESTIONS_LEFT", remaining: 0 }, common_1.HttpStatus.TOO_MANY_REQUESTS);
                         }
-                        return [4 /*yield*/, this.callAnthropic(message, SYSTEM_PROMPT)];
+                        systemPrompt = buildSystemPrompt(userContext);
+                        return [4 /*yield*/, this.callAnthropic(message, systemPrompt)];
                     case 2:
                         text = _a.sent();
                         return [4 /*yield*/, this.aiUsageRepository.increment(userId)];
@@ -89,7 +109,7 @@ var AiService = /** @class */ (function () {
     };
     AiService.prototype.summarize = function (subjectTitle, opinions) {
         return __awaiter(this, void 0, void 0, function () {
-            var opinionTexts, userMessage, text;
+            var opinionTexts, userMessage, summarizeSystem, text;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
@@ -100,8 +120,9 @@ var AiService = /** @class */ (function () {
                             .slice(0, 10)
                             .map(function (op) { var _a, _b; return "- ".concat((_a = op.title) !== null && _a !== void 0 ? _a : "", ": ").concat((_b = op.description) !== null && _b !== void 0 ? _b : ""); })
                             .join("\n");
-                        userMessage = "Resum\u00ED en 3 l\u00EDneas qu\u00E9 dicen los alumnos sobre la materia \"".concat(subjectTitle, "\" bas\u00E1ndote en estas opiniones:\n").concat(opinionTexts, "\nS\u00E9 conciso y objetivo.");
-                        return [4 /*yield*/, this.callAnthropic(userMessage, SYSTEM_PROMPT)];
+                        userMessage = "Resum\u00ED en 3 l\u00EDneas qu\u00E9 dicen los alumnos sobre la materia \"".concat(subjectTitle, "\" bas\u00E1ndote en estas opiniones:\n").concat(opinionTexts, "\nS\u00E9 conciso y objetivo. No hace falta que repitas el nombre de la materia.");
+                        summarizeSystem = "Sos un asistente que sintetiza opiniones de alumnos de la UBA sobre materias. Tono neutral, conciso, en espa\u00F1ol rioplatense.";
+                        return [4 /*yield*/, this.callAnthropic(userMessage, summarizeSystem)];
                     case 1:
                         text = _a.sent();
                         return [2 /*return*/, { text: text }];

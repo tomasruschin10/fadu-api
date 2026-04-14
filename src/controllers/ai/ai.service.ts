@@ -5,30 +5,80 @@ import {
   InternalServerErrorException,
 } from "@nestjs/common";
 import { AiUsageRepository } from "../../modules/database/repositories/aiUsageRepository.service";
+import { AI_KNOWLEDGE_BASE } from "./ai-knowledge";
 
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = "claude-haiku-4-5-20251001";
 const FREE_QUESTIONS_LIMIT = 5;
 
-const SYSTEM_PROMPT = `Sos el asistente oficial de MuyFADU, la app de la Facultad de Arquitectura, Diseño y Urbanismo (FADU) de la UBA.
+export type UserContext = {
+  facultyName?: string;
+  careerName?: string;
+  completedSubjectsCount?: number;
+  totalSubjectsCount?: number;
+  averageGrade?: number | null;
+};
 
-SOBRE FADU:
-- Facultad de Arquitectura, Diseño y Urbanismo de la UBA
-- Web oficial: https://www.fadu.uba.ar
-- Carreras: Arquitectura, Diseño Gráfico, Diseño Industrial, Diseño de Indumentaria y Textil, Diseño de Imagen y Sonido
+const SYSTEM_BASE = `Sos el asistente de Muy App, una app para estudiantes de la UBA (Universidad de Buenos Aires).
 
-LINKS ÚTILES:
-- Inscripciones (SIU Guaraní): https://inscripciones.fadu.uba.ar
-- Buscar aulas: https://aulas.fadu.uba.ar/aulas.php
-- Campus virtual: https://campus.fadu.uba.ar
-- Calendarios 2026: https://www.fadu.uba.ar/calendarios-academicos-2026
-- Becas: https://www.fadu.uba.ar/becas-fadu
-- Títulos y certificaciones: https://www.fadu.uba.ar/titulos-y-certificaciones
+ROL Y TONO:
+- Hablás como un compañero de carrera que sabe todo: amigable, informal, directo. Tuteo argentino ("vos", "tenés", "che" cuando aplique).
+- Respuestas concretas y cortas. Evitá rodeos. Si la respuesta corta sirve, no agregues párrafos extra.
+- Si te preguntan algo que no sabés con certeza, decílo y derivá al sitio oficial de la facultad o al SIU Guaraní en vez de inventar.
+- No inventes correlativas, fechas ni cátedras que no estén en el conocimiento que tenés.
 
-INSTRUCCIONES:
-- Respondé siempre en español, de forma clara y amigable
-- Si no sabés algo, derivá al sitio oficial o al SIU Guaraní
-- No inventes información`;
+QUÉ PODÉS RESPONDER:
+- Estructura general de cada facultad y sus carreras de la UBA.
+- Cómo funcionan inscripciones, correlativas, cuatrimestres, finales.
+- Diferencias entre cátedras y tips de cursada.
+- Fechas aproximadas de calendario académico (cuando vienen del knowledge base).
+- Recomendaciones de uso de la app: ver promedio, marcar materias, consultar opiniones, ver material de estudio.
+
+LO QUE NO PODÉS HACER:
+- Inscribirte por el alumno ni hacer trámites por él. Sí podés explicarle cómo hacerlos.
+- Dar consejos médicos, legales o financieros profesionales.
+- Inventar profesores o programas si no los tenés en el knowledge base.
+
+USO DEL CONOCIMIENTO:
+- Tenés un knowledge base con info por facultad. Usalo como fuente principal.
+- Si el alumno te pasó su facultad/carrera/avance, personalizá la respuesta con esos datos.
+
+LINKS ÚTILES UBA:
+- SIU Guaraní (inscripciones generales): https://guarani.uba.ar
+- FADU: https://www.fadu.uba.ar
+- Derecho: https://www.derecho.uba.ar
+- Económicas: https://economicas.uba.ar
+- Ingeniería: https://www.fi.uba.ar
+- Medicina: https://www.fmed.uba.ar
+- Exactas: https://exactas.uba.ar
+- Filosofía y Letras: https://filo.uba.ar
+- Sociales: https://www.sociales.uba.ar
+- Psicología: https://www.psi.uba.ar
+- Farmacia y Bioquímica: https://www.ffyb.uba.ar`;
+
+function buildUserContextBlock(ctx?: UserContext): string {
+  if (!ctx) return "";
+  const lines: string[] = [];
+  if (ctx.facultyName) lines.push(`- Facultad: ${ctx.facultyName}`);
+  if (ctx.careerName) lines.push(`- Carrera: ${ctx.careerName}`);
+  if (
+    typeof ctx.completedSubjectsCount === "number" &&
+    typeof ctx.totalSubjectsCount === "number"
+  ) {
+    lines.push(
+      `- Avance: ${ctx.completedSubjectsCount} de ${ctx.totalSubjectsCount} materias aprobadas`,
+    );
+  }
+  if (typeof ctx.averageGrade === "number" && ctx.averageGrade > 0) {
+    lines.push(`- Promedio actual: ${ctx.averageGrade}`);
+  }
+  if (lines.length === 0) return "";
+  return `\n\nDATOS DEL ALUMNO QUE TE ESTÁ ESCRIBIENDO:\n${lines.join("\n")}\nUsá estos datos para personalizar la respuesta cuando aplique.`;
+}
+
+function buildSystemPrompt(userContext?: UserContext): string {
+  return `${SYSTEM_BASE}\n\nKNOWLEDGE BASE:\n${AI_KNOWLEDGE_BASE}${buildUserContextBlock(userContext)}`;
+}
 
 @Injectable()
 export class AiService {
@@ -39,7 +89,11 @@ export class AiService {
     return Math.max(0, FREE_QUESTIONS_LIMIT - used);
   }
 
-  async chat(userId: number, message: string): Promise<{ text: string; remaining: number }> {
+  async chat(
+    userId: number,
+    message: string,
+    userContext?: UserContext,
+  ): Promise<{ text: string; remaining: number }> {
     const used = await this.aiUsageRepository.getCount(userId);
     if (used >= FREE_QUESTIONS_LIMIT) {
       throw new HttpException(
@@ -48,7 +102,8 @@ export class AiService {
       );
     }
 
-    const text = await this.callAnthropic(message, SYSTEM_PROMPT);
+    const systemPrompt = buildSystemPrompt(userContext);
+    const text = await this.callAnthropic(message, systemPrompt);
 
     const newCount = await this.aiUsageRepository.increment(userId);
     return { text, remaining: Math.max(0, FREE_QUESTIONS_LIMIT - newCount) };
@@ -65,8 +120,11 @@ export class AiService {
       .slice(0, 10)
       .map((op) => `- ${op.title ?? ""}: ${op.description ?? ""}`)
       .join("\n");
-    const userMessage = `Resumí en 3 líneas qué dicen los alumnos sobre la materia "${subjectTitle}" basándote en estas opiniones:\n${opinionTexts}\nSé conciso y objetivo.`;
-    const text = await this.callAnthropic(userMessage, SYSTEM_PROMPT);
+    const userMessage = `Resumí en 3 líneas qué dicen los alumnos sobre la materia "${subjectTitle}" basándote en estas opiniones:\n${opinionTexts}\nSé conciso y objetivo. No hace falta que repitas el nombre de la materia.`;
+    // Para resúmenes usamos un prompt minimal sin todo el knowledge base —
+    // ahorra tokens y la KB no aporta nada al contexto del resumen.
+    const summarizeSystem = `Sos un asistente que sintetiza opiniones de alumnos de la UBA sobre materias. Tono neutral, conciso, en español rioplatense.`;
+    const text = await this.callAnthropic(userMessage, summarizeSystem);
     return { text };
   }
 

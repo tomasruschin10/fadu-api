@@ -69,7 +69,7 @@ var AiController = /** @class */ (function () {
     AiController.prototype.chat = function (req, body) {
         return __awaiter(this, void 0, void 0, function () {
             return __generator(this, function (_a) {
-                return [2 /*return*/, this.aiService.chat(req.user.userId, (body === null || body === void 0 ? void 0 : body.message) !== null && (body === null || body === void 0 ? void 0 : body.message) !== undefined ? body.message : "")];
+                return [2 /*return*/, this.aiService.chat(req.user.userId, (body === null || body === void 0 ? void 0 : body.message) !== null && (body === null || body === void 0 ? void 0 : body.message) !== undefined ? body.message : "", body === null || body === void 0 ? void 0 : body.userContext)];
             });
         });
     };

@@ -8,9 +8,12 @@ import {
 } from "@nestjs/common";
 import { ApiTags, ApiResponse } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
-import { AiService } from "./ai.service";
+import { AiService, UserContext } from "./ai.service";
 
-type ChatBody = { message: string };
+type ChatBody = {
+  message: string;
+  userContext?: UserContext;
+};
 type SummarizeBody = {
   subjectTitle: string;
   opinions: { title?: string; description?: string }[];
@@ -36,7 +39,11 @@ export class AiController {
     @Req() req: any,
     @Body() body: ChatBody,
   ): Promise<{ text: string; remaining: number }> {
-    return this.aiService.chat(req.user.userId, body?.message ?? "");
+    return this.aiService.chat(
+      req.user.userId,
+      body?.message ?? "",
+      body?.userContext,
+    );
   }
 
   @UseGuards(JwtAuthGuard)
