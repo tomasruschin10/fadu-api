@@ -49,6 +49,7 @@ import { Faculty } from 'src/models/faculty.entity';
 import { PaidBanner } from '@/models/paidBanner.entity';
 import { FacultyChangeRequest } from '@/models/faculty-change-request.entity';
 import { AcademicEvent } from 'src/models/academicEvent.entity';
+import { UserEvent } from 'src/models/userEvent.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
 import { OpinionUseful } from 'src/models/opinionUseful.entity';
@@ -297,6 +298,11 @@ export const databaseProviders = [
   {
     provide: 'ACADEMIC_EVENT_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(AcademicEvent),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'USER_EVENT_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(UserEvent),
     inject: ['DbConnectionToken'],
   },
   {
