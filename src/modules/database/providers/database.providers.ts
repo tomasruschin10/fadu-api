@@ -55,6 +55,8 @@ import { NotificationLog } from 'src/models/notificationLog.entity';
 import { InAppNotification } from 'src/models/inAppNotification.entity';
 import { JobOffer } from 'src/models/jobOffer.entity';
 import { AiUpgradeInterest } from 'src/models/aiUpgradeInterest.entity';
+import { AndroidWaitlist } from 'src/models/androidWaitlist.entity';
+import { BlogPost } from 'src/models/blogPost.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
 import { OpinionUseful } from 'src/models/opinionUseful.entity';
@@ -333,6 +335,16 @@ export const databaseProviders = [
   {
     provide: 'AI_UPGRADE_INTEREST_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(AiUpgradeInterest),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'ANDROID_WAITLIST_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(AndroidWaitlist),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'BLOG_POST_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(BlogPost),
     inject: ['DbConnectionToken'],
   },
   {

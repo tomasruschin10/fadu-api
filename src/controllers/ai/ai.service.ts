@@ -138,9 +138,91 @@ export class AiService {
     }
   }
 
+  async generateBlogArticle(
+    topic: string,
+    facultyName: string | null,
+    tone: "informativo" | "guía" | "opinión" = "informativo",
+  ): Promise<{
+    title: string;
+    slug: string;
+    excerpt: string;
+    content: string;
+    seo_title: string;
+    seo_description: string;
+  }> {
+    const systemPrompt = `Sos un redactor de Muy App, una app para estudiantes de la UBA (Universidad de Buenos Aires).
+Escribís artículos útiles, informativos y con tono cercano para estudiantes universitarios argentinos.
+Usás datos reales de la UBA y un tuteo argentino ("vos", "tenés").
+El artículo debe ser SEO-friendly, con título optimizado, meta description y contenido bien estructurado en markdown.
+
+FORMATO DE RESPUESTA:
+Respondé ÚNICAMENTE con un objeto JSON válido, sin texto adicional, sin bloque de código, con esta forma exacta:
+{
+  "title": "Título del artículo (máximo 70 caracteres, SEO-optimizado)",
+  "slug": "slug-url-amigable-del-titulo",
+  "excerpt": "Resumen corto del artículo (1-2 oraciones, máximo 180 caracteres)",
+  "content": "Contenido completo en markdown, entre 800 y 1500 palabras, con encabezados ##, listas, negritas donde aplique",
+  "seo_title": "Título SEO optimizado (máximo 60 caracteres)",
+  "seo_description": "Meta description (máximo 155 caracteres)"
+}
+
+REGLAS:
+- El contenido debe empezar con un párrafo introductorio antes del primer encabezado.
+- Usar al menos 3 secciones con encabezados ## y, donde aplique, sub-secciones ###.
+- Incluir una sección final con "Resumen" o "Próximos pasos".
+- Terminar el contenido con un CTA natural a descargar Muy App.
+- NO inventes correlativas, nombres de profesores ni fechas exactas si no las sabés con certeza.
+- Si el tema referencia una facultad que no conocés en profundidad, mantenete en lo general.`;
+
+    const userMessage = [
+      `Generá un artículo sobre el siguiente tema: "${topic}".`,
+      facultyName ? `Facultad de contexto: ${facultyName}.` : null,
+      `Tono: ${tone}.`,
+      `Respondé con el JSON exacto pedido arriba y nada más.`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const text = await this.callAnthropic(userMessage, systemPrompt, 4096);
+
+    // Extract JSON from the response — the model sometimes wraps it in
+    // a ```json fence even when instructed not to.
+    const jsonText = this.extractJson(text);
+    let parsed: any;
+    try {
+      parsed = JSON.parse(jsonText);
+    } catch (e) {
+      throw new InternalServerErrorException(
+        "AI response was not valid JSON",
+      );
+    }
+
+    return {
+      title: String(parsed?.title ?? "").slice(0, 255),
+      slug: String(parsed?.slug ?? "").slice(0, 255),
+      excerpt: String(parsed?.excerpt ?? "").slice(0, 500),
+      content: String(parsed?.content ?? ""),
+      seo_title: String(parsed?.seo_title ?? "").slice(0, 255),
+      seo_description: String(parsed?.seo_description ?? "").slice(0, 255),
+    };
+  }
+
+  private extractJson(text: string): string {
+    const trimmed = text.trim();
+    const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (fenced) return fenced[1].trim();
+    const firstBrace = trimmed.indexOf("{");
+    const lastBrace = trimmed.lastIndexOf("}");
+    if (firstBrace >= 0 && lastBrace > firstBrace) {
+      return trimmed.slice(firstBrace, lastBrace + 1);
+    }
+    return trimmed;
+  }
+
   private async callAnthropic(
     userMessage: string,
     systemPrompt: string,
+    maxTokens: number = 1024,
   ): Promise<string> {
     const apiKey = process.env.APP_ANTHROPIC_API_KEY;
     console.log(
@@ -162,7 +244,7 @@ export class AiService {
         },
         body: JSON.stringify({
           model: MODEL,
-          max_tokens: 1024,
+          max_tokens: maxTokens,
           system: systemPrompt,
           messages: [{ role: "user", content: userMessage }],
         }),
