@@ -48,6 +48,7 @@ import { AcademicEventModule } from "src/controllers/academicEvent/academicEvent
 import { UserEventModule } from "src/controllers/userEvent/userEvent.module";
 import { NotificationModule } from "src/controllers/notifications/notification.module";
 import { JobOffersModule } from "src/controllers/jobOffers/jobOffers.module";
+import { LinkModule } from "src/controllers/link/link.module";
 import { AiModule } from "src/controllers/ai/ai.module";
 
 export const controllers = [
@@ -101,5 +102,6 @@ export const controllers = [
   UserEventModule,
   NotificationModule,
   JobOffersModule,
+  LinkModule,
   AiModule,
 ];
