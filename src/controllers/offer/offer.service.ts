@@ -13,6 +13,9 @@ import { Offer } from "src/models/offer.entity";
 import { UserActionService } from "../userAction/userAction.service";
 import { WinstonLogger } from "@payk/nestjs-winston";
 import { UserInteractionRepository } from "@/modules/database/repositories/userInteraction.repository";
+import { NotificationService } from "../notifications/notification.service";
+
+const WORK_OFFER_CATEGORY_ID = 1;
 
 @Injectable()
 export class OfferService {
@@ -25,6 +28,7 @@ export class OfferService {
 
     private firestorageService: FirestorageService,
     private readonly userActionService: UserActionService,
+    private readonly notifications: NotificationService,
   ) {}
 
   private logInfo(method: string, message: string, data?: any) {
@@ -188,6 +192,10 @@ Context: ${contextInfo}
         offerTitle: finalOffer.title,
       });
 
+      // Fire-and-forget: in-app notification to users in the matching career
+      // when this is a job offer (category id = 1).
+      this.notifyJobOfferCreated(finalOffer).catch(() => undefined);
+
       return finalOffer;
     } catch (error) {
       this.logError("create", "Error during offer creation", error, {
@@ -197,6 +205,26 @@ Context: ${contextInfo}
       });
       throw error;
     }
+  }
+
+  private async notifyJobOfferCreated(offer: any) {
+    if (!offer) return;
+    if (offer.offer_category_id !== WORK_OFFER_CATEGORY_ID) return;
+    let userIds: number[] = [];
+    if (offer.career_id) {
+      userIds = await this.notifications.getUsersInCareer(offer.career_id);
+    } else if (offer.faculty_id) {
+      userIds = await this.notifications.getUsersInFaculty(offer.faculty_id);
+    }
+    if (userIds.length === 0) return;
+    await this.notifications.sendMany(
+      userIds,
+      "Nueva oferta laboral",
+      offer.title ?? "Nueva oportunidad disponible",
+      "job",
+      offer.id,
+      "in_app_only",
+    );
   }
 
   async getAll(

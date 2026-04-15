@@ -46,6 +46,7 @@ import { PaidBannerModule } from "@/controllers/paidBanner/paidBanner.module";
 import { FacultyChangeRequestModule } from "@/controllers/faculty-change-request/faculty-change-request.module";
 import { AcademicEventModule } from "src/controllers/academicEvent/academicEvent.module";
 import { UserEventModule } from "src/controllers/userEvent/userEvent.module";
+import { NotificationModule } from "src/controllers/notifications/notification.module";
 import { AiModule } from "src/controllers/ai/ai.module";
 
 export const controllers = [
@@ -97,5 +98,6 @@ export const controllers = [
   FacultyChangeRequestModule,
   AcademicEventModule,
   UserEventModule,
+  NotificationModule,
   AiModule,
 ];

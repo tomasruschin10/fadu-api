@@ -17,6 +17,7 @@ import { Opinion } from "src/models/opinion.entity";
 import { OpinionQueryParams } from "./interfaces/opinion.interfaces";
 import { classToPlain, instanceToPlain, plainToClass, plainToInstance } from "class-transformer";
 import { OpinionDto } from "./dto/OpinionDto.dto";
+import { NotificationService } from "../notifications/notification.service";
 
 const VALID_REPORT_REASONS = new Set([
   "spam",
@@ -36,6 +37,7 @@ export class OpinionService {
     private readonly UserActionService: UserActionService,
     private readonly opinionReportRepository: OpinionReportRepository,
     private readonly opinionUsefulRepository: OpinionUsefulRepository,
+    private readonly notifications: NotificationService,
   ) {}
 
   async toggleUseful(opinionId: number, userId: number) {
@@ -102,7 +104,28 @@ export class OpinionService {
     await this.UserActionService.checkAndCreateAction("ADD_OPINION", opinion.student_id)
     await this.UserActionService.checkAndCreateAction("ACHIEVE_10_OPINIONS", opinion.student_id);
 
+    // Fire-and-forget in-app notifications to peers cursando this subject.
+    this.notifyOpinionCreated(opinion, user_id).catch(() => undefined);
+
     return opinion;
+  }
+
+  private async notifyOpinionCreated(opinion: any, authorId: number) {
+    const subjectId = opinion?.subject_id;
+    if (!subjectId) return;
+    const userIds = (
+      await this.notifications.getUsersInProgressForSubject(subjectId)
+    ).filter((id) => id !== authorId);
+    if (userIds.length === 0) return;
+    const subjectName = opinion?.subject?.name ?? "una materia que cursás";
+    await this.notifications.sendMany(
+      userIds,
+      "Nueva opinión",
+      `Alguien dejó una opinión en ${subjectName}`,
+      "opinion",
+      opinion.id,
+      "in_app_only",
+    );
   }
 
   async createActivity(opinion: any, user_id: any) {

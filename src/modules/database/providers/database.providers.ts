@@ -50,6 +50,9 @@ import { PaidBanner } from '@/models/paidBanner.entity';
 import { FacultyChangeRequest } from '@/models/faculty-change-request.entity';
 import { AcademicEvent } from 'src/models/academicEvent.entity';
 import { UserEvent } from 'src/models/userEvent.entity';
+import { WeeklyPushLog } from 'src/models/weeklyPushLog.entity';
+import { NotificationLog } from 'src/models/notificationLog.entity';
+import { InAppNotification } from 'src/models/inAppNotification.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
 import { OpinionUseful } from 'src/models/opinionUseful.entity';
@@ -303,6 +306,21 @@ export const databaseProviders = [
   {
     provide: 'USER_EVENT_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(UserEvent),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'WEEKLY_PUSH_LOG_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(WeeklyPushLog),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'NOTIFICATION_LOG_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(NotificationLog),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'IN_APP_NOTIFICATION_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(InAppNotification),
     inject: ['DbConnectionToken'],
   },
   {

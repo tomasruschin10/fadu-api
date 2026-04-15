@@ -49,6 +49,9 @@ import { PaidBannerRepository } from '@/modules/database/repositories/paidBanner
 import { FacultyChangeRequestRepository } from '@/modules/database/repositories/facultyChangeRequest.repository';
 import { AcademicEventRepository } from 'src/modules/database/repositories/academicEventRepository.service';
 import { UserEventRepository } from 'src/modules/database/repositories/userEventRepository.service';
+import { WeeklyPushLogRepository } from 'src/modules/database/repositories/weeklyPushLogRepository.service';
+import { NotificationLogRepository } from 'src/modules/database/repositories/notificationLogRepository.service';
+import { InAppNotificationRepository } from 'src/modules/database/repositories/inAppNotificationRepository.service';
 import { AiUsageRepository } from 'src/modules/database/repositories/aiUsageRepository.service';
 import { OpinionReportRepository } from 'src/modules/database/repositories/opinionReportRepository.service';
 import { OpinionUsefulRepository } from 'src/modules/database/repositories/opinionUsefulRepository.service';
@@ -103,6 +106,9 @@ export const repositories = [
     FacultyChangeRequestRepository,
     AcademicEventRepository,
     UserEventRepository,
+    WeeklyPushLogRepository,
+    NotificationLogRepository,
+    InAppNotificationRepository,
     AiUsageRepository,
     OpinionReportRepository,
     OpinionUsefulRepository,
