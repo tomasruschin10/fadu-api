@@ -106,6 +106,8 @@ export class SubjectCategoryService {
               score: userSub.score,
               finish: userSub.finish,
               extra_score: userSub.extra_score,
+              status: userSub.status,
+              chair: userSub.chair,
             };
             if (subject.userSubject.score) {
               points += subject.userSubject.score;
