@@ -58,6 +58,37 @@ export class JobOffersController {
     return { data, total, page: filter.page, per_page: filter.perPage };
   }
 
+  /**
+   * Public web variant of GET /job-offers. No JWT guard — used by the
+   * Astro SSR pages on muyapp.com to render the public offers feed.
+   * Same underlying query as the authenticated list, but accepts
+   * offset/limit instead of page/per_page.
+   */
+  @Get("web")
+  @ApiQuery({ name: "faculty_id", required: false })
+  @ApiQuery({ name: "limit", required: false })
+  @ApiQuery({ name: "offset", required: false })
+  async listWeb(
+    @Query("faculty_id") facultyId?: string,
+    @Query("limit") limit?: string,
+    @Query("offset") offset?: string,
+  ) {
+    const parsedLimit = limit ? parseInt(limit, 10) : 20;
+    const parsedOffset = offset ? parseInt(offset, 10) : 0;
+    const { data, total } = await this.repo.list({
+      facultyId: facultyId ? parseInt(facultyId, 10) : undefined,
+      active: true,
+      limit: Number.isFinite(parsedLimit) ? parsedLimit : 20,
+      offset: Number.isFinite(parsedOffset) ? parsedOffset : 0,
+    });
+    return {
+      data,
+      total,
+      limit: Number.isFinite(parsedLimit) ? parsedLimit : 20,
+      offset: Number.isFinite(parsedOffset) ? parsedOffset : 0,
+    };
+  }
+
   @UseGuards(JwtAuthGuard)
   @Get(":id")
   async detail(@Param("id", ParseIntPipe) id: number) {

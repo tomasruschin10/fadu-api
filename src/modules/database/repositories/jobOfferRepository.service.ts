@@ -8,6 +8,10 @@ export type JobOfferListFilter = {
   active?: boolean;
   page?: number;
   perPage?: number;
+  /** Raw offset in rows. Takes precedence over `page` when provided. */
+  offset?: number;
+  /** Raw limit in rows. Takes precedence over `perPage` when provided. */
+  limit?: number;
 };
 
 @Injectable()
@@ -20,13 +24,24 @@ export class JobOfferRepository {
   async list(
     filter: JobOfferListFilter,
   ): Promise<{ data: JobOffer[]; total: number }> {
-    const page = Math.max(1, filter.page ?? 1);
-    const perPage = Math.min(100, Math.max(1, filter.perPage ?? 20));
+    const useRaw =
+      typeof filter.offset === "number" || typeof filter.limit === "number";
+    let skip: number;
+    let take: number;
+    if (useRaw) {
+      skip = Math.max(0, filter.offset ?? 0);
+      take = Math.min(100, Math.max(1, filter.limit ?? 20));
+    } else {
+      const page = Math.max(1, filter.page ?? 1);
+      const perPage = Math.min(100, Math.max(1, filter.perPage ?? 20));
+      skip = (page - 1) * perPage;
+      take = perPage;
+    }
     const qb = this.repo
       .createQueryBuilder("jo")
       .orderBy("jo.created_at", "DESC")
-      .skip((page - 1) * perPage)
-      .take(perPage);
+      .skip(skip)
+      .take(take);
 
     if (typeof filter.active === "boolean") {
       qb.andWhere("jo.is_active = :active", { active: filter.active ? 1 : 0 });
