@@ -138,6 +138,67 @@ export class AiService {
     }
   }
 
+  /**
+   * Rewrite a scraped news item in a close, student-friendly tone.
+   * Returns a JSON payload with { title, slug, summary, content (HTML simple) }.
+   * Used by the UBA scraper cron.
+   */
+  async generateBlogFromNews(source: {
+    originalTitle: string;
+    originalText: string;
+    sourceUrl: string;
+  }): Promise<{
+    title: string;
+    slug: string;
+    summary: string;
+    content: string;
+  }> {
+    const systemPrompt = `Sos un redactor de Muy App, una app para estudiantes de la UBA.
+Tu tarea: tomar una noticia oficial de la UBA y reescribirla en tono cercano,
+informal y directo para estudiantes universitarios argentinos. Tuteo rioplatense
+("vos", "tenés"). Concreto, sin paja, útil.
+
+NO inventes datos. Si la fuente no dice algo, no lo digas.
+
+FORMATO DE RESPUESTA:
+Respondé ÚNICAMENTE con un objeto JSON válido — sin texto adicional, sin
+bloque de código, con esta forma exacta:
+{
+  "title": "Título corto y claro (máximo 80 caracteres)",
+  "slug": "slug-url-amigable-del-titulo",
+  "summary": "Resumen de 1-2 oraciones (máximo 220 caracteres)",
+  "content": "HTML simple del artículo reescrito: <p>, <ul>, <li>, <strong>, <a href>. Sin <html>, <body>, <style>, <script>. Entre 250 y 600 palabras."
+}`;
+
+    const userMessage = [
+      "Noticia original de uba.ar:",
+      `Título: ${source.originalTitle}`,
+      `URL fuente: ${source.sourceUrl}`,
+      "Contenido:",
+      source.originalText.slice(0, 6000),
+      "",
+      "Reescribila como pide el prompt y devolvé sólo el JSON.",
+    ].join("\n");
+
+    const text = await this.callAnthropic(userMessage, systemPrompt, 3000);
+    const jsonText = this.extractJson(text);
+    let parsed: any;
+    try {
+      parsed = JSON.parse(jsonText);
+    } catch {
+      throw new InternalServerErrorException(
+        "AI response (news rewrite) was not valid JSON",
+      );
+    }
+
+    return {
+      title: String(parsed?.title ?? "").slice(0, 255),
+      slug: String(parsed?.slug ?? "").slice(0, 255),
+      summary: String(parsed?.summary ?? "").slice(0, 500),
+      content: String(parsed?.content ?? ""),
+    };
+  }
+
   async generateBlogArticle(
     topic: string,
     facultyName: string | null,

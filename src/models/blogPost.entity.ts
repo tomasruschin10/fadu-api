@@ -32,6 +32,9 @@ export class BlogPost {
   @Column({ type: "varchar", length: 500, nullable: true })
   cover_image_url: string | null;
 
+  @Column({ type: "varchar", length: 500, nullable: true })
+  source_url: string | null;
+
   @Column({ type: "int", nullable: true })
   faculty_id: number | null;
 

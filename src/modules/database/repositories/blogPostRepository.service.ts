@@ -48,6 +48,10 @@ export class BlogPostRepository {
     return this.repo.findOne({ where: { id } });
   }
 
+  async getBySourceUrl(sourceUrl: string): Promise<BlogPost | null> {
+    return this.repo.findOne({ where: { source_url: sourceUrl } });
+  }
+
   async create(data: Partial<BlogPost>): Promise<BlogPost> {
     const entity = this.repo.create(data);
     return this.repo.save(entity);

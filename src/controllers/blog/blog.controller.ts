@@ -36,6 +36,9 @@ export class BlogController {
   ) {}
 
   // -------- Public read endpoints --------
+  // NOTE: route order matters. Static segments (posts, generate-ai) must be
+  // declared BEFORE the parameterized @Get(":slug") alias, otherwise Nest
+  // would match "posts" as a slug value.
 
   @Get("posts")
   @ApiQuery({ name: "status", required: false })
@@ -48,37 +51,12 @@ export class BlogController {
     @Query("limit") limit?: string,
     @Query("offset") offset?: string,
   ) {
-    const parsedLimit = limit ? parseInt(limit, 10) : 10;
-    const parsedOffset = offset ? parseInt(offset, 10) : 0;
-    const parsedFaculty = facultyId ? parseInt(facultyId, 10) : undefined;
-    const resolvedStatus =
-      status === "draft" || status === "published"
-        ? (status as "draft" | "published")
-        : "published";
-
-    const { data, total } = await this.service.listPublic({
-      status: resolvedStatus,
-      facultyId: parsedFaculty,
-      limit: Number.isFinite(parsedLimit) ? parsedLimit : 10,
-      offset: Number.isFinite(parsedOffset) ? parsedOffset : 0,
-    });
-    return {
-      data,
-      total,
-      limit: parsedLimit,
-      offset: parsedOffset,
-    };
+    return this.runList(status, facultyId, limit, offset);
   }
 
   @Get("posts/:slug")
-  async bySlug(@Param("slug") slug: string) {
-    const post = await this.service.getBySlug(slug);
-    const related = await this.service.listRelated(
-      post.faculty_id,
-      post.id,
-      3,
-    );
-    return { post, related };
+  async bySlugLegacy(@Param("slug") slug: string) {
+    return this.runBySlug(slug);
   }
 
   // -------- Admin mutations --------
@@ -102,6 +80,70 @@ export class BlogController {
   @Delete("posts/:id")
   async remove(@Param("id", ParseIntPipe) id: number) {
     return this.service.remove(id);
+  }
+
+  // -------- Public read endpoints (new, canonical paths) --------
+  // Registered LAST so the literal segments above ("posts", "generate-ai")
+  // win on routes like /blog/posts — otherwise @Get(":slug") would capture
+  // the literal "posts" as a slug value.
+
+  @Get()
+  @ApiQuery({ name: "status", required: false })
+  @ApiQuery({ name: "faculty_id", required: false })
+  @ApiQuery({ name: "limit", required: false })
+  @ApiQuery({ name: "offset", required: false })
+  async listRoot(
+    @Query("status") status?: string,
+    @Query("faculty_id") facultyId?: string,
+    @Query("limit") limit?: string,
+    @Query("offset") offset?: string,
+  ) {
+    return this.runList(status, facultyId, limit, offset);
+  }
+
+  @Get(":slug")
+  async bySlug(@Param("slug") slug: string) {
+    return this.runBySlug(slug);
+  }
+
+  // -------- Shared handlers ----------------------------------------------
+
+  private async runList(
+    status?: string,
+    facultyId?: string,
+    limit?: string,
+    offset?: string,
+  ) {
+    const parsedLimit = limit ? parseInt(limit, 10) : 10;
+    const parsedOffset = offset ? parseInt(offset, 10) : 0;
+    const parsedFaculty = facultyId ? parseInt(facultyId, 10) : undefined;
+    const resolvedStatus =
+      status === "draft" || status === "published"
+        ? (status as "draft" | "published")
+        : "published";
+
+    const { data, total } = await this.service.listPublic({
+      status: resolvedStatus,
+      facultyId: parsedFaculty,
+      limit: Number.isFinite(parsedLimit) ? parsedLimit : 10,
+      offset: Number.isFinite(parsedOffset) ? parsedOffset : 0,
+    });
+    return {
+      data,
+      total,
+      limit: parsedLimit,
+      offset: parsedOffset,
+    };
+  }
+
+  private async runBySlug(slug: string) {
+    const post = await this.service.getBySlug(slug);
+    const related = await this.service.listRelated(
+      post.faculty_id,
+      post.id,
+      3,
+    );
+    return { post, related };
   }
 
   // -------- AI generation --------
