@@ -52,6 +52,7 @@ import { UserEventRepository } from 'src/modules/database/repositories/userEvent
 import { WeeklyPushLogRepository } from 'src/modules/database/repositories/weeklyPushLogRepository.service';
 import { NotificationLogRepository } from 'src/modules/database/repositories/notificationLogRepository.service';
 import { InAppNotificationRepository } from 'src/modules/database/repositories/inAppNotificationRepository.service';
+import { JobOfferRepository } from 'src/modules/database/repositories/jobOfferRepository.service';
 import { AiUsageRepository } from 'src/modules/database/repositories/aiUsageRepository.service';
 import { OpinionReportRepository } from 'src/modules/database/repositories/opinionReportRepository.service';
 import { OpinionUsefulRepository } from 'src/modules/database/repositories/opinionUsefulRepository.service';
@@ -109,6 +110,7 @@ export const repositories = [
     WeeklyPushLogRepository,
     NotificationLogRepository,
     InAppNotificationRepository,
+    JobOfferRepository,
     AiUsageRepository,
     OpinionReportRepository,
     OpinionUsefulRepository,

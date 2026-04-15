@@ -53,6 +53,7 @@ import { UserEvent } from 'src/models/userEvent.entity';
 import { WeeklyPushLog } from 'src/models/weeklyPushLog.entity';
 import { NotificationLog } from 'src/models/notificationLog.entity';
 import { InAppNotification } from 'src/models/inAppNotification.entity';
+import { JobOffer } from 'src/models/jobOffer.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
 import { OpinionUseful } from 'src/models/opinionUseful.entity';
@@ -321,6 +322,11 @@ export const databaseProviders = [
   {
     provide: 'IN_APP_NOTIFICATION_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(InAppNotification),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'JOB_OFFER_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(JobOffer),
     inject: ['DbConnectionToken'],
   },
   {

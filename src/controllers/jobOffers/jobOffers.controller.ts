@@ -1,0 +1,106 @@
+import {
+  Body,
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
+import { ApiTags, ApiQuery } from "@nestjs/swagger";
+
+import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+import { JobOfferRepository } from "src/modules/database/repositories/jobOfferRepository.service";
+import { JobOfferSource } from "src/models/jobOffer.entity";
+import {
+  CreateManualJobOfferDto,
+  UpdateJobOfferDto,
+} from "./dto/JobOfferDto.dto";
+import { JobScraperService } from "./job-scraper.service";
+
+@ApiTags("JobOffers")
+@Controller("job-offers")
+export class JobOffersController {
+  constructor(
+    private readonly repo: JobOfferRepository,
+    private readonly scraper: JobScraperService,
+  ) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Get()
+  @ApiQuery({ name: "faculty_id", required: false })
+  @ApiQuery({ name: "source", required: false })
+  @ApiQuery({ name: "active", required: false })
+  @ApiQuery({ name: "page", required: false })
+  @ApiQuery({ name: "per_page", required: false })
+  async list(
+    @Query("faculty_id") facultyId?: string,
+    @Query("source") source?: string,
+    @Query("active") active?: string,
+    @Query("page") page?: string,
+    @Query("per_page") perPage?: string,
+  ) {
+    const filter: any = {
+      facultyId: facultyId ? parseInt(facultyId, 10) : undefined,
+      source: source as JobOfferSource | undefined,
+      page: page ? parseInt(page, 10) : 1,
+      perPage: perPage ? parseInt(perPage, 10) : 20,
+    };
+    if (typeof active === "string") {
+      filter.active = active === "true" || active === "1";
+    } else {
+      filter.active = true;
+    }
+    const { data, total } = await this.repo.list(filter);
+    return { data, total, page: filter.page, per_page: filter.perPage };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get(":id")
+  async detail(@Param("id", ParseIntPipe) id: number) {
+    const offer = await this.repo.getById(id);
+    if (!offer) throw new NotFoundException("offer not found");
+    return offer;
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post()
+  async createManual(@Body() body: CreateManualJobOfferDto) {
+    return this.repo.create({
+      title: body.title,
+      company: body.company ?? null,
+      location: body.location ?? null,
+      description: body.description ?? null,
+      url: body.url,
+      source: "manual",
+      source_id: `manual-${Date.now()}`,
+      faculty_ids: body.faculty_ids,
+      career_ids: body.career_ids ?? null,
+      is_active: 1,
+    });
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Put(":id")
+  async update(
+    @Param("id", ParseIntPipe) id: number,
+    @Body() body: UpdateJobOfferDto,
+  ) {
+    const patch: any = { ...body };
+    if (typeof patch.is_active === "boolean") {
+      patch.is_active = patch.is_active ? 1 : 0;
+    }
+    const updated = await this.repo.update(id, patch);
+    if (!updated) throw new NotFoundException("offer not found");
+    return updated;
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post("scrape/run")
+  async forceScrape() {
+    return this.scraper.runOnce("manual");
+  }
+}
