@@ -9,6 +9,7 @@ import {
 import { ApiTags, ApiResponse } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { AiService, UserContext } from "./ai.service";
+import { AiUpgradeInterestRepository } from "src/modules/database/repositories/aiUpgradeInterestRepository.service";
 
 type ChatBody = {
   message: string;
@@ -22,7 +23,28 @@ type SummarizeBody = {
 @ApiTags("AI")
 @Controller("ai")
 export class AiController {
-  constructor(private readonly aiService: AiService) {}
+  constructor(
+    private readonly aiService: AiService,
+    private readonly upgradeInterestRepo: AiUpgradeInterestRepository,
+  ) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Post("upgrade-interest")
+  @ApiResponse({ status: 201, description: "Register interest in AI premium" })
+  async registerUpgradeInterest(@Req() req: any) {
+    const userId = req.user?.userId ?? req.user?.id;
+    const result = await this.upgradeInterestRepo.register(userId);
+    return { statusCode: 200, ...result };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get("upgrade-interest/count")
+  @ApiResponse({ status: 200, description: "Count of distinct users interested" })
+  async upgradeInterestCount() {
+    const total = await this.upgradeInterestRepo.totalCount();
+    const distinct = await this.upgradeInterestRepo.distinctUserCount();
+    return { total, distinct };
+  }
 
   @UseGuards(JwtAuthGuard)
   @Get("quota")

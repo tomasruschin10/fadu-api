@@ -53,6 +53,7 @@ import { WeeklyPushLogRepository } from 'src/modules/database/repositories/weekl
 import { NotificationLogRepository } from 'src/modules/database/repositories/notificationLogRepository.service';
 import { InAppNotificationRepository } from 'src/modules/database/repositories/inAppNotificationRepository.service';
 import { JobOfferRepository } from 'src/modules/database/repositories/jobOfferRepository.service';
+import { AiUpgradeInterestRepository } from 'src/modules/database/repositories/aiUpgradeInterestRepository.service';
 import { AiUsageRepository } from 'src/modules/database/repositories/aiUsageRepository.service';
 import { OpinionReportRepository } from 'src/modules/database/repositories/opinionReportRepository.service';
 import { OpinionUsefulRepository } from 'src/modules/database/repositories/opinionUsefulRepository.service';
@@ -111,6 +112,7 @@ export const repositories = [
     NotificationLogRepository,
     InAppNotificationRepository,
     JobOfferRepository,
+    AiUpgradeInterestRepository,
     AiUsageRepository,
     OpinionReportRepository,
     OpinionUsefulRepository,
