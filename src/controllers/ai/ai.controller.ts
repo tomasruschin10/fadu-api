@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
+  Param,
   Post,
   Req,
   UseGuards,
@@ -68,18 +70,59 @@ export class AiController {
     );
   }
 
+  // ---- Async summarize (avoids 504 gateway timeout) ----
+
+  private summaryCache = new Map<
+    string,
+    { status: "pending" | "done" | "error"; text: string; ts: number }
+  >();
+
   @UseGuards(JwtAuthGuard)
   @Post("summarize")
-  @ApiResponse({ status: 201, description: "AI summary of opinions" })
+  @HttpCode(202)
+  @ApiResponse({ status: 202, description: "Summary job accepted" })
   async summarize(
     @Body() body: SummarizeBody,
-  ): Promise<{ text: string }> {
-    console.log(
-      `[ai] /ai/summarize body keys: ${Object.keys(body || {}).join(",")}, opinions length: ${Array.isArray(body?.opinions) ? body.opinions.length : "not array"}`,
-    );
-    return this.aiService.summarize(
-      body?.subjectTitle ?? "",
-      body?.opinions ?? [],
-    );
+  ): Promise<{ jobId: string; status: string }> {
+    const jobId = `sum-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    this.summaryCache.set(jobId, { status: "pending", text: "", ts: Date.now() });
+
+    // Fire-and-forget — runs after the 202 response is sent.
+    this.aiService
+      .summarize(body?.subjectTitle ?? "", body?.opinions ?? [])
+      .then((result) => {
+        this.summaryCache.set(jobId, {
+          status: "done",
+          text: result.text ?? "",
+          ts: Date.now(),
+        });
+      })
+      .catch((e) => {
+        console.error(`[ai] summarize job ${jobId} failed:`, e?.message);
+        this.summaryCache.set(jobId, {
+          status: "error",
+          text: "",
+          ts: Date.now(),
+        });
+      });
+
+    // Cleanup entries older than 10 minutes.
+    const cutoff = Date.now() - 10 * 60 * 1000;
+    for (const [k, v] of this.summaryCache) {
+      if (v.ts < cutoff) this.summaryCache.delete(k);
+    }
+
+    return { jobId, status: "pending" };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get("summarize/:jobId")
+  @ApiResponse({ status: 200, description: "Summary job result" })
+  async summarizeResult(
+    @Param("jobId") jobId: string,
+  ): Promise<{ status: string; text: string }> {
+    const entry = this.summaryCache.get(jobId);
+    if (!entry) return { status: "not_found", text: "" };
+    return { status: entry.status, text: entry.text };
   }
 }
