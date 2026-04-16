@@ -10,6 +10,7 @@ import { NotificationService } from "../notifications/notification.service";
 import { GoogleJobsScraper } from "./scrapers/google-jobs.scraper";
 import { LinkedInScraper } from "./scrapers/linkedin.scraper";
 import { ZonaJobsScraper } from "./scrapers/zonajobs.scraper";
+import { ComputrabajoScraper } from "./scrapers/computrabajo.scraper";
 import { JobScraper, ScrapedOffer } from "./scrapers/types";
 
 const FACULTY_KEYWORDS: Record<number, string[]> = {
@@ -56,6 +57,32 @@ const FACULTY_KEYWORDS: Record<number, string[]> = {
 const ALLOWED_LOCATION_RX =
   /buenos aires|caba|gba|capital federal|argentina|remoto|remote/i;
 
+// Generic searches for the weekly student-job scraper.
+const GENERIC_KEYWORDS = [
+  "pasantía estudiante universitario",
+  "pasantía UBA",
+  "trabajo part-time estudiante",
+  "junior estudiante universitario Argentina",
+];
+
+// Faculty tagging rules: if the offer TITLE contains one of the
+// keywords, tag it with that faculty_id. Real DB IDs:
+// 1=FADU, 2=Derecho, 3=Ingeniería, 6=Ciencias Económicas
+const FACULTY_TAG_RULES: { facultyId: number; rx: RegExp }[] = [
+  { facultyId: 1, rx: /diseño\s*gráfico|diseño\s*industrial|arquitectura/i },
+  { facultyId: 3, rx: /sistemas|software|desarrollador|programador/i },
+  { facultyId: 6, rx: /contador|economista|finanzas/i },
+  { facultyId: 2, rx: /abogado|estudio\s*jurídico/i },
+];
+
+function detectFaculties(title: string): number[] {
+  const ids: number[] = [];
+  for (const rule of FACULTY_TAG_RULES) {
+    if (rule.rx.test(title)) ids.push(rule.facultyId);
+  }
+  return ids;
+}
+
 function sleep(ms: number) {
   return new Promise((res) => setTimeout(res, ms));
 }
@@ -65,6 +92,8 @@ export class JobScraperService {
   private readonly logger = new Logger(JobScraperService.name);
   private readonly scrapers: JobScraper[];
   private running = false;
+
+  private readonly genericScrapers: JobScraper[];
 
   constructor(
     private readonly jobOfferRepo: JobOfferRepository,
@@ -77,12 +106,102 @@ export class JobScraperService {
       new LinkedInScraper(),
       new ZonaJobsScraper(),
     ];
+    this.genericScrapers = [
+      new ZonaJobsScraper(),
+      new ComputrabajoScraper(),
+    ];
   }
 
-  /** 09:00 UTC = 06:00 America/Argentina/Buenos_Aires */
+  /** 09:00 UTC = 06:00 America/Argentina/Buenos_Aires — daily faculty run */
   @Cron("0 9 * * *")
   async dailyRun() {
     await this.runOnce("cron");
+  }
+
+  /** Fridays 11:00 UTC = 08:00 AR — weekly generic student-job scraper */
+  @Cron("0 11 * * 5")
+  async weeklyGenericRun() {
+    await this.runGeneric("cron");
+  }
+
+  /**
+   * Generic scraper: searches broad student keywords on ZonaJobs +
+   * Computrabajo, tags by faculty based on title keywords, dedupes
+   * by URL, cap 20 inserts per run.
+   */
+  async runGeneric(trigger: "cron" | "manual"): Promise<{
+    found: number;
+    inserted: number;
+    skipped: number;
+  }> {
+    if (this.running) {
+      this.logger.warn(`scraper already running, ignoring generic ${trigger}`);
+      return { found: 0, inserted: 0, skipped: 0 };
+    }
+    this.running = true;
+    this.logger.log(`generic scraper start (trigger=${trigger})`);
+    let found = 0;
+    let inserted = 0;
+    let skipped = 0;
+    const MAX_INSERTS = 20;
+
+    try {
+      for (const kw of GENERIC_KEYWORDS) {
+        if (inserted >= MAX_INSERTS) break;
+        for (const scraper of this.genericScrapers) {
+          if (inserted >= MAX_INSERTS) break;
+          await sleep(1500);
+          let scraped: ScrapedOffer[] = [];
+          try {
+            scraped = await scraper.search(kw);
+          } catch (e) {
+            this.logger.warn(
+              `${scraper.source} threw for "${kw}": ${(e as Error).message}`,
+            );
+            continue;
+          }
+          found += scraped.length;
+
+          for (const s of scraped) {
+            if (inserted >= MAX_INSERTS) break;
+            if (!this.passesLocationFilter(s.location)) {
+              skipped++;
+              continue;
+            }
+            try {
+              const facultyIds = detectFaculties(s.title);
+              const res = await this.jobOfferRepo.upsertBySource(
+                s.source,
+                s.source_id,
+                {
+                  title: s.title,
+                  company: s.company,
+                  location: s.location,
+                  description: s.description,
+                  url: s.url,
+                  faculty_ids: facultyIds.length > 0 ? facultyIds : null,
+                  career_ids: null,
+                  is_active: 1,
+                },
+              );
+              if (res.inserted) inserted++;
+              else skipped++;
+            } catch (e) {
+              this.logger.warn(
+                `upsert failed (${s.source}/${s.source_id}): ${(e as Error).message}`,
+              );
+            }
+          }
+        }
+      }
+
+      this.logger.log(
+        `generic scraper done. found=${found} inserted=${inserted} skipped=${skipped}`,
+      );
+      return { found, inserted, skipped };
+    } finally {
+      this.running = false;
+    }
   }
 
   /**

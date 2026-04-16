@@ -134,4 +134,10 @@ export class JobOffersController {
   async forceScrape() {
     return this.scraper.runOnce("manual");
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Post("scrape/run-generic")
+  async forceGenericScrape() {
+    return this.scraper.runGeneric("manual");
+  }
 }
