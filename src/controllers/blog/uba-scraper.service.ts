@@ -10,7 +10,12 @@ const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 " +
   "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
-const NEWS_INDEX = "https://uba.ar/contenidos/noticias";
+// The real UBA news pages. /contenidos/noticias doesn't exist; the
+// actual listings are at /ubanoticias/home and on the main homepage.
+const NEWS_SOURCES = [
+  "https://www.uba.ar/ubanoticias/home",
+  "https://www.uba.ar/",
+];
 
 type ScrapedItem = {
   sourceUrl: string;
@@ -75,7 +80,7 @@ export class UbaScraperService {
     try {
       const items = await this.fetchNewsIndex();
       found = items.length;
-      this.logger.log(`scraped ${found} items from ${NEWS_INDEX}`);
+      this.logger.log(`scraped ${found} items from uba.ar`);
 
       for (const item of items) {
         try {
@@ -152,64 +157,82 @@ export class UbaScraperService {
   // ---- scraping internals ------------------------------------------------
 
   private async fetchNewsIndex(): Promise<ScrapedItem[]> {
-    try {
-      const { data, status } = await axios.get<string>(NEWS_INDEX, {
-        headers: {
-          "User-Agent": UA,
-          Accept: "text/html",
-          "Accept-Language": "es-AR,es;q=0.9",
-        },
-        timeout: 12_000,
-        validateStatus: () => true,
-      });
-      if (status !== 200 || typeof data !== "string") {
-        this.logger.warn(`uba news index status=${status}`);
-        return [];
-      }
+    const allItems: ScrapedItem[] = [];
+    const seen = new Set<string>();
 
-      const $ = cheerio.load(data);
-      const items: ScrapedItem[] = [];
-      const seen = new Set<string>();
-
-      // Try a few likely selectors. Site structure may evolve — be forgiving.
-      const candidates = $(
-        "article a, .views-row a, .news-item a, .noticia a, a.noticia",
-      );
-      candidates.each((_, el) => {
-        const href = $(el).attr("href") || "";
-        if (!href) return;
-
-        const full = this.absoluteUrl(href);
-        if (!full) return;
-        if (!full.includes("uba.ar")) return;
-        // Skip the index page itself and non-article links.
-        if (full === NEWS_INDEX) return;
-        if (seen.has(full)) return;
-
-        const title =
-          $(el).attr("title") ||
-          $(el).find("h1,h2,h3,h4").first().text().trim() ||
-          $(el).text().trim();
-        if (!title || title.length < 8) return;
-
-        const img =
-          $(el).find("img").attr("src") ||
-          $(el).closest("article,.views-row,.noticia").find("img").attr("src") ||
-          null;
-
-        seen.add(full);
-        items.push({
-          sourceUrl: full,
-          title: title.slice(0, 240),
-          imageUrl: img ? this.absoluteUrl(img) : null,
+    for (const sourceUrl of NEWS_SOURCES) {
+      try {
+        const { data, status } = await axios.get<string>(sourceUrl, {
+          headers: {
+            "User-Agent": UA,
+            Accept: "text/html",
+            "Accept-Language": "es-AR,es;q=0.9",
+          },
+          timeout: 15_000,
+          validateStatus: () => true,
         });
-      });
+        if (status !== 200 || typeof data !== "string") {
+          this.logger.warn(`uba news source ${sourceUrl} status=${status}`);
+          continue;
+        }
 
-      return items.slice(0, 10);
-    } catch (e) {
-      this.logger.warn(`uba news index fetch failed: ${(e as Error).message}`);
-      return [];
+        const $ = cheerio.load(data);
+
+        // UBA news links follow the pattern /ubanoticias/noticias/{id}
+        // or /ubaciencia/noticias/{id}. We match all <a> whose href
+        // contains that pattern.
+        $("a").each((_, el) => {
+          const href = $(el).attr("href") || "";
+          if (!href) return;
+          if (
+            !href.includes("/ubanoticias/noticias/") &&
+            !href.includes("/ubaciencia/noticias/")
+          ) {
+            return;
+          }
+
+          const full = this.absoluteUrl(href);
+          if (!full) return;
+          if (seen.has(full)) return;
+
+          // Title: text inside the <a>, or the closest heading, or attr title.
+          let title =
+            $(el).find("h1,h2,h3,h4,h5,h6").first().text().trim() ||
+            $(el).attr("title")?.trim() ||
+            $(el).text().replace(/\s+/g, " ").trim();
+
+          // Skip nav/footer links with very short or generic text.
+          if (!title || title.length < 10) return;
+          // Some links contain the full article teaser — truncate.
+          title = title.slice(0, 240);
+
+          const img =
+            $(el).find("img").attr("src") ||
+            $(el)
+              .closest("div,section,article")
+              .find("img")
+              .first()
+              .attr("src") ||
+            null;
+
+          seen.add(full);
+          allItems.push({
+            sourceUrl: full,
+            title,
+            imageUrl: img ? this.absoluteUrl(img) : null,
+          });
+        });
+      } catch (e) {
+        this.logger.warn(
+          `uba news source ${sourceUrl} fetch failed: ${(e as Error).message}`,
+        );
+      }
     }
+
+    this.logger.log(
+      `fetchNewsIndex found ${allItems.length} items from ${NEWS_SOURCES.length} sources`,
+    );
+    return allItems.slice(0, 10);
   }
 
   private async fetchArticle(item: ScrapedItem): Promise<FullArticle | null> {
