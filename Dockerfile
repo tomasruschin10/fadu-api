@@ -2,9 +2,8 @@
 
 FROM node:18-alpine AS deps
 WORKDIR /app
-ENV YARN_IGNORE_ENGINES=1
-COPY package.json ./
-RUN if [ -f yarn.lock ]; then yarn install --frozen-lockfile; else yarn install; fi
+COPY package.json .yarnrc ./
+RUN yarn install --ignore-engines
 
 FROM node:18-alpine AS build
 WORKDIR /app
