@@ -106,10 +106,9 @@ export class JobScraperService {
       new LinkedInScraper(),
       new ZonaJobsScraper(),
     ];
-    this.genericScrapers = [
-      new ZonaJobsScraper(),
-      new ComputrabajoScraper(),
-    ];
+    // ZonaJobs es SPA (client-side rendering) — cheerio no puede parsearla.
+    // Solo Computrabajo devuelve HTML con links scrapables.
+    this.genericScrapers = [new ComputrabajoScraper()];
   }
 
   /** 09:00 UTC = 06:00 America/Argentina/Buenos_Aires — daily faculty run */
