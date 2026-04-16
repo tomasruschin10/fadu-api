@@ -121,15 +121,13 @@ export class AiService {
       return { text: "" };
     }
     const opinionTexts = opinions
-      .slice(0, 10)
-      .map((op) => `- ${op.title ?? ""}: ${op.description ?? ""}`)
+      .slice(0, 8)
+      .map((op) => `- ${(op.title ?? "").slice(0, 100)}: ${(op.description ?? "").slice(0, 300)}`)
       .join("\n");
-    const userMessage = `Resumí en 3 líneas qué dicen los alumnos sobre la materia "${subjectTitle}" basándote en estas opiniones:\n${opinionTexts}\nSé conciso y objetivo. No hace falta que repitas el nombre de la materia.`;
-    // Para resúmenes usamos un prompt minimal sin todo el knowledge base —
-    // ahorra tokens y la KB no aporta nada al contexto del resumen.
-    const summarizeSystem = `Sos un asistente que sintetiza opiniones de alumnos de la UBA sobre materias. Tono neutral, conciso, en español rioplatense.`;
+    const userMessage = `Resumí en 3 líneas qué dicen los alumnos sobre "${subjectTitle}":\n${opinionTexts}\nSé conciso.`;
+    const summarizeSystem = `Sintetizás opiniones de alumnos de la UBA. Tono neutral, conciso, español rioplatense. Máximo 3 oraciones.`;
     try {
-      const text = await this.callAnthropic(userMessage, summarizeSystem);
+      const text = await this.callAnthropic(userMessage, summarizeSystem, 256);
       console.log(`[ai] summarize → success, returning text length ${text.length}`);
       return { text };
     } catch (e: any) {
@@ -294,6 +292,8 @@ REGLAS:
       throw new InternalServerErrorException("AI service not configured");
     }
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25_000);
     let response: Response;
     try {
       response = await fetch(ANTHROPIC_URL, {
@@ -309,7 +309,9 @@ REGLAS:
           system: systemPrompt,
           messages: [{ role: "user", content: userMessage }],
         }),
+        signal: controller.signal,
       });
+      clearTimeout(timer);
     } catch (e: any) {
       console.error("[ai] fetch network error:", e?.message);
       throw new HttpException(
