@@ -11,7 +11,6 @@ import {
 import { ApiTags, ApiResponse } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { AiService, UserContext } from "./ai.service";
-import { AiSummaryCronService } from "./ai-summary-cron.service";
 import { AiUpgradeInterestRepository } from "src/modules/database/repositories/aiUpgradeInterestRepository.service";
 
 type ChatBody = {
@@ -28,7 +27,6 @@ type SummarizeBody = {
 export class AiController {
   constructor(
     private readonly aiService: AiService,
-    private readonly summaryCron: AiSummaryCronService,
     private readonly upgradeInterestRepo: AiUpgradeInterestRepository,
   ) {}
 
@@ -128,12 +126,4 @@ export class AiController {
     return { status: entry.status, text: entry.text };
   }
 
-  @UseGuards(JwtAuthGuard)
-  @Post("generate-summaries")
-  @HttpCode(202)
-  @ApiResponse({ status: 202, description: "Manual summary generation triggered" })
-  async generateSummaries() {
-    const result = this.summaryCron.runOnce("manual");
-    return { statusCode: 202, message: "summary generation started" };
-  }
 }

@@ -100,13 +100,6 @@ export class OpinionService {
 
     opinion = await this.opinionRepository.getById(opinion.id);
 
-    // Mark subject for AI summary regeneration
-    if (request.subject_id) {
-      this.subjectRepository.update(request.subject_id, {
-        ai_summary_updated_at: null,
-      } as any).catch(() => undefined);
-    }
-
     await this.createActivity(opinion, user_id);
     await this.UserActionService.checkAndCreateAction("ADD_OPINION", opinion.student_id)
     await this.UserActionService.checkAndCreateAction("ACHIEVE_10_OPINIONS", opinion.student_id);
