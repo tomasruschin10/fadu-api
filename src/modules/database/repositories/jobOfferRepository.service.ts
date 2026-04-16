@@ -50,9 +50,10 @@ export class JobOfferRepository {
       qb.andWhere("jo.source = :source", { source: filter.source });
     }
     if (filter.facultyId) {
-      qb.andWhere("JSON_CONTAINS(jo.faculty_ids, :fid)", {
-        fid: String(filter.facultyId),
-      });
+      qb.andWhere(
+        "(jo.faculty_ids IS NULL OR JSON_CONTAINS(jo.faculty_ids, :fid))",
+        { fid: String(filter.facultyId) },
+      );
     }
     const [data, total] = await qb.getManyAndCount();
     return { data, total };

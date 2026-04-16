@@ -34,7 +34,7 @@ export class UserEventController {
     @Query("month") month?: string,
     @Query("year") year?: string,
   ) {
-    const userId = req.user?.id;
+    const userId = req.user?.userId ?? req.user?.id;
     return this.userEventService.list(
       userId,
       month ? parseInt(month, 10) : undefined,
@@ -46,7 +46,7 @@ export class UserEventController {
   @Post()
   @ApiResponse({ status: 201, description: "Create user event" })
   async create(@Req() req: any, @Body() body: UserEventCreateDto) {
-    const userId = req.user?.id;
+    const userId = req.user?.userId ?? req.user?.id;
     return this.userEventService.create(userId, body);
   }
 
@@ -58,7 +58,7 @@ export class UserEventController {
     @Param("id", ParseIntPipe) id: number,
     @Body() body: UserEventUpdateDto,
   ) {
-    const userId = req.user?.id;
+    const userId = req.user?.userId ?? req.user?.id;
     return this.userEventService.update(userId, id, body);
   }
 
@@ -69,7 +69,7 @@ export class UserEventController {
     @Req() req: any,
     @Param("id", ParseIntPipe) id: number,
   ) {
-    const userId = req.user?.id;
+    const userId = req.user?.userId ?? req.user?.id;
     return this.userEventService.remove(userId, id);
   }
 }
