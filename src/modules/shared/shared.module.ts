@@ -7,6 +7,6 @@ import { SharedService } from './shared.service';
 @Module({
     imports: [ DatabaseModule, HttpModule ],
   providers: [ SharedService, ...databaseProviders, ...repositories ],
-  exports: [...repositories, SharedService],
+  exports: [...databaseProviders, ...repositories, SharedService],
 })
 export class SharedModule {}
