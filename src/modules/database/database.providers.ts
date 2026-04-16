@@ -50,6 +50,14 @@ import { Faculty } from 'src/models/faculty.entity';
 import { PaidBanner } from '@/models/paidBanner.entity';
 import { FacultyChangeRequest } from '@/models/faculty-change-request.entity';
 import { AcademicEvent } from 'src/models/academicEvent.entity';
+import { UserEvent } from 'src/models/userEvent.entity';
+import { WeeklyPushLog } from 'src/models/weeklyPushLog.entity';
+import { NotificationLog } from 'src/models/notificationLog.entity';
+import { InAppNotification } from 'src/models/inAppNotification.entity';
+import { JobOffer } from 'src/models/jobOffer.entity';
+import { AiUpgradeInterest } from 'src/models/aiUpgradeInterest.entity';
+import { AndroidWaitlist } from 'src/models/androidWaitlist.entity';
+import { BlogPost } from 'src/models/blogPost.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
 import { OpinionUseful } from 'src/models/opinionUseful.entity';
@@ -111,7 +119,10 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       Balance, Opinion, Tag, OpinionTag, OpinionAnswer, LostObject, Config, GeneralNotification, SubjectParent, Reward, RewardRequest, ScheduledPushNotification, ReferralHistory,
       Event, Thread, Post, Comment, Vote, Action, UserAction, ActionType, Modal, UserModalInteraction, Promotion, PromotionInteraction, UserInteraction,
       Faculty, PaidBanner, FacultyChangeRequest,
-      AcademicEvent, AiUsage, OpinionReport, OpinionUseful,
+      AcademicEvent, UserEvent,
+      WeeklyPushLog, NotificationLog, InAppNotification,
+      JobOffer, AiUpgradeInterest, AndroidWaitlist, BlogPost,
+      AiUsage, OpinionReport, OpinionUseful,
     ]
   });
 
