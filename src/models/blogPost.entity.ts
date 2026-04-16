@@ -62,4 +62,7 @@ export class BlogPost {
 
   @Column({ type: "varchar", length: 255, nullable: true })
   seo_description: string | null;
+
+  @Column({ type: "int", default: 0 })
+  like_count: number;
 }

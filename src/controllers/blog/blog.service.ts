@@ -23,6 +23,10 @@ function slugify(input: string): string {
 export class BlogService {
   constructor(private readonly repo: BlogPostRepository) {}
 
+  async getById(id: number) {
+    return this.repo.getById(id);
+  }
+
   async listPublic(params: {
     status?: "draft" | "published";
     facultyId?: number;

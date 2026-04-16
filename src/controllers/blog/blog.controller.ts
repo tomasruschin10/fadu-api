@@ -35,6 +35,18 @@ export class BlogController {
     private readonly facultyRepo: Repository<Faculty>,
   ) {}
 
+  // -------- Like endpoint (before :slug so "123/like" doesn't match :slug) --------
+
+  @UseGuards(JwtAuthGuard)
+  @Post(":id/like")
+  async likePost(@Param("id", ParseIntPipe) id: number) {
+    const post = await this.service.getById(id);
+    if (!post) return { statusCode: 404, message: "post not found" };
+    const current = (post as any).like_count ?? 0;
+    await this.service.update(id, { like_count: current + 1 } as any);
+    return { statusCode: 200, like_count: current + 1 };
+  }
+
   // -------- Public read endpoints --------
   // NOTE: route order matters. Static segments (posts, generate-ai) must be
   // declared BEFORE the parameterized @Get(":slug") alias, otherwise Nest
