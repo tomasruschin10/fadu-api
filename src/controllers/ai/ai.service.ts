@@ -121,8 +121,8 @@ export class AiService {
       return { text: "" };
     }
     const opinionTexts = opinions
-      .slice(0, 8)
-      .map((op) => `- ${(op.title ?? "").slice(0, 100)}: ${(op.description ?? "").slice(0, 300)}`)
+      .slice(0, 5)
+      .map((op) => `- ${(op.title ?? "").slice(0, 80)}: ${(op.description ?? "").slice(0, 150)}`)
       .join("\n");
     const userMessage = `Resumí en 3 líneas qué dicen los alumnos sobre "${subjectTitle}":\n${opinionTexts}\nSé conciso.`;
     const summarizeSystem = `Sintetizás opiniones de alumnos de la UBA. Tono neutral, conciso, español rioplatense. Máximo 3 oraciones.`;
