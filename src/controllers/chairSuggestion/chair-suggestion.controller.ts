@@ -6,10 +6,11 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Query,
   Req,
   UseGuards,
 } from "@nestjs/common";
-import { ApiTags, ApiResponse } from "@nestjs/swagger";
+import { ApiTags, ApiQuery, ApiResponse } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { ChairSuggestionService } from "./chair-suggestion.service";
 
@@ -27,6 +28,27 @@ export class ChairSuggestionController {
   ) {
     const userId = req.user?.userId ?? req.user?.id;
     return this.service.create(userId, body.subject_id, body.name);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get("list")
+  @ApiQuery({ name: "status", required: false })
+  @ApiQuery({ name: "limit", required: false })
+  @ApiQuery({ name: "offset", required: false })
+  @ApiResponse({ status: 200, description: "List suggestions with optional status filter" })
+  async list(
+    @Query("status") status?: string,
+    @Query("limit") limit?: string,
+    @Query("offset") offset?: string,
+  ) {
+    const validStatus = ["pending", "approved", "rejected"].includes(status ?? "")
+      ? (status as "pending" | "approved" | "rejected")
+      : undefined;
+    return this.service.listFiltered(
+      validStatus,
+      limit ? parseInt(limit, 10) : 50,
+      offset ? parseInt(offset, 10) : 0,
+    );
   }
 
   @UseGuards(JwtAuthGuard)

@@ -78,6 +78,31 @@ export class ChairSuggestionService {
     return this.repo.save(suggestion);
   }
 
+  async listFiltered(
+    status?: "pending" | "approved" | "rejected",
+    limit = 50,
+    offset = 0,
+  ): Promise<{ data: any[]; total: number }> {
+    const qb = this.repo.createQueryBuilder("cs").orderBy("cs.created_at", "DESC");
+    if (status) qb.where("cs.status = :status", { status });
+    const total = await qb.getCount();
+    const suggestions = await qb.skip(offset).take(Math.min(limit, 100)).getMany();
+    const enriched = [];
+    for (const s of suggestions) {
+      const subject = await this.subjectRepo.findOne({
+        where: { id: s.subject_id },
+        relations: ["subjectCategory"],
+      });
+      enriched.push({
+        ...s,
+        subject_name: subject?.name ?? null,
+        career_name: subject?.subjectCategory?.name ?? null,
+        faculty_id: subject?.faculty_id ?? null,
+      });
+    }
+    return { data: enriched, total };
+  }
+
   async listPending(): Promise<any[]> {
     const suggestions = await this.repo.find({
       where: { status: "pending" },
