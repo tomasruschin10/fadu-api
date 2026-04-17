@@ -120,4 +120,49 @@ export class SubjectCategoryController {
       await queryRunner.release();
     }
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('revert-casing')
+  @HttpCode(200)
+  @ApiResponse({ status: 200, description: 'Revert casing normalization using backup' })
+  async revertCasing() {
+    const queryRunner = this.repo.manager.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    let updated = 0;
+    let skipped = 0;
+    let failed = 0;
+    const errors: string[] = [];
+
+    try {
+      for (const entry of CASING_NORMALIZATION) {
+        try {
+          const result = await queryRunner.query(
+            `UPDATE subject_categories SET name = ? WHERE id = ? AND name = ?`,
+            [entry.oldName, entry.id, entry.newName],
+          );
+          const affected = result?.affectedRows ?? result?.affected ?? 0;
+          if (affected > 0) updated++;
+          else skipped++;
+        } catch (e: any) {
+          failed++;
+          errors.push(`id=${entry.id}: ${e?.message}`);
+        }
+      }
+
+      if (failed > 0) {
+        await queryRunner.rollbackTransaction();
+        return { statusCode: 200, updated: 0, skipped: 0, failed, total: CASING_NORMALIZATION.length, rolledBack: true, errors };
+      }
+
+      await queryRunner.commitTransaction();
+      return { statusCode: 200, updated, skipped, failed: 0, total: CASING_NORMALIZATION.length, rolledBack: false, errors: [] };
+    } catch (e: any) {
+      await queryRunner.rollbackTransaction();
+      return { statusCode: 500, message: e?.message, rolledBack: true };
+    } finally {
+      await queryRunner.release();
+    }
+  }
 }
