@@ -293,7 +293,8 @@ REGLAS:
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 25_000);
+    const timeoutMs = maxTokens > 1024 ? 60_000 : 25_000;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     let response: Response;
     try {
       response = await fetch(ANTHROPIC_URL, {

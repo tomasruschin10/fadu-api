@@ -105,14 +105,20 @@ export class UbaScraperService {
           // Claude rewrite — don't let a single AI failure kill the batch.
           let rewrite;
           try {
+            this.logger.log(
+              `[SCRAPER] calling AI rewrite for: "${article.title.slice(0, 60)}" (text length: ${article.text.length})`,
+            );
             rewrite = await this.ai.generateBlogFromNews({
               originalTitle: article.title,
               originalText: article.text,
               sourceUrl: article.sourceUrl,
             });
-          } catch (e) {
-            this.logger.warn(
-              `AI rewrite failed for ${item.sourceUrl}: ${(e as Error).message}`,
+            this.logger.log(
+              `[SCRAPER] AI rewrite OK — title: "${rewrite.title?.slice(0, 60)}", content length: ${rewrite.content?.length ?? 0}`,
+            );
+          } catch (e: any) {
+            this.logger.error(
+              `[SCRAPER] AI rewrite FAILED for "${article.title.slice(0, 60)}": ${e?.message} | status: ${e?.status ?? e?.response?.status ?? "?"} | details: ${JSON.stringify(e?.response?.data ?? e?.response ?? "none").slice(0, 300)}`,
             );
             failed++;
             continue;
@@ -122,21 +128,29 @@ export class UbaScraperService {
             rewrite.slug || slugify(rewrite.title || article.title),
           );
 
-          await this.repo.create({
-            title: rewrite.title || article.title.slice(0, 255),
-            slug,
-            excerpt: rewrite.summary || null,
-            content: rewrite.content || "",
-            cover_image_url: article.imageUrl || null,
-            source_url: article.sourceUrl,
-            faculty_id: null,
-            author: "Muy App",
-            status: "published",
-            published_at: new Date(),
-            seo_title: rewrite.title || article.title.slice(0, 255),
-            seo_description: rewrite.summary?.slice(0, 255) || null,
-          });
-          inserted++;
+          try {
+            await this.repo.create({
+              title: rewrite.title || article.title.slice(0, 255),
+              slug,
+              excerpt: rewrite.summary || null,
+              content: rewrite.content || "",
+              cover_image_url: article.imageUrl || null,
+              source_url: article.sourceUrl,
+              faculty_id: null,
+              author: "Muy App",
+              status: "published",
+              published_at: new Date(),
+              seo_title: rewrite.title || article.title.slice(0, 255),
+              seo_description: rewrite.summary?.slice(0, 255) || null,
+            });
+            inserted++;
+            this.logger.log(`[SCRAPER] inserted blog post: "${slug}"`);
+          } catch (dbErr: any) {
+            this.logger.error(
+              `[SCRAPER] DB insert FAILED for slug="${slug}": ${dbErr?.message} | query: ${dbErr?.query?.slice?.(0, 200) ?? "n/a"}`,
+            );
+            failed++;
+          }
         } catch (e) {
           this.logger.warn(
             `uba scraper item failed (${item.sourceUrl}): ${(e as Error).message}`,
