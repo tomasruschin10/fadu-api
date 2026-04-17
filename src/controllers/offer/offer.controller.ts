@@ -157,6 +157,12 @@ export class OfferController {
     );
   }
 
+  @Get("all/work/web")
+  @ApiResponse({ status: 200, description: "Public work offers" })
+  async getWorkOffersWeb() {
+    return await this.offerService.getWorkOffers(undefined, true);
+  }
+
   @UseGuards(JwtAuthGuard)
   @Get("all/course")
   @ApiResponse({ status: 500, description: "Server Error" })
