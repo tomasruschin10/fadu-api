@@ -8,6 +8,7 @@ import * as jwt from 'jsonwebtoken';
 import { CreateSubjectsPayloadDto, SubjectResponseDto } from './dto/SubjectDto.dto';
 import { Repository } from 'typeorm';
 import { SubjectParent } from 'src/models/subjectParent.entity';
+import { CORRELATIVES_PAIRS } from './correlatives-data';
 
 @ApiTags('Subject')
 @Controller('subject')
@@ -64,17 +65,9 @@ export class SubjectController {
     @HttpCode(200)
     @ApiResponse({ status: 200, description: 'Seed correlatives for engineering careers' })
     async seedCorrelatives() {
-      const pairs: [number, number][] = [];
-      const sqlPath = require('path').join(__dirname, 'correlatives-seed.sql');
-      const sql = require('fs').readFileSync(sqlPath, 'utf-8') as string;
-      const re = /VALUES\s*\((\d+),\s*(\d+)\)/g;
-      let m: RegExpExecArray | null;
-      while ((m = re.exec(sql))) {
-        pairs.push([Number(m[1]), Number(m[2])]);
-      }
       let inserted = 0;
       let skipped = 0;
-      for (const [subjectId, parentId] of pairs) {
+      for (const [subjectId, parentId] of CORRELATIVES_PAIRS) {
         const exists = await this.subjectParentRepo.findOne({
           where: { subject_id: subjectId, subject_parent_id: parentId },
         });
@@ -88,7 +81,7 @@ export class SubjectController {
           skipped++;
         }
       }
-      return { statusCode: 200, inserted, skipped, total: pairs.length };
+      return { statusCode: 200, inserted, skipped, total: CORRELATIVES_PAIRS.length };
     }
 
     @UseGuards(JwtAuthGuard)
