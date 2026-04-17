@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, Headers } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpException, HttpStatus, Inject, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, Headers } from '@nestjs/common';
 
 import { SubjectCategoryService } from './subjectCategory.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -6,12 +6,19 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PayloadSubjectCategory, PayloadUpdateSubjectCategory, subjectCategoryBody } from './interfaces/subjectCategory.interfaces';
 import { CreateSubjectCategoryDto, subjectCategoryDto, } from './dto/SubjectCategoryDto.dto';
 import * as jwt from 'jsonwebtoken';
+import { Repository } from 'typeorm';
+import { SubjectCategory } from 'src/models/subjectCategory.entity';
+import { CASING_NORMALIZATION } from '../subject/casing-normalization-data';
 
 @ApiTags('SubjectCategory')
 @Controller('subject-category')
 export class SubjectCategoryController {
 
-  constructor(private subjectCategoryService: SubjectCategoryService) { }
+  constructor(
+    private subjectCategoryService: SubjectCategoryService,
+    @Inject('SUBJECT_CATEGORY_REPOSITORY')
+    private readonly repo: Repository<SubjectCategory>,
+  ) { }
 
 
   @UseGuards(JwtAuthGuard)
@@ -69,5 +76,48 @@ export class SubjectCategoryController {
     return await this.subjectCategoryService.delete(id);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Post('normalize-casing')
+  @HttpCode(200)
+  @ApiResponse({ status: 200, description: 'Normalize category name casing' })
+  async normalizeCasing() {
+    const queryRunner = this.repo.manager.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
 
+    let updated = 0;
+    let skipped = 0;
+    let failed = 0;
+    const errors: string[] = [];
+
+    try {
+      for (const entry of CASING_NORMALIZATION) {
+        try {
+          const result = await queryRunner.query(
+            `UPDATE subject_categories SET name = ? WHERE id = ? AND name = ?`,
+            [entry.newName, entry.id, entry.oldName],
+          );
+          const affected = result?.affectedRows ?? result?.affected ?? 0;
+          if (affected > 0) updated++;
+          else skipped++;
+        } catch (e: any) {
+          failed++;
+          errors.push(`id=${entry.id}: ${e?.message}`);
+        }
+      }
+
+      if (failed > 0) {
+        await queryRunner.rollbackTransaction();
+        return { statusCode: 200, updated: 0, skipped: 0, failed, total: CASING_NORMALIZATION.length, rolledBack: true, errors };
+      }
+
+      await queryRunner.commitTransaction();
+      return { statusCode: 200, updated, skipped, failed: 0, total: CASING_NORMALIZATION.length, rolledBack: false, errors: [] };
+    } catch (e: any) {
+      await queryRunner.rollbackTransaction();
+      return { statusCode: 500, message: e?.message, rolledBack: true };
+    } finally {
+      await queryRunner.release();
+    }
+  }
 }
