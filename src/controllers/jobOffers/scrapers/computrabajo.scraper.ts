@@ -67,13 +67,20 @@ export class ComputrabajoScraper implements JobScraper {
             ? `ct-${idMatch[1].slice(0, 40)}`
             : `ct-${slugify(title).slice(0, 40)}`;
 
+          const container = $(el).closest("article, div");
+
           const company =
-            $(el)
-              .closest("article, div")
+            container
               .find("p.fc_base, span.fc_base, [class*=empresa]")
               .first()
               .text()
               .trim() || null;
+
+          const logoImg =
+            container.find("img[src*=logo], img[src*=empresa], img.company-logo").first().attr("src") ||
+            container.find("img").first().attr("src") ||
+            null;
+          const logoUrl = logoImg && logoImg.startsWith("http") ? logoImg : null;
 
           seen.add(href);
           offers.push({
@@ -84,6 +91,7 @@ export class ComputrabajoScraper implements JobScraper {
             location: "Argentina",
             description: null,
             url: fullUrl.slice(0, 500),
+            company_logo_url: logoUrl ? logoUrl.slice(0, 500) : null,
           });
         },
       );

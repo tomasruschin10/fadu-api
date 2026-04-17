@@ -37,8 +37,8 @@ export class OpinionRepository {
             .limit(data.limit)
             .offset(data.offset);
         
-        // Filtrar por faculty_id si está presente
-        if (faculty_id !== null && faculty_id !== undefined) {
+        // Skip faculty filter when querying across faculties (CBC unification)
+        if (faculty_id !== null && faculty_id !== undefined && !data.subject_ids) {
             sqlQueryBuilder.andWhere('s.faculty_id = :facultyId', { facultyId: faculty_id });
         }
         
@@ -65,6 +65,7 @@ export class OpinionRepository {
                 .leftJoinAndSelect('o.opinionTags', 'ot')
                 .leftJoinAndSelect('ot.tag', 't')
                 .innerJoinAndSelect('o.subject', 'os')
+                .leftJoinAndSelect('os.subjectCategory', 'osc')
                 .innerJoinAndSelect('o.student', 's')
                 .innerJoinAndSelect('s.image', 'si')
                 .where(finalQuery, finalParams)
@@ -224,7 +225,11 @@ export class OpinionRepository {
             params.studentId = data.student_id;
         }
     
-        if (data.subject_id) {
+        if (data.subject_ids && Array.isArray(data.subject_ids)) {
+            if (query !== "") query += ' AND ';
+            query += `o.subject_id IN (:...subjectIds)`;
+            params.subjectIds = data.subject_ids;
+        } else if (data.subject_id) {
             if (query !== "") query += ' AND ';
             query += `o.subject_id = :subjectId`;
             params.subjectId = data.subject_id;

@@ -181,6 +181,7 @@ export class JobScraperService {
                   faculty_ids: facultyIds.length > 0 ? facultyIds : null,
                   career_ids: null,
                   is_active: 1,
+                  company_logo_url: (s as any).company_logo_url ?? null,
                 },
               );
               if (res.inserted) inserted++;

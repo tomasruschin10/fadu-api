@@ -8,6 +8,7 @@ export type ScrapedOffer = {
   location: string | null;
   description: string | null;
   url: string;
+  company_logo_url?: string | null;
 };
 
 export interface JobScraper {

@@ -186,6 +186,31 @@ export class OpinionService {
   }
 
   async getAll(data, faculty_id: number | null, userId: number | null = null) {
+    if (data.subject_id) {
+      try {
+        const subject = await this.subjectRepository.getById(data.subject_id);
+        const catName = subject?.subjectCategory?.name ?? "";
+        if (catName.toUpperCase().includes("CBC")) {
+          const subjectName = (subject?.name ?? "")
+            .replace(/^\d+\.\s*/, "")
+            .trim();
+          if (subjectName.length > 3) {
+            const allSubjects = await this.subjectRepository.getMany();
+            const sameNameIds = allSubjects
+              .filter((s: any) => {
+                const clean = (s.name ?? "").replace(/^\d+\.\s*/, "").trim();
+                return clean === subjectName && s.id !== subject.id;
+              })
+              .map((s: any) => s.id);
+            if (sameNameIds.length > 0) {
+              data = { ...data, subject_ids: [+data.subject_id, ...sameNameIds] };
+              delete data.subject_id;
+            }
+          }
+        }
+      } catch {}
+    }
+
     let opinions = await this.opinionRepository.getAll(data, faculty_id);
     if (opinions && opinions.length > 0) {
       const ids = opinions.map((o: any) => o.id);
@@ -193,11 +218,15 @@ export class OpinionService {
       const liked = userId
         ? await this.opinionUsefulRepository.likedByUser(userId, ids)
         : new Set<number>();
-      opinions = opinions.map((o: any) => ({
-        ...o,
-        usefulCount: counts.get(o.id) || 0,
-        usefulByMe: liked.has(o.id),
-      }));
+      opinions = opinions.map((o: any) => {
+        const facultyName = o.subject?.subjectCategory?.name ?? null;
+        return {
+          ...o,
+          usefulCount: counts.get(o.id) || 0,
+          usefulByMe: liked.has(o.id),
+          faculty_name: facultyName,
+        };
+      });
     }
     return opinions;
   }
