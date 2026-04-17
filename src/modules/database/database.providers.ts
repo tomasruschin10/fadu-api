@@ -61,6 +61,7 @@ import { BlogPost } from 'src/models/blogPost.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
 import { OpinionUseful } from 'src/models/opinionUseful.entity';
+import { ChairSuggestion } from 'src/models/chairSuggestion.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -123,6 +124,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       WeeklyPushLog, NotificationLog, InAppNotification,
       JobOffer, AiUpgradeInterest, AndroidWaitlist, BlogPost,
       AiUsage, OpinionReport, OpinionUseful,
+      ChairSuggestion,
     ]
   });
 

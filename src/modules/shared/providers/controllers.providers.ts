@@ -52,6 +52,7 @@ import { LinkModule } from "src/controllers/link/link.module";
 import { AndroidWaitlistModule } from "src/controllers/androidWaitlist/androidWaitlist.module";
 import { BlogModule } from "src/controllers/blog/blog.module";
 import { AiModule } from "src/controllers/ai/ai.module";
+import { ChairSuggestionModule } from "src/controllers/chairSuggestion/chair-suggestion.module";
 
 export const controllers = [
   AuthModule,
@@ -108,4 +109,5 @@ export const controllers = [
   AndroidWaitlistModule,
   BlogModule,
   AiModule,
+  ChairSuggestionModule,
 ];

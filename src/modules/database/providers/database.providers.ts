@@ -60,6 +60,7 @@ import { BlogPost } from 'src/models/blogPost.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
 import { OpinionUseful } from 'src/models/opinionUseful.entity';
+import { ChairSuggestion } from 'src/models/chairSuggestion.entity';
 
 export const databaseProviders = [
   {
@@ -360,6 +361,11 @@ export const databaseProviders = [
   {
     provide: 'OPINION_USEFUL_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(OpinionUseful),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'CHAIR_SUGGESTION_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(ChairSuggestion),
     inject: ['DbConnectionToken'],
   }
 ];

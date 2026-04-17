@@ -1,0 +1,91 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseIntPipe,
+  Post,
+  Req,
+  UseGuards,
+} from "@nestjs/common";
+import { ApiTags, ApiResponse } from "@nestjs/swagger";
+import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+import { ChairSuggestionService } from "./chair-suggestion.service";
+
+@ApiTags("ChairSuggestion")
+@Controller("chair-suggestion")
+export class ChairSuggestionController {
+  constructor(private readonly service: ChairSuggestionService) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Post()
+  @ApiResponse({ status: 201, description: "Create chair suggestion" })
+  async create(
+    @Req() req: any,
+    @Body() body: { subject_id: number; name: string },
+  ) {
+    const userId = req.user?.userId ?? req.user?.id;
+    return this.service.create(userId, body.subject_id, body.name);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get("pending")
+  @ApiResponse({ status: 200, description: "List pending suggestions (admin)" })
+  async listPending() {
+    return this.service.listPending();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get("pending/count")
+  @ApiResponse({ status: 200, description: "Count pending suggestions" })
+  async pendingCount() {
+    const count = await this.service.pendingCount();
+    return { count };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get("mine")
+  @ApiResponse({ status: 200, description: "My suggestions" })
+  async listMine(@Req() req: any) {
+    const userId = req.user?.userId ?? req.user?.id;
+    return this.service.listMine(userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post(":id/approve")
+  @HttpCode(200)
+  @ApiResponse({ status: 200, description: "Approve suggestion" })
+  async approve(
+    @Req() req: any,
+    @Param("id", ParseIntPipe) id: number,
+    @Body() body: { name?: string },
+  ) {
+    const adminId = req.user?.userId ?? req.user?.id;
+    return this.service.approve(id, adminId, body?.name);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post(":id/reject")
+  @HttpCode(200)
+  @ApiResponse({ status: 200, description: "Reject suggestion" })
+  async reject(
+    @Req() req: any,
+    @Param("id", ParseIntPipe) id: number,
+    @Body()
+    body: {
+      action: "void" | "replace";
+      replacement_name?: string;
+      reason?: string;
+    },
+  ) {
+    const adminId = req.user?.userId ?? req.user?.id;
+    return this.service.reject(
+      id,
+      adminId,
+      body.action ?? "void",
+      body.replacement_name,
+      body.reason,
+    );
+  }
+}
