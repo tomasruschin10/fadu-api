@@ -240,4 +240,12 @@ export class SubjectResponseDto {
   @ApiProperty({ type: () => Faculty })
   @Expose()
   faculty: Faculty;
+
+  @ApiProperty({ required: false })
+  @Expose()
+  ai_summary?: string;
+
+  @ApiProperty({ required: false })
+  @Expose()
+  ai_summary_updated_at?: Date;
 }
