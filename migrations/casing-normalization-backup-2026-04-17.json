@@ -1,0 +1,662 @@
+[
+  {
+    "id": 146,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 147,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 148,
+    "old_name": "CUARTO AÑO",
+    "new_name": "Cuarto Año"
+  },
+  {
+    "id": 178,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 179,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 183,
+    "old_name": "CUARTO AÑO",
+    "new_name": "Cuarto Año"
+  },
+  {
+    "id": 188,
+    "old_name": "QUINTO AÑO",
+    "new_name": "Quinto Año"
+  },
+  {
+    "id": 189,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 190,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 191,
+    "old_name": "CUARTO AÑO",
+    "new_name": "Cuarto Año"
+  },
+  {
+    "id": 194,
+    "old_name": "QUINTO AÑO",
+    "new_name": "Quinto Año"
+  },
+  {
+    "id": 195,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 196,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 197,
+    "old_name": "CUARTO AÑO",
+    "new_name": "Cuarto Año"
+  },
+  {
+    "id": 198,
+    "old_name": "QUINTO AÑO",
+    "new_name": "Quinto Año"
+  },
+  {
+    "id": 199,
+    "old_name": "SEXTO AÑO",
+    "new_name": "Sexto Año"
+  },
+  {
+    "id": 244,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 249,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 252,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 261,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 267,
+    "old_name": "SEGUNDO CICLO",
+    "new_name": "Segundo Ciclo"
+  },
+  {
+    "id": 280,
+    "old_name": "PRIMER CICLO - CBC",
+    "new_name": "Primer Ciclo - CBC"
+  },
+  {
+    "id": 281,
+    "old_name": "SEGUNDO CICLO",
+    "new_name": "Segundo Ciclo"
+  },
+  {
+    "id": 282,
+    "old_name": "MATERIAS ELECTIVAS",
+    "new_name": "Materias Electivas"
+  },
+  {
+    "id": 284,
+    "old_name": "PRIMER CICLO - CBC",
+    "new_name": "Primer Ciclo - CBC"
+  },
+  {
+    "id": 291,
+    "old_name": "PRIMER CICLO - CBC",
+    "new_name": "Primer Ciclo - CBC"
+  },
+  {
+    "id": 295,
+    "old_name": "PRIMER CICLO - CBC",
+    "new_name": "Primer Ciclo - CBC"
+  },
+  {
+    "id": 299,
+    "old_name": "PRIMER CICLO - CBC",
+    "new_name": "Primer Ciclo - CBC"
+  },
+  {
+    "id": 303,
+    "old_name": "PRIMER CICLO - CBC",
+    "new_name": "Primer Ciclo - CBC"
+  },
+  {
+    "id": 307,
+    "old_name": "PRIMER CICLO - CBC",
+    "new_name": "Primer Ciclo - CBC"
+  },
+  {
+    "id": 311,
+    "old_name": "PRIMER CICLO - CBC",
+    "new_name": "Primer Ciclo - CBC"
+  },
+  {
+    "id": 315,
+    "old_name": "PRIMER CICLO - CBC",
+    "new_name": "Primer Ciclo - CBC"
+  },
+  {
+    "id": 318,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 322,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 324,
+    "old_name": "PRIMER CICLO",
+    "new_name": "Primer Ciclo"
+  },
+  {
+    "id": 325,
+    "old_name": "SEGUNDO CICLO",
+    "new_name": "Segundo Ciclo"
+  },
+  {
+    "id": 326,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 327,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 328,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 329,
+    "old_name": "CUARTO AÑO",
+    "new_name": "Cuarto Año"
+  },
+  {
+    "id": 330,
+    "old_name": "QUINTO AÑO",
+    "new_name": "Quinto Año"
+  },
+  {
+    "id": 331,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 332,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 333,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 334,
+    "old_name": "CUARTO AÑO",
+    "new_name": "Cuarto Año"
+  },
+  {
+    "id": 335,
+    "old_name": "QUINTO AÑO",
+    "new_name": "Quinto Año"
+  },
+  {
+    "id": 336,
+    "old_name": "SEXTO AÑO",
+    "new_name": "Sexto Año"
+  },
+  {
+    "id": 338,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 339,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 340,
+    "old_name": "CUARTO AÑO",
+    "new_name": "Cuarto Año"
+  },
+  {
+    "id": 341,
+    "old_name": "QUINTO AÑO",
+    "new_name": "Quinto Año"
+  },
+  {
+    "id": 342,
+    "old_name": "PRIMER AÑO",
+    "new_name": "Primer Año"
+  },
+  {
+    "id": 343,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 344,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 345,
+    "old_name": "CUARTO AÑO",
+    "new_name": "Cuarto Año"
+  },
+  {
+    "id": 346,
+    "old_name": "QUINTO AÑO",
+    "new_name": "Quinto Año"
+  },
+  {
+    "id": 364,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 365,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 366,
+    "old_name": "PRIMER AÑO",
+    "new_name": "Primer Año"
+  },
+  {
+    "id": 367,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 368,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 372,
+    "old_name": "PRIMER AÑO",
+    "new_name": "Primer Año"
+  },
+  {
+    "id": 373,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 374,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 375,
+    "old_name": "PRIMER AÑO",
+    "new_name": "Primer Año"
+  },
+  {
+    "id": 376,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 377,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 378,
+    "old_name": "PRIMER AÑO",
+    "new_name": "Primer Año"
+  },
+  {
+    "id": 379,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 380,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 381,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 383,
+    "old_name": "CICLO DE FORMACIÓN GENERAL",
+    "new_name": "Ciclo de Formación General"
+  },
+  {
+    "id": 385,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 391,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 392,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 393,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 394,
+    "old_name": "CUARTO AÑO",
+    "new_name": "Cuarto Año"
+  },
+  {
+    "id": 395,
+    "old_name": "QUINTO AÑO",
+    "new_name": "Quinto Año"
+  },
+  {
+    "id": 396,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 405,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 409,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 418,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 424,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 430,
+    "old_name": "IDIOMA",
+    "new_name": "Idioma"
+  },
+  {
+    "id": 431,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 435,
+    "old_name": "IDIOMAS",
+    "new_name": "Idiomas"
+  },
+  {
+    "id": 436,
+    "old_name": "CICLO DE FORMACIÓN GENERAL",
+    "new_name": "Ciclo de Formación General"
+  },
+  {
+    "id": 437,
+    "old_name": "CICLO DE FORMACIÓN PROFESIONAL",
+    "new_name": "Ciclo de Formación Profesional"
+  },
+  {
+    "id": 439,
+    "old_name": "CICLO DE FORMACIÓN GENERAL",
+    "new_name": "Ciclo de Formación General"
+  },
+  {
+    "id": 440,
+    "old_name": "CICLO DE FORMACIÓN PROFESIONAL",
+    "new_name": "Ciclo de Formación Profesional"
+  },
+  {
+    "id": 445,
+    "old_name": "CICLO DE FORMACIÓN GENERAL",
+    "new_name": "Ciclo de Formación General"
+  },
+  {
+    "id": 446,
+    "old_name": "CICLO DE FORMACIÓN PROFESIONAL",
+    "new_name": "Ciclo de Formación Profesional"
+  },
+  {
+    "id": 448,
+    "old_name": "CICLO DE FORMACIÓN GENERAL",
+    "new_name": "Ciclo de Formación General"
+  },
+  {
+    "id": 449,
+    "old_name": "CICLO DE FORMACIÓN PROFESIONAL",
+    "new_name": "Ciclo de Formación Profesional"
+  },
+  {
+    "id": 451,
+    "old_name": "CICLO DE FORMACIÓN GENERAL",
+    "new_name": "Ciclo de Formación General"
+  },
+  {
+    "id": 452,
+    "old_name": "CICLO DE FORMACIÓN PROFESIONAL",
+    "new_name": "Ciclo de Formación Profesional"
+  },
+  {
+    "id": 453,
+    "old_name": "MATERIAS ELECTIVAS",
+    "new_name": "Materias Electivas"
+  },
+  {
+    "id": 455,
+    "old_name": "PRIMER AÑO",
+    "new_name": "Primer Año"
+  },
+  {
+    "id": 456,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 457,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 468,
+    "old_name": "Ciclo Profesional – Segundo Año",
+    "new_name": "Ciclo Profesional Segundo Año"
+  },
+  {
+    "id": 497,
+    "old_name": "Primer año",
+    "new_name": "Primer Año"
+  },
+  {
+    "id": 498,
+    "old_name": "Segundo año",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 499,
+    "old_name": "Tercer año",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 500,
+    "old_name": "PRIMER AÑO",
+    "new_name": "Primer Año"
+  },
+  {
+    "id": 501,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 502,
+    "old_name": "Tercer año",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 503,
+    "old_name": "PRIMER AÑO",
+    "new_name": "Primer Año"
+  },
+  {
+    "id": 504,
+    "old_name": "SEGUNDO AÑO",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 505,
+    "old_name": "TERCER AÑO",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 506,
+    "old_name": "Primer año",
+    "new_name": "Primer Año"
+  },
+  {
+    "id": 507,
+    "old_name": "Segundo año",
+    "new_name": "Segundo Año"
+  },
+  {
+    "id": 508,
+    "old_name": "Tercer año",
+    "new_name": "Tercer Año"
+  },
+  {
+    "id": 586,
+    "old_name": "Ciclo Orientado-Artes Visuales",
+    "new_name": "Ciclo Orientado: Artes Visuales"
+  },
+  {
+    "id": 587,
+    "old_name": "Ciclo Orientado-Música",
+    "new_name": "Ciclo Orientado: Música"
+  },
+  {
+    "id": 588,
+    "old_name": "Ciclo Orientado-Artes Escénicas",
+    "new_name": "Ciclo Orientado: Artes Escénicas"
+  },
+  {
+    "id": 589,
+    "old_name": "Ciclo Orientado-Cine y Artes Audiovisuales",
+    "new_name": "Ciclo Orientado: Cine y Artes Audiovisuales"
+  },
+  {
+    "id": 590,
+    "old_name": "Ciclo Orientado-Arte Latinoamericano y Argentino",
+    "new_name": "Ciclo Orientado: Arte Latinoamericano y Argentino"
+  },
+  {
+    "id": 591,
+    "old_name": "Ciclo Orientado-Arte Moderno y Contemporáneo",
+    "new_name": "Ciclo Orientado: Arte Moderno y Contemporáneo"
+  },
+  {
+    "id": 648,
+    "old_name": "1° cuatrimestre",
+    "new_name": "1° Cuatrimestre"
+  },
+  {
+    "id": 650,
+    "old_name": "3° cuatrimestre",
+    "new_name": "3° Cuatrimestre"
+  },
+  {
+    "id": 651,
+    "old_name": "4º Cuatrimestre",
+    "new_name": "4° Cuatrimestre"
+  },
+  {
+    "id": 652,
+    "old_name": "5º Cuatrimestre",
+    "new_name": "5° Cuatrimestre"
+  },
+  {
+    "id": 653,
+    "old_name": "1° cuatrimestre",
+    "new_name": "1° Cuatrimestre"
+  },
+  {
+    "id": 659,
+    "old_name": "1º Cuatrimestre",
+    "new_name": "1° Cuatrimestre"
+  },
+  {
+    "id": 661,
+    "old_name": "3º Cuatrimestre",
+    "new_name": "3° Cuatrimestre"
+  },
+  {
+    "id": 662,
+    "old_name": "4º Cuatrimestre",
+    "new_name": "4° Cuatrimestre"
+  },
+  {
+    "id": 663,
+    "old_name": "5º Cuatrimestre",
+    "new_name": "5° Cuatrimestre"
+  },
+  {
+    "id": 664,
+    "old_name": "6º Cuatrimestre",
+    "new_name": "6° Cuatrimestre"
+  },
+  {
+    "id": 676,
+    "old_name": "Primer Ciclo-CBC",
+    "new_name": "Primer Ciclo - CBC"
+  },
+  {
+    "id": 693,
+    "old_name": "CICLO BÁSICO COMÚN",
+    "new_name": "Ciclo Básico Común"
+  },
+  {
+    "id": 694,
+    "old_name": "SEGUNDO CICLO",
+    "new_name": "Segundo Ciclo"
+  }
+]
