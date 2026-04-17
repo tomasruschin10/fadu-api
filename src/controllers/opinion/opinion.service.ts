@@ -45,7 +45,27 @@ export class OpinionService {
     if (!opinion) {
       throw new HttpException("opinion not found", HttpStatus.NOT_FOUND);
     }
-    return await this.opinionUsefulRepository.toggle(opinionId, userId);
+    const result = await this.opinionUsefulRepository.toggle(opinionId, userId);
+
+    if (
+      result?.liked &&
+      opinion.student_id &&
+      opinion.student_id !== userId
+    ) {
+      const subjectName = opinion.subject?.name ?? "tu opinión";
+      this.notifications
+        .sendOne({
+          userId: opinion.student_id,
+          title: "¡Tu opinión fue útil!",
+          body: `A alguien le sirvió tu opinión sobre ${subjectName}`,
+          type: "opinion",
+          referenceId: opinionId,
+          mode: "auto",
+        })
+        .catch(() => undefined);
+    }
+
+    return result;
   }
 
   async report(
@@ -130,7 +150,7 @@ export class OpinionService {
       `Alguien dejó una opinión en ${subjectName}`,
       "opinion",
       opinion.id,
-      "in_app_only",
+      "auto",
     );
   }
 

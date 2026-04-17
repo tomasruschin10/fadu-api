@@ -7,12 +7,16 @@ import { UserEvent } from "src/models/userEvent.entity";
 
 import { NotificationService } from "./notification.service";
 
-function tomorrowISO(): string {
+function offsetISO(daysAhead: number): string {
   const d = new Date();
-  d.setDate(d.getDate() + 1);
+  d.setDate(d.getDate() + daysAhead);
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function tomorrowISO(): string {
+  return offsetISO(1);
 }
 
 @Injectable()
@@ -66,6 +70,47 @@ export class NotificationCronService {
       } catch (e) {
         this.logger.error(
           `academic notify failed for event ${ev.id}: ${(e as Error).message}`,
+        );
+      }
+    }
+  }
+
+  /**
+   * 13:00 UTC = 10:00 AR. Inscription reminders 3 days before.
+   * Matches events with event_type "inscription" whose start_date is in 3 days.
+   */
+  @Cron("0 13 * * *")
+  async inscriptionReminder() {
+    const target = offsetISO(3);
+    this.logger.log(`Inscription reminder cron for date=${target}`);
+    let events: AcademicEvent[] = [];
+    try {
+      events = await this.academicEventRepo.find({
+        where: { start_date: target, event_type: "inscription" },
+      });
+    } catch (e) {
+      this.logger.error(`fetch inscription events failed: ${(e as Error).message}`);
+      return;
+    }
+
+    for (const ev of events) {
+      try {
+        const userIds = await this.notifications.getUsersInFaculty(ev.faculty_id);
+        if (userIds.length === 0) continue;
+        await this.notifications.sendMany(
+          userIds,
+          `Inscripción en 3 días`,
+          `${ev.title} — ${target.slice(5).replace("-", "/")}`,
+          "academic",
+          ev.id,
+          "auto",
+        );
+        this.logger.log(
+          `inscription reminder: event=${ev.id} faculty=${ev.faculty_id} users=${userIds.length}`,
+        );
+      } catch (e) {
+        this.logger.error(
+          `inscription reminder failed for event ${ev.id}: ${(e as Error).message}`,
         );
       }
     }
