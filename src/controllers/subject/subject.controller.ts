@@ -1,4 +1,4 @@
-import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, Headers, UsePipes, ValidationPipe} from '@nestjs/common';
+import {Body, Controller, Get, HttpCode, HttpException, HttpStatus, Inject, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, Headers, UsePipes, ValidationPipe} from '@nestjs/common';
 
 import { SubjectService } from './subject.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -6,12 +6,18 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { BodySubjects, subjectBody, subjectUpdateBody } from './interfaces/subject.interfaces';
 import * as jwt from 'jsonwebtoken';
 import { CreateSubjectsPayloadDto, SubjectResponseDto } from './dto/SubjectDto.dto';
+import { Connection } from 'typeorm';
+import * as fs from 'fs';
+import * as path from 'path';
 
 @ApiTags('Subject')
 @Controller('subject')
 export class SubjectController {
-  
-    constructor(private subjectService: SubjectService) {}
+
+    constructor(
+      private subjectService: SubjectService,
+      @Inject('DbConnectionToken') private readonly connection: Connection,
+    ) {}
 
     
     @UseGuards(JwtAuthGuard)
@@ -51,6 +57,35 @@ export class SubjectController {
     @ApiResponse({status: 200, description: 'Correct', type: SubjectResponseDto})
     async getMany() {
       return await this.subjectService.getMany();
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('seed-correlatives')
+    @HttpCode(200)
+    @ApiResponse({ status: 200, description: 'Seed correlatives for engineering careers' })
+    async seedCorrelatives() {
+      const sqlPath = path.join(__dirname, 'correlatives-seed.sql');
+      const sql = fs.readFileSync(sqlPath, 'utf-8');
+      const statements = sql
+        .split('\n')
+        .filter((line) => line.trim().startsWith('INSERT'))
+        .map((line) => line.trim());
+      let inserted = 0;
+      let skipped = 0;
+      for (const stmt of statements) {
+        try {
+          await this.connection.query(stmt);
+          inserted++;
+        } catch (e: any) {
+          if (e?.code === 'ER_DUP_ENTRY') {
+            skipped++;
+          } else {
+            console.error(`[SEED] failed: ${stmt.slice(0, 80)} — ${e?.message}`);
+            skipped++;
+          }
+        }
+      }
+      return { statusCode: 200, inserted, skipped, total: statements.length };
     }
 
     @UseGuards(JwtAuthGuard)
