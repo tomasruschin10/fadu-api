@@ -20,6 +20,8 @@ import { parseDate } from "src/utils/helpers";
 export interface IUserLogin {
   id: number;
   username: string;
+  name: string | null;
+  lastname: string | null;
   email: string;
   password: string;
   phone: string | null;
@@ -54,6 +56,8 @@ export class UserRepository {
     return {
       id: user.id,
       username: user.username,
+      name: user.name ?? null,
+      lastname: user.lastname ?? null,
       email: user.email,
       phone: user.phone ?? null,
       password: user.password,

@@ -60,6 +60,12 @@ export class Subject {
   @Column({nullable:true, default: null, type: 'int'})
   faculty_id: number | null;
 
+  @Column({ type: "text", nullable: true, select: false })
+  ai_summary: string | null;
+
+  @Column({ type: "timestamp", nullable: true, select: false })
+  ai_summary_updated_at: Date | null;
+
   @CreateDateColumn({ type: "timestamp" })
   created_at: Moment;
 
