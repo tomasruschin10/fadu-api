@@ -6,9 +6,8 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { BodySubjects, subjectBody, subjectUpdateBody } from './interfaces/subject.interfaces';
 import * as jwt from 'jsonwebtoken';
 import { CreateSubjectsPayloadDto, SubjectResponseDto } from './dto/SubjectDto.dto';
-import { Connection } from 'typeorm';
-import * as fs from 'fs';
-import * as path from 'path';
+import { Repository } from 'typeorm';
+import { SubjectParent } from 'src/models/subjectParent.entity';
 
 @ApiTags('Subject')
 @Controller('subject')
@@ -16,7 +15,8 @@ export class SubjectController {
 
     constructor(
       private subjectService: SubjectService,
-      @Inject('DbConnectionToken') private readonly connection: Connection,
+      @Inject('SUBJECT_PARENT_REPOSITORY')
+      private readonly subjectParentRepo: Repository<SubjectParent>,
     ) {}
 
     
@@ -64,28 +64,31 @@ export class SubjectController {
     @HttpCode(200)
     @ApiResponse({ status: 200, description: 'Seed correlatives for engineering careers' })
     async seedCorrelatives() {
-      const sqlPath = path.join(__dirname, 'correlatives-seed.sql');
-      const sql = fs.readFileSync(sqlPath, 'utf-8');
-      const statements = sql
-        .split('\n')
-        .filter((line) => line.trim().startsWith('INSERT'))
-        .map((line) => line.trim());
+      const pairs: [number, number][] = [];
+      const sqlPath = require('path').join(__dirname, 'correlatives-seed.sql');
+      const sql = require('fs').readFileSync(sqlPath, 'utf-8') as string;
+      const re = /VALUES\s*\((\d+),\s*(\d+)\)/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(sql))) {
+        pairs.push([Number(m[1]), Number(m[2])]);
+      }
       let inserted = 0;
       let skipped = 0;
-      for (const stmt of statements) {
+      for (const [subjectId, parentId] of pairs) {
+        const exists = await this.subjectParentRepo.findOne({
+          where: { subject_id: subjectId, subject_parent_id: parentId },
+        });
+        if (exists) { skipped++; continue; }
         try {
-          await this.connection.query(stmt);
+          await this.subjectParentRepo.save(
+            this.subjectParentRepo.create({ subject_id: subjectId, subject_parent_id: parentId }),
+          );
           inserted++;
-        } catch (e: any) {
-          if (e?.code === 'ER_DUP_ENTRY') {
-            skipped++;
-          } else {
-            console.error(`[SEED] failed: ${stmt.slice(0, 80)} — ${e?.message}`);
-            skipped++;
-          }
+        } catch {
+          skipped++;
         }
       }
-      return { statusCode: 200, inserted, skipped, total: statements.length };
+      return { statusCode: 200, inserted, skipped, total: pairs.length };
     }
 
     @UseGuards(JwtAuthGuard)
