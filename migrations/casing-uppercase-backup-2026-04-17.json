@@ -1,0 +1,1487 @@
+[
+  {
+    "id": 145,
+    "old_name": "CBC (o UBA XXI)",
+    "new_name": "CBC (O UBA XXI)"
+  },
+  {
+    "id": 146,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 147,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 148,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 162,
+    "old_name": "CBC (o UBA XXI)",
+    "new_name": "CBC (O UBA XXI)"
+  },
+  {
+    "id": 178,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 179,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 183,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 188,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 189,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 190,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 191,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 194,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 195,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 196,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 197,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 198,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 199,
+    "old_name": "Sexto Año",
+    "new_name": "SEXTO AÑO"
+  },
+  {
+    "id": 244,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 249,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 252,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 261,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 267,
+    "old_name": "Segundo Ciclo",
+    "new_name": "SEGUNDO CICLO"
+  },
+  {
+    "id": 280,
+    "old_name": "Primer Ciclo - CBC",
+    "new_name": "PRIMER CICLO - CBC"
+  },
+  {
+    "id": 281,
+    "old_name": "Segundo Ciclo",
+    "new_name": "SEGUNDO CICLO"
+  },
+  {
+    "id": 282,
+    "old_name": "Materias Electivas",
+    "new_name": "MATERIAS ELECTIVAS"
+  },
+  {
+    "id": 284,
+    "old_name": "Primer Ciclo - CBC",
+    "new_name": "PRIMER CICLO - CBC"
+  },
+  {
+    "id": 291,
+    "old_name": "Primer Ciclo - CBC",
+    "new_name": "PRIMER CICLO - CBC"
+  },
+  {
+    "id": 295,
+    "old_name": "Primer Ciclo - CBC",
+    "new_name": "PRIMER CICLO - CBC"
+  },
+  {
+    "id": 299,
+    "old_name": "Primer Ciclo - CBC",
+    "new_name": "PRIMER CICLO - CBC"
+  },
+  {
+    "id": 303,
+    "old_name": "Primer Ciclo - CBC",
+    "new_name": "PRIMER CICLO - CBC"
+  },
+  {
+    "id": 307,
+    "old_name": "Primer Ciclo - CBC",
+    "new_name": "PRIMER CICLO - CBC"
+  },
+  {
+    "id": 311,
+    "old_name": "Primer Ciclo - CBC",
+    "new_name": "PRIMER CICLO - CBC"
+  },
+  {
+    "id": 315,
+    "old_name": "Primer Ciclo - CBC",
+    "new_name": "PRIMER CICLO - CBC"
+  },
+  {
+    "id": 318,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 322,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 324,
+    "old_name": "Primer Ciclo",
+    "new_name": "PRIMER CICLO"
+  },
+  {
+    "id": 325,
+    "old_name": "Segundo Ciclo",
+    "new_name": "SEGUNDO CICLO"
+  },
+  {
+    "id": 326,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 327,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 328,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 329,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 330,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 331,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 332,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 333,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 334,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 335,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 336,
+    "old_name": "Sexto Año",
+    "new_name": "SEXTO AÑO"
+  },
+  {
+    "id": 338,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 339,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 340,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 341,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 342,
+    "old_name": "Primer Año",
+    "new_name": "PRIMER AÑO"
+  },
+  {
+    "id": 343,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 344,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 345,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 346,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 364,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 365,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 366,
+    "old_name": "Primer Año",
+    "new_name": "PRIMER AÑO"
+  },
+  {
+    "id": 367,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 368,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 372,
+    "old_name": "Primer Año",
+    "new_name": "PRIMER AÑO"
+  },
+  {
+    "id": 373,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 374,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 375,
+    "old_name": "Primer Año",
+    "new_name": "PRIMER AÑO"
+  },
+  {
+    "id": 376,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 377,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 378,
+    "old_name": "Primer Año",
+    "new_name": "PRIMER AÑO"
+  },
+  {
+    "id": 379,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 380,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 381,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 383,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 385,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 391,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 392,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 393,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 394,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 395,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 396,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 405,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 409,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 411,
+    "old_name": "Orientaciones Terminales - Periodismo",
+    "new_name": "ORIENTACIONES TERMINALES - PERIODISMO"
+  },
+  {
+    "id": 412,
+    "old_name": "Orientaciones Terminales-Comunicación y Procesos Educativos",
+    "new_name": "ORIENTACIONES TERMINALES-COMUNICACIÓN Y PROCESOS EDUCATIVOS"
+  },
+  {
+    "id": 413,
+    "old_name": "Orientaciones Terminales-Opinión Pública y Publicidad",
+    "new_name": "ORIENTACIONES TERMINALES-OPINIÓN PÚBLICA Y PUBLICIDAD"
+  },
+  {
+    "id": 414,
+    "old_name": "Orientaciones Terminales-Comunicación Comunitaria",
+    "new_name": "ORIENTACIONES TERMINALES-COMUNICACIÓN COMUNITARIA"
+  },
+  {
+    "id": 415,
+    "old_name": "Orientaciones Terminales-Políticas y Planificación de la Comunicación",
+    "new_name": "ORIENTACIONES TERMINALES-POLÍTICAS Y PLANIFICACIÓN DE LA COMUNICACIÓN"
+  },
+  {
+    "id": 416,
+    "old_name": "Idiomas",
+    "new_name": "IDIOMAS"
+  },
+  {
+    "id": 417,
+    "old_name": "Profesorado – Área de Formación Pedagógica",
+    "new_name": "PROFESORADO – ÁREA DE FORMACIÓN PEDAGÓGICA"
+  },
+  {
+    "id": 418,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 423,
+    "old_name": "Idioma",
+    "new_name": "IDIOMA"
+  },
+  {
+    "id": 424,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 430,
+    "old_name": "Idioma",
+    "new_name": "IDIOMA"
+  },
+  {
+    "id": 431,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 435,
+    "old_name": "Idiomas",
+    "new_name": "IDIOMAS"
+  },
+  {
+    "id": 436,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 437,
+    "old_name": "Ciclo de Formación Profesional",
+    "new_name": "CICLO DE FORMACIÓN PROFESIONAL"
+  },
+  {
+    "id": 439,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 440,
+    "old_name": "Ciclo de Formación Profesional",
+    "new_name": "CICLO DE FORMACIÓN PROFESIONAL"
+  },
+  {
+    "id": 445,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 446,
+    "old_name": "Ciclo de Formación Profesional",
+    "new_name": "CICLO DE FORMACIÓN PROFESIONAL"
+  },
+  {
+    "id": 448,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 449,
+    "old_name": "Ciclo de Formación Profesional",
+    "new_name": "CICLO DE FORMACIÓN PROFESIONAL"
+  },
+  {
+    "id": 451,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 452,
+    "old_name": "Ciclo de Formación Profesional",
+    "new_name": "CICLO DE FORMACIÓN PROFESIONAL"
+  },
+  {
+    "id": 453,
+    "old_name": "Materias Electivas",
+    "new_name": "MATERIAS ELECTIVAS"
+  },
+  {
+    "id": 455,
+    "old_name": "Primer Año",
+    "new_name": "PRIMER AÑO"
+  },
+  {
+    "id": 456,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 457,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 458,
+    "old_name": "Primer Año (CBC)",
+    "new_name": "PRIMER AÑO (CBC)"
+  },
+  {
+    "id": 459,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 460,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 461,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 462,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 463,
+    "old_name": "Sexto Año",
+    "new_name": "SEXTO AÑO"
+  },
+  {
+    "id": 464,
+    "old_name": "Electivas- Área Producción Animal",
+    "new_name": "ELECTIVAS- ÁREA PRODUCCIÓN ANIMAL"
+  },
+  {
+    "id": 465,
+    "old_name": "Electivas - Área Producción Vegetal",
+    "new_name": "ELECTIVAS - ÁREA PRODUCCIÓN VEGETAL"
+  },
+  {
+    "id": 466,
+    "old_name": "Electivas-Área de libre elección",
+    "new_name": "ELECTIVAS-ÁREA DE LIBRE ELECCIÓN"
+  },
+  {
+    "id": 467,
+    "old_name": "Primer Año (CBC)",
+    "new_name": "PRIMER AÑO (CBC)"
+  },
+  {
+    "id": 468,
+    "old_name": "Ciclo Profesional Segundo Año",
+    "new_name": "CICLO PROFESIONAL SEGUNDO AÑO"
+  },
+  {
+    "id": 469,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 470,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 471,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 473,
+    "old_name": "Sexto Año",
+    "new_name": "SEXTO AÑO"
+  },
+  {
+    "id": 475,
+    "old_name": "Primer Año (CBC)",
+    "new_name": "PRIMER AÑO (CBC)"
+  },
+  {
+    "id": 476,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 477,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 479,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 480,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 481,
+    "old_name": "Primer Año (CBC)",
+    "new_name": "PRIMER AÑO (CBC)"
+  },
+  {
+    "id": 482,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 483,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 484,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 485,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 486,
+    "old_name": "Primer Año (Ciclo Básico Común)",
+    "new_name": "PRIMER AÑO (CICLO BÁSICO COMÚN)"
+  },
+  {
+    "id": 487,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 488,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 489,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 490,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 491,
+    "old_name": "Primer Año (CBC)",
+    "new_name": "PRIMER AÑO (CBC)"
+  },
+  {
+    "id": 492,
+    "old_name": "Ciclo Profesional Segundo Año",
+    "new_name": "CICLO PROFESIONAL SEGUNDO AÑO"
+  },
+  {
+    "id": 493,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 494,
+    "old_name": "Cuarto Año",
+    "new_name": "CUARTO AÑO"
+  },
+  {
+    "id": 495,
+    "old_name": "Quinto Año",
+    "new_name": "QUINTO AÑO"
+  },
+  {
+    "id": 496,
+    "old_name": "Asignaturas/espacios curriculares electivos",
+    "new_name": "ASIGNATURAS/ESPACIOS CURRICULARES ELECTIVOS"
+  },
+  {
+    "id": 497,
+    "old_name": "Primer Año",
+    "new_name": "PRIMER AÑO"
+  },
+  {
+    "id": 498,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 499,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 500,
+    "old_name": "Primer Año",
+    "new_name": "PRIMER AÑO"
+  },
+  {
+    "id": 501,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 502,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 503,
+    "old_name": "Primer Año",
+    "new_name": "PRIMER AÑO"
+  },
+  {
+    "id": 504,
+    "old_name": "Segundo Año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 505,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 506,
+    "old_name": "Primer Año",
+    "new_name": "PRIMER AÑO"
+  },
+  {
+    "id": 507,
+    "old_name": "Segundo año",
+    "new_name": "SEGUNDO AÑO"
+  },
+  {
+    "id": 508,
+    "old_name": "Tercer Año",
+    "new_name": "TERCER AÑO"
+  },
+  {
+    "id": 511,
+    "old_name": "Ciclo Básico Común (CBC)",
+    "new_name": "CICLO BÁSICO COMÚN (CBC)"
+  },
+  {
+    "id": 512,
+    "old_name": "Ciclo Troncal",
+    "new_name": "CICLO TRONCAL"
+  },
+  {
+    "id": 513,
+    "old_name": "Orientación Biotecnología y Desarrollo Sostenible",
+    "new_name": "ORIENTACIÓN BIOTECNOLOGÍA Y DESARROLLO SOSTENIBLE"
+  },
+  {
+    "id": 514,
+    "old_name": "Orientación Biotecnología en Salud Humana",
+    "new_name": "ORIENTACIÓN BIOTECNOLOGÍA EN SALUD HUMANA"
+  },
+  {
+    "id": 515,
+    "old_name": "Orientación en Salud y Producción Animal",
+    "new_name": "ORIENTACIÓN EN SALUD Y PRODUCCIÓN ANIMAL"
+  },
+  {
+    "id": 516,
+    "old_name": "Orientación en Biotecnología Vegetal",
+    "new_name": "ORIENTACIÓN EN BIOTECNOLOGÍA VEGETAL"
+  },
+  {
+    "id": 524,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 525,
+    "old_name": "Ciclo Troncal",
+    "new_name": "CICLO TRONCAL"
+  },
+  {
+    "id": 526,
+    "old_name": "Ciclo Orientado: Artes Visuales",
+    "new_name": "CICLO ORIENTADO: ARTES VISUALES"
+  },
+  {
+    "id": 527,
+    "old_name": "Ciclo Orientado: Música",
+    "new_name": "CICLO ORIENTADO: MÚSICA"
+  },
+  {
+    "id": 528,
+    "old_name": "Ciclo Orientado: Artes Escénicas",
+    "new_name": "CICLO ORIENTADO: ARTES ESCÉNICAS"
+  },
+  {
+    "id": 529,
+    "old_name": "Ciclo Orientado: Cine y Artes Audiovisuales",
+    "new_name": "CICLO ORIENTADO: CINE Y ARTES AUDIOVISUALES"
+  },
+  {
+    "id": 530,
+    "old_name": "Ciclo Orientado: Arte Latinoamericano y Argentino",
+    "new_name": "CICLO ORIENTADO: ARTE LATINOAMERICANO Y ARGENTINO"
+  },
+  {
+    "id": 531,
+    "old_name": "Ciclo Orientado: Arte Moderno y Contemporáneo",
+    "new_name": "CICLO ORIENTADO: ARTE MODERNO Y CONTEMPORÁNEO"
+  },
+  {
+    "id": 532,
+    "old_name": "Idiomas",
+    "new_name": "IDIOMAS"
+  },
+  {
+    "id": 533,
+    "old_name": "Campo de Formación General",
+    "new_name": "CAMPO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 534,
+    "old_name": "Campo de Formación de Fundamento",
+    "new_name": "CAMPO DE FORMACIÓN DE FUNDAMENTO"
+  },
+  {
+    "id": 535,
+    "old_name": "Campo de Formación Técnico-Específico",
+    "new_name": "CAMPO DE FORMACIÓN TÉCNICO-ESPECÍFICO"
+  },
+  {
+    "id": 536,
+    "old_name": "Ciclo Básico Común (CBC)",
+    "new_name": "CICLO BÁSICO COMÚN (CBC)"
+  },
+  {
+    "id": 537,
+    "old_name": "Ciclo de Formación General (CFG)",
+    "new_name": "CICLO DE FORMACIÓN GENERAL (CFG)"
+  },
+  {
+    "id": 538,
+    "old_name": "Ciclo de Formación Orientada – Orientación Sociocultural",
+    "new_name": "CICLO DE FORMACIÓN ORIENTADA – ORIENTACIÓN SOCIOCULTURAL"
+  },
+  {
+    "id": 539,
+    "old_name": "Ciclo de Formación Orientada – Orientación Arqueología",
+    "new_name": "CICLO DE FORMACIÓN ORIENTADA – ORIENTACIÓN ARQUEOLOGÍA"
+  },
+  {
+    "id": 540,
+    "old_name": "Idiomas",
+    "new_name": "IDIOMAS"
+  },
+  {
+    "id": 541,
+    "old_name": "Campo de Formación General",
+    "new_name": "CAMPO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 542,
+    "old_name": "Campo de Formación de Fundamento",
+    "new_name": "CAMPO DE FORMACIÓN DE FUNDAMENTO"
+  },
+  {
+    "id": 543,
+    "old_name": "Campo de Formación Específica",
+    "new_name": "CAMPO DE FORMACIÓN ESPECÍFICA"
+  },
+  {
+    "id": 544,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 545,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 546,
+    "old_name": "CFO-Área socio-histórico-cultural",
+    "new_name": "CFO-ÁREA SOCIO-HISTÓRICO-CULTURAL"
+  },
+  {
+    "id": 547,
+    "old_name": "CFO-Área de Pedagogía",
+    "new_name": "CFO-ÁREA DE PEDAGOGÍA"
+  },
+  {
+    "id": 548,
+    "old_name": "CFO-Área de Política y Administración",
+    "new_name": "CFO-ÁREA DE POLÍTICA Y ADMINISTRACIÓN"
+  },
+  {
+    "id": 549,
+    "old_name": "CFO-Área de Educación, Tecnologías y Comunicación",
+    "new_name": "CFO-ÁREA DE EDUCACIÓN, TECNOLOGÍAS Y COMUNICACIÓN"
+  },
+  {
+    "id": 550,
+    "old_name": "CFO-Área de Didáctica",
+    "new_name": "CFO-ÁREA DE DIDÁCTICA"
+  },
+  {
+    "id": 552,
+    "old_name": "CFO-Área Psicopedagogía, Psicología y Aprendizaje",
+    "new_name": "CFO-ÁREA PSICOPEDAGOGÍA, PSICOLOGÍA Y APRENDIZAJE"
+  },
+  {
+    "id": 553,
+    "old_name": "Suborientación Psicología",
+    "new_name": "SUBORIENTACIÓN PSICOLOGÍA"
+  },
+  {
+    "id": 554,
+    "old_name": "Suborientación Psicopedagogía",
+    "new_name": "SUBORIENTACIÓN PSICOPEDAGOGÍA"
+  },
+  {
+    "id": 555,
+    "old_name": "CFO-Área Formación Docente, educación y trabajo",
+    "new_name": "CFO-ÁREA FORMACIÓN DOCENTE, EDUCACIÓN Y TRABAJO"
+  },
+  {
+    "id": 556,
+    "old_name": "Suborientación Trabajo",
+    "new_name": "SUBORIENTACIÓN TRABAJO"
+  },
+  {
+    "id": 557,
+    "old_name": "Suborientación Formación Docente",
+    "new_name": "SUBORIENTACIÓN FORMACIÓN DOCENTE"
+  },
+  {
+    "id": 559,
+    "old_name": "Idiomas",
+    "new_name": "IDIOMAS"
+  },
+  {
+    "id": 560,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 561,
+    "old_name": "Materias de Grado",
+    "new_name": "MATERIAS DE GRADO"
+  },
+  {
+    "id": 562,
+    "old_name": "Idiomas",
+    "new_name": "IDIOMAS"
+  },
+  {
+    "id": 564,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 565,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 566,
+    "old_name": "Ciclo de Formación Orientada",
+    "new_name": "CICLO DE FORMACIÓN ORIENTADA"
+  },
+  {
+    "id": 568,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 569,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 570,
+    "old_name": "Ciclo de Formación Específica-Orientación en Geografía Natural",
+    "new_name": "CICLO DE FORMACIÓN ESPECÍFICA-ORIENTACIÓN EN GEOGRAFÍA NATURAL"
+  },
+  {
+    "id": 573,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 574,
+    "old_name": "Ciclo de Grado",
+    "new_name": "CICLO DE GRADO"
+  },
+  {
+    "id": 575,
+    "old_name": "Idiomas",
+    "new_name": "IDIOMAS"
+  },
+  {
+    "id": 577,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 578,
+    "old_name": "Ciclo de Grado",
+    "new_name": "CICLO DE GRADO"
+  },
+  {
+    "id": 579,
+    "old_name": "Ciclo de Orientación",
+    "new_name": "CICLO DE ORIENTACIÓN"
+  },
+  {
+    "id": 580,
+    "old_name": "Idioma",
+    "new_name": "IDIOMA"
+  },
+  {
+    "id": 584,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 585,
+    "old_name": "Ciclo Troncal",
+    "new_name": "CICLO TRONCAL"
+  },
+  {
+    "id": 586,
+    "old_name": "Ciclo Orientado-Artes Visuales",
+    "new_name": "CICLO ORIENTADO-ARTES VISUALES"
+  },
+  {
+    "id": 587,
+    "old_name": "Ciclo Orientado: Música",
+    "new_name": "CICLO ORIENTADO: MÚSICA"
+  },
+  {
+    "id": 588,
+    "old_name": "Ciclo Orientado: Artes Escénicas",
+    "new_name": "CICLO ORIENTADO: ARTES ESCÉNICAS"
+  },
+  {
+    "id": 589,
+    "old_name": "Ciclo Orientado: Cine y Artes Audiovisuales",
+    "new_name": "CICLO ORIENTADO: CINE Y ARTES AUDIOVISUALES"
+  },
+  {
+    "id": 590,
+    "old_name": "Ciclo Orientado: Arte Latinoamericano y Argentino",
+    "new_name": "CICLO ORIENTADO: ARTE LATINOAMERICANO Y ARGENTINO"
+  },
+  {
+    "id": 591,
+    "old_name": "Ciclo Orientado: Arte Moderno y Contemporáneo",
+    "new_name": "CICLO ORIENTADO: ARTE MODERNO Y CONTEMPORÁNEO"
+  },
+  {
+    "id": 592,
+    "old_name": "Idiomas",
+    "new_name": "IDIOMAS"
+  },
+  {
+    "id": 593,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 594,
+    "old_name": "Ciclo Profesional-2º Año",
+    "new_name": "CICLO PROFESIONAL-2º AÑO"
+  },
+  {
+    "id": 595,
+    "old_name": "Ciclo Profesional-3º Año",
+    "new_name": "CICLO PROFESIONAL-3º AÑO"
+  },
+  {
+    "id": 596,
+    "old_name": "Ciclo Profesional-4ºAño",
+    "new_name": "CICLO PROFESIONAL-4ºAÑO"
+  },
+  {
+    "id": 597,
+    "old_name": "Ciclo Profesional-5ºAño",
+    "new_name": "CICLO PROFESIONAL-5ºAÑO"
+  },
+  {
+    "id": 598,
+    "old_name": "Ciclo Profesional-6ºAño",
+    "new_name": "CICLO PROFESIONAL-6ºAÑO"
+  },
+  {
+    "id": 599,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 602,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 603,
+    "old_name": "Ciclo de Formación Profesional",
+    "new_name": "CICLO DE FORMACIÓN PROFESIONAL"
+  },
+  {
+    "id": 605,
+    "old_name": "Idioma",
+    "new_name": "IDIOMA"
+  },
+  {
+    "id": 606,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 607,
+    "old_name": "Carrera",
+    "new_name": "CARRERA"
+  },
+  {
+    "id": 608,
+    "old_name": "Prácticas Profesionales",
+    "new_name": "PRÁCTICAS PROFESIONALES"
+  },
+  {
+    "id": 610,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 615,
+    "old_name": "Carrera",
+    "new_name": "CARRERA"
+  },
+  {
+    "id": 616,
+    "old_name": "Idioma",
+    "new_name": "IDIOMA"
+  },
+  {
+    "id": 617,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 618,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 619,
+    "old_name": "Idiomas",
+    "new_name": "IDIOMAS"
+  },
+  {
+    "id": 620,
+    "old_name": "Ciclo de Formación Profesional",
+    "new_name": "CICLO DE FORMACIÓN PROFESIONAL"
+  },
+  {
+    "id": 621,
+    "old_name": "Ciclo de Formación Pedagógica",
+    "new_name": "CICLO DE FORMACIÓN PEDAGÓGICA"
+  },
+  {
+    "id": 622,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 623,
+    "old_name": "3º y 4º Cuatrimestre",
+    "new_name": "3º Y 4º CUATRIMESTRE"
+  },
+  {
+    "id": 624,
+    "old_name": "5º y 6º Cuatrimestre",
+    "new_name": "5º Y 6º CUATRIMESTRE"
+  },
+  {
+    "id": 625,
+    "old_name": "7º y 8º Cuatrimestre",
+    "new_name": "7º Y 8º CUATRIMESTRE"
+  },
+  {
+    "id": 626,
+    "old_name": "9º y 10º Cuatrimestre",
+    "new_name": "9º Y 10º CUATRIMESTRE"
+  },
+  {
+    "id": 627,
+    "old_name": "11º Cuatrimestre",
+    "new_name": "11º CUATRIMESTRE"
+  },
+  {
+    "id": 628,
+    "old_name": "Materias Electivas",
+    "new_name": "MATERIAS ELECTIVAS"
+  },
+  {
+    "id": 629,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 630,
+    "old_name": "3º y 4º Cuatrimestre",
+    "new_name": "3º Y 4º CUATRIMESTRE"
+  },
+  {
+    "id": 631,
+    "old_name": "5º y 6º Cuatrimestre",
+    "new_name": "5º Y 6º CUATRIMESTRE"
+  },
+  {
+    "id": 632,
+    "old_name": "7º y 8º Cuatrimestre",
+    "new_name": "7º Y 8º CUATRIMESTRE"
+  },
+  {
+    "id": 633,
+    "old_name": "9º y 10º Cuatrimestre",
+    "new_name": "9º Y 10º CUATRIMESTRE"
+  },
+  {
+    "id": 634,
+    "old_name": "Orientación",
+    "new_name": "ORIENTACIÓN"
+  },
+  {
+    "id": 635,
+    "old_name": "Asignaturas obligatorias con elección del momento de cursada",
+    "new_name": "ASIGNATURAS OBLIGATORIAS CON ELECCIÓN DEL MOMENTO DE CURSADA"
+  },
+  {
+    "id": 636,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 637,
+    "old_name": "Ciclo de Formación General",
+    "new_name": "CICLO DE FORMACIÓN GENERAL"
+  },
+  {
+    "id": 638,
+    "old_name": "Ciclo de Formación Específica",
+    "new_name": "CICLO DE FORMACIÓN ESPECÍFICA"
+  },
+  {
+    "id": 639,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 640,
+    "old_name": "3º y 4º Cuatrimestre",
+    "new_name": "3º Y 4º CUATRIMESTRE"
+  },
+  {
+    "id": 641,
+    "old_name": "5º y 6º Cuatrimestre",
+    "new_name": "5º Y 6º CUATRIMESTRE"
+  },
+  {
+    "id": 642,
+    "old_name": "7º y 8º Cuatrimestre",
+    "new_name": "7º Y 8º CUATRIMESTRE"
+  },
+  {
+    "id": 643,
+    "old_name": "9º Cuatrimestre- Orientación en Salud Humana",
+    "new_name": "9º CUATRIMESTRE- ORIENTACIÓN EN SALUD HUMANA"
+  },
+  {
+    "id": 644,
+    "old_name": "9º Cuatrimestre- Orientación en Salud y Producción Animal",
+    "new_name": "9º CUATRIMESTRE- ORIENTACIÓN EN SALUD Y PRODUCCIÓN ANIMAL"
+  },
+  {
+    "id": 646,
+    "old_name": "9º Cuatrimestre- Orientación Vegetal",
+    "new_name": "9º CUATRIMESTRE- ORIENTACIÓN VEGETAL"
+  },
+  {
+    "id": 647,
+    "old_name": "9° Cuatrimestre Orientación en Desarrollo Sostenible",
+    "new_name": "9° CUATRIMESTRE ORIENTACIÓN EN DESARROLLO SOSTENIBLE"
+  },
+  {
+    "id": 648,
+    "old_name": "1° Cuatrimestre",
+    "new_name": "1° CUATRIMESTRE"
+  },
+  {
+    "id": 649,
+    "old_name": "2º Cuatrimestre",
+    "new_name": "2º CUATRIMESTRE"
+  },
+  {
+    "id": 650,
+    "old_name": "3° Cuatrimestre",
+    "new_name": "3° CUATRIMESTRE"
+  },
+  {
+    "id": 651,
+    "old_name": "4° Cuatrimestre",
+    "new_name": "4° CUATRIMESTRE"
+  },
+  {
+    "id": 652,
+    "old_name": "5° Cuatrimestre",
+    "new_name": "5° CUATRIMESTRE"
+  },
+  {
+    "id": 653,
+    "old_name": "1° Cuatrimestre",
+    "new_name": "1° CUATRIMESTRE"
+  },
+  {
+    "id": 654,
+    "old_name": "2º Cuatrimestre",
+    "new_name": "2º CUATRIMESTRE"
+  },
+  {
+    "id": 655,
+    "old_name": "3° Cuatrimestre",
+    "new_name": "3° CUATRIMESTRE"
+  },
+  {
+    "id": 656,
+    "old_name": "4° Cuatrimestre",
+    "new_name": "4° CUATRIMESTRE"
+  },
+  {
+    "id": 657,
+    "old_name": "5° Cuatrimestre",
+    "new_name": "5° CUATRIMESTRE"
+  },
+  {
+    "id": 658,
+    "old_name": "6° Cuatrimestre",
+    "new_name": "6° CUATRIMESTRE"
+  },
+  {
+    "id": 659,
+    "old_name": "1º Cuatrimestre",
+    "new_name": "1º CUATRIMESTRE"
+  },
+  {
+    "id": 660,
+    "old_name": "2º Cuatrimestre",
+    "new_name": "2º CUATRIMESTRE"
+  },
+  {
+    "id": 661,
+    "old_name": "3º Cuatrimestre",
+    "new_name": "3º CUATRIMESTRE"
+  },
+  {
+    "id": 662,
+    "old_name": "4° Cuatrimestre",
+    "new_name": "4° CUATRIMESTRE"
+  },
+  {
+    "id": 663,
+    "old_name": "5º Cuatrimestre",
+    "new_name": "5º CUATRIMESTRE"
+  },
+  {
+    "id": 664,
+    "old_name": "6º Cuatrimestre",
+    "new_name": "6º CUATRIMESTRE"
+  },
+  {
+    "id": 665,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 666,
+    "old_name": "Módulo Común",
+    "new_name": "MÓDULO COMÚN"
+  },
+  {
+    "id": 667,
+    "old_name": "Ciclo Superior- Salud Animal",
+    "new_name": "CICLO SUPERIOR- SALUD ANIMAL"
+  },
+  {
+    "id": 668,
+    "old_name": "Ciclo Superior-Medicina Preventiva",
+    "new_name": "CICLO SUPERIOR-MEDICINA PREVENTIVA"
+  },
+  {
+    "id": 669,
+    "old_name": "Ciclo Superior-Producción Animal",
+    "new_name": "CICLO SUPERIOR-PRODUCCIÓN ANIMAL"
+  },
+  {
+    "id": 674,
+    "old_name": "Primer Ciclo",
+    "new_name": "PRIMER CICLO"
+  },
+  {
+    "id": 675,
+    "old_name": "Segundo Ciclo",
+    "new_name": "SEGUNDO CICLO"
+  },
+  {
+    "id": 676,
+    "old_name": "Primer Ciclo - CBC",
+    "new_name": "PRIMER CICLO - CBC"
+  },
+  {
+    "id": 677,
+    "old_name": "Segundo Ciclo",
+    "new_name": "SEGUNDO CICLO"
+  },
+  {
+    "id": 693,
+    "old_name": "Ciclo Básico Común",
+    "new_name": "CICLO BÁSICO COMÚN"
+  },
+  {
+    "id": 694,
+    "old_name": "Segundo Ciclo",
+    "new_name": "SEGUNDO CICLO"
+  }
+]
