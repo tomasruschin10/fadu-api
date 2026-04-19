@@ -11,7 +11,6 @@ import { SubjectParent } from 'src/models/subjectParent.entity';
 import { CORRELATIVES_PAIRS } from './correlatives-data';
 import { CLEANUP_NULL_CHAIRS, CLEANUP_LABELS, CLEANUP_CHAIR_DUPES, CLEANUP_CHAIRS_TO_INFO } from './data-cleanup-2026-04-19';
 import { AGRO_CHAIRS } from './agro-chairs-data';
-import { AGRO_UPGRADE } from './agro-upgrade-data';
 import { Subject as SubjectEntity } from 'src/models/subject.entity';
 
 @ApiTags('Subject')
@@ -232,35 +231,4 @@ export class SubjectController {
       return { updated, skipped, total: AGRO_CHAIRS.length };
     }
 
-    @UseGuards(JwtAuthGuard)
-    @Post('upgrade-agro-chairs')
-    @HttpCode(200)
-    async upgradeAgroChairs() {
-      const qr = this.subjectRepo.manager.connection.createQueryRunner();
-      await qr.connect();
-      await qr.startTransaction();
-      let updated = 0;
-      let skipped = 0;
-      try {
-        for (const entry of AGRO_UPGRADE) {
-          const rows = await qr.query('SELECT chairs FROM subjects WHERE id = ?', [entry.id]);
-          if (!rows || rows.length === 0) { skipped++; continue; }
-          const current: string = rows[0].chairs || '';
-          const currentArr = current.split(',').map((s: string) => s.trim()).filter(Boolean);
-          const hasReal = currentArr.some(
-            (c: string) => c.toLowerCase() !== 'no especificado' && c.toLowerCase() !== 'cátedra única',
-          );
-          if (hasReal) { skipped++; continue; }
-          await qr.query('UPDATE subjects SET chairs = ? WHERE id = ?', [entry.chairs.join(','), entry.id]);
-          updated++;
-        }
-        await qr.commitTransaction();
-        return { updated, skipped, total: AGRO_UPGRADE.length, rolledBack: false };
-      } catch (e: any) {
-        await qr.rollbackTransaction();
-        return { updated: 0, skipped: 0, total: AGRO_UPGRADE.length, rolledBack: true, error: e?.message };
-      } finally {
-        await qr.release();
-      }
-    }
 }

@@ -151,7 +151,7 @@ export class ChairSuggestionService {
 
     let chairs: string[] = subject.chairs ?? [];
     chairs = chairs.filter(
-      (c) => c.toLowerCase() !== "no especificado",
+      (c) => c.toLowerCase() !== "no especificado" && c.toLowerCase() !== "cátedra única",
     );
     if (!chairs.some((c) => c.toLowerCase() === finalName.toLowerCase())) {
       chairs.push(finalName);
@@ -293,7 +293,7 @@ export class ChairSuggestionService {
 
         let chairs: string[] = subject.chairs ?? [];
         chairs = chairs.filter(
-          (c) => c.toLowerCase() !== "no especificado",
+          (c) => c.toLowerCase() !== "no especificado" && c.toLowerCase() !== "cátedra única",
         );
         if (!chairs.some((c) => c.toLowerCase() === suggestion.name.toLowerCase())) {
           chairs.push(suggestion.name);
