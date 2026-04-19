@@ -10,6 +10,7 @@ import { Repository } from 'typeorm';
 import { SubjectParent } from 'src/models/subjectParent.entity';
 import { CORRELATIVES_PAIRS } from './correlatives-data';
 import { CLEANUP_NULL_CHAIRS, CLEANUP_LABELS, CLEANUP_CHAIR_DUPES, CLEANUP_CHAIRS_TO_INFO } from './data-cleanup-2026-04-19';
+import { AGRO_CHAIRS } from './agro-chairs-data';
 import { Subject as SubjectEntity } from 'src/models/subject.entity';
 
 @ApiTags('Subject')
@@ -207,5 +208,26 @@ export class SubjectController {
       } finally {
         await qr.release();
       }
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('load-agro-chairs')
+    @HttpCode(200)
+    async loadAgroChairs() {
+      let updated = 0;
+      let skipped = 0;
+      for (const entry of AGRO_CHAIRS) {
+        const sub = await this.subjectRepo.findOne({ where: { id: entry.id } });
+        if (!sub) { skipped++; continue; }
+        const current = (sub as any).chairs as string[] | null;
+        const hasReal = current && current.some(
+          (c: string) => c.toLowerCase() !== 'no especificado',
+        );
+        if (hasReal) { skipped++; continue; }
+        (sub as any).chairs = entry.chairs;
+        await this.subjectRepo.save(sub);
+        updated++;
+      }
+      return { updated, skipped, total: AGRO_CHAIRS.length };
     }
 }

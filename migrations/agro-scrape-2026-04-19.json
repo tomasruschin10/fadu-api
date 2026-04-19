@@ -1,0 +1,245 @@
+[
+  {
+    "subject_id": 3029,
+    "subject_name": "Botánica Sistemática",
+    "chairs_scraped": [
+      "Bartoli",
+      "Rua"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/botanica_sistematica/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3032,
+    "subject_name": "Genética ",
+    "chairs_scraped": [
+      "Schrauf"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/genetica/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3036,
+    "subject_name": "Topografía Agrícola",
+    "chairs_scraped": [
+      "Solari"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/topografia/integrantes",
+    "confidence": "high",
+    "match_type": "fuzzy",
+    "match_score": 0.9
+  },
+  {
+    "subject_id": 3037,
+    "subject_name": "Producción Vegetal",
+    "chairs_scraped": [
+      "Scursoni"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/proteccion_vegetal/integrantes",
+    "confidence": "high",
+    "match_type": "fuzzy",
+    "match_score": 0.89
+  },
+  {
+    "subject_id": 3048,
+    "subject_name": "Fitopatología",
+    "chairs_scraped": [
+      "Carmona"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/fitopatologia/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3049,
+    "subject_name": "Zoología Agrícola",
+    "chairs_scraped": [
+      "Zavala"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/zoologia_agricola/integrantes",
+    "confidence": "high",
+    "match_type": "fuzzy",
+    "match_score": 0.9
+  },
+  {
+    "subject_id": 3050,
+    "subject_name": "Fertilidad de Suelos y Fertilización",
+    "chairs_scraped": [
+      "Rubio",
+      "Lavado"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/fertilidad_fertilizantes/integrantes",
+    "confidence": "high",
+    "match_type": "fuzzy",
+    "match_score": 0.9
+  },
+  {
+    "subject_id": 3055,
+    "subject_name": "Producción Lechera",
+    "chairs_scraped": [
+      "Rossi"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/produccion_lechera/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3057,
+    "subject_name": "Protección Vegetal",
+    "chairs_scraped": [
+      "Scursoni"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/proteccion_vegetal/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3061,
+    "subject_name": "Horticultura",
+    "chairs_scraped": [
+      "Logegaray"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/horticultura/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3064,
+    "subject_name": "Administración Rural ",
+    "chairs_scraped": [
+      "Lavignolle",
+      "Vicien"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/administracion_rural/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3067,
+    "subject_name": "Fruticultura",
+    "chairs_scraped": [
+      "Windauer",
+      "Insausti"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/fruticultura/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3069,
+    "subject_name": "Acuicultura",
+    "chairs_scraped": [
+      "Boveri",
+      "Scannapieco",
+      "Pascual"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/acuicultura/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3070,
+    "subject_name": "Apicultura",
+    "chairs_scraped": [
+      "Boveri",
+      "Scannapieco",
+      "Pascual"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/acuicultura/integrantes",
+    "confidence": "high",
+    "match_type": "fuzzy",
+    "match_score": 0.86
+  },
+  {
+    "subject_id": 3074,
+    "subject_name": "Producción Equina",
+    "chairs_scraped": [
+      "Flores"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/produccion_equina/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3077,
+    "subject_name": "Producciones Animales Alternativas",
+    "chairs_scraped": [
+      "Pescio"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/producciones_animales_alternativas/integrantes",
+    "confidence": "high",
+    "match_type": "fuzzy",
+    "match_score": 0.9
+  },
+  {
+    "subject_id": 3079,
+    "subject_name": "Cultivos Industriales",
+    "chairs_scraped": [
+      "Benech-Arnold"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/cultivos_industriales/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3080,
+    "subject_name": "Floricultura",
+    "chairs_scraped": [
+      "Boschi"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/floricultura/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  },
+  {
+    "subject_id": 3089,
+    "subject_name": "Planificación y Diseño de Espacios Verdes",
+    "chairs_scraped": [
+      "Pérez"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/espacios_verdes/integrantes",
+    "confidence": "high",
+    "match_type": "fuzzy",
+    "match_score": 0.9
+  },
+  {
+    "subject_id": 3107,
+    "subject_name": "Zoología General ",
+    "chairs_scraped": [
+      "Zavala"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/zoologia_agricola/integrantes",
+    "confidence": "high",
+    "match_type": "fuzzy",
+    "match_score": 0.9
+  },
+  {
+    "subject_id": 3113,
+    "subject_name": "Ecología",
+    "chairs_scraped": [
+      "Fernández",
+      "Austin",
+      "Aguiar",
+      "Ghersa",
+      "Oesterheld"
+    ],
+    "source_url": "https://www.agro.uba.ar/catedras/ecologia/integrantes",
+    "confidence": "high",
+    "match_type": "exact",
+    "match_score": 1.0
+  }
+]
