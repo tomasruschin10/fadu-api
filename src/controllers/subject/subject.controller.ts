@@ -11,6 +11,7 @@ import { SubjectParent } from 'src/models/subjectParent.entity';
 import { CORRELATIVES_PAIRS } from './correlatives-data';
 import { CLEANUP_NULL_CHAIRS, CLEANUP_LABELS, CLEANUP_CHAIR_DUPES, CLEANUP_CHAIRS_TO_INFO } from './data-cleanup-2026-04-19';
 import { AGRO_CHAIRS } from './agro-chairs-data';
+import { SOCIALES_CORRELATIVES } from './sociales-correlatives-data';
 import { Subject as SubjectEntity } from 'src/models/subject.entity';
 
 @ApiTags('Subject')
@@ -229,6 +230,50 @@ export class SubjectController {
         updated++;
       }
       return { updated, skipped, total: AGRO_CHAIRS.length };
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('propagate-correlatives-sociales-2026-04-19')
+    @HttpCode(200)
+    async propagateCorrelativesSociales() {
+      const qr = this.subjectRepo.manager.connection.createQueryRunner();
+      await qr.connect();
+      await qr.startTransaction();
+
+      const result = {
+        inserted: 0,
+        skipped: 0,
+        total: SOCIALES_CORRELATIVES.length,
+        backup: [] as { subject_id: number; subject_parent_id: number }[],
+        rolledBack: false,
+      };
+
+      try {
+        for (const [subjectId, parentId] of SOCIALES_CORRELATIVES) {
+          const exists = await qr.query(
+            'SELECT id FROM subject_parents WHERE subject_id = ? AND subject_parent_id = ? LIMIT 1',
+            [subjectId, parentId],
+          );
+          if (exists.length > 0) {
+            result.skipped++;
+            continue;
+          }
+          await qr.query(
+            'INSERT INTO subject_parents (subject_id, subject_parent_id, created_at, updated_at) VALUES (?, ?, NOW(), NOW())',
+            [subjectId, parentId],
+          );
+          result.backup.push({ subject_id: subjectId, subject_parent_id: parentId });
+          result.inserted++;
+        }
+
+        await qr.commitTransaction();
+        return result;
+      } catch (e: any) {
+        await qr.rollbackTransaction();
+        return { ...result, inserted: 0, rolledBack: true, error: e?.message };
+      } finally {
+        await qr.release();
+      }
     }
 
 }
