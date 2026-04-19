@@ -30,6 +30,7 @@ export interface IUserLogin {
   userRole?: { role_id: number; role?: { id?: number; name?: string } }[];
   image_id?: number | null;
   faculty_id?: number | null;
+  career_id?: number | null;
   career?: { id: number; name?: string } | null;
 }
 
@@ -71,6 +72,7 @@ export class UserRepository {
         : undefined,
       image_id: (user as any).image_id ?? null,
       faculty_id: (user as any).faculty_id ?? null,
+      career_id: user.career?.id ?? (user as any).career_id ?? null,
       career: user.career
         ? { id: user.career.id, name: user.career.name }
         : null,
