@@ -114,11 +114,47 @@ export class ChairSuggestionController {
   @UseGuards(JwtAuthGuard)
   @Post("run-migration-columns")
   @HttpCode(200)
-  @ApiResponse({ status: 200, description: "Add missing columns to chair_suggestions" })
+  @ApiResponse({ status: 200, description: "Create table or add missing columns" })
   async runMigrationColumns() {
     const qr = this.service.getQueryRunner();
     await qr.connect();
     try {
+      // Check if table exists
+      const tables: any[] = await qr.query(
+        "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'chair_suggestions'"
+      );
+
+      if (tables.length === 0) {
+        // Create full table
+        await qr.query(`
+          CREATE TABLE chair_suggestions (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            subject_id INT NOT NULL,
+            name VARCHAR(100) NOT NULL,
+            status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+            created_by INT NOT NULL,
+            reviewed_by INT NULL,
+            admin_name VARCHAR(100) NULL,
+            reject_reason VARCHAR(255) NULL,
+            source_url VARCHAR(500) NULL,
+            source VARCHAR(50) NULL,
+            confidence ENUM('high','medium','low') NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            reviewed_at TIMESTAMP NULL,
+            INDEX idx_chair_subject_status (subject_id, status),
+            INDEX idx_chair_status (status),
+            INDEX idx_chair_user (created_by)
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        `);
+
+        const cols: any[] = await qr.query("SHOW COLUMNS FROM chair_suggestions");
+        return {
+          action: "created",
+          columns: cols.map((c: any) => ({ field: c.Field, type: c.Type, nullable: c.Null })),
+        };
+      }
+
+      // Table exists — check for missing columns
       const cols: any[] = await qr.query("SHOW COLUMNS FROM chair_suggestions");
       const existing = new Set(cols.map((c: any) => c.Field));
 
@@ -128,19 +164,19 @@ export class ChairSuggestionController {
       if (!existing.has("confidence")) toAdd.push("ADD COLUMN `confidence` ENUM('high','medium','low') NULL");
 
       if (toAdd.length === 0) {
-        return { status: "already_applied", columns: Array.from(existing) };
+        return { action: "no_op", columns: Array.from(existing) };
       }
 
       await qr.query(`ALTER TABLE chair_suggestions ${toAdd.join(", ")}`);
 
       const colsAfter: any[] = await qr.query("SHOW COLUMNS FROM chair_suggestions");
       return {
-        status: "applied",
+        action: "altered",
         added: toAdd.length,
         columns: colsAfter.map((c: any) => ({ field: c.Field, type: c.Type, nullable: c.Null })),
       };
     } catch (e: any) {
-      return { status: "error", message: e?.message };
+      return { action: "error", message: e?.message };
     } finally {
       await qr.release();
     }
