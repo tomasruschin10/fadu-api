@@ -1,0 +1,1839 @@
+[
+  {
+    "id": 3149,
+    "name": "Ecofisiología de las Plantas",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Fernández",
+      "Austin",
+      "Aguiar",
+      "Ghersa",
+      "Oesterheld"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/ecologia/integrantes"
+  },
+  {
+    "id": 3127,
+    "name": "Economía y Política del Ambiente",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Martínez",
+      "Longo"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/economia_general/integrantes"
+  },
+  {
+    "id": 3122,
+    "name": "Economía Aplicada al Agro y al Ambiente",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Martínez",
+      "Longo"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/economia_general/integrantes"
+  },
+  {
+    "id": 3118,
+    "name": "Ecología Acuática",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Fernández",
+      "Austin",
+      "Aguiar",
+      "Ghersa",
+      "Oesterheld"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/ecologia/integrantes"
+  },
+  {
+    "id": 3115,
+    "name": "Microbiología Ambienta",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Soria",
+      "Correa"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/microbiologia_agricola/integrantes"
+  },
+  {
+    "id": 3114,
+    "name": "Economía Política",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Martínez",
+      "Longo"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/economia_general/integrantes"
+  },
+  {
+    "id": 3112,
+    "name": "Evolución y Genética",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Schrauf"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/genetica/integrantes"
+  },
+  {
+    "id": 3111,
+    "name": "Sociología y Antropología General",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Nussbaumer"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/extension_sociologia_rurales/integrantes"
+  },
+  {
+    "id": 3110,
+    "name": "Química de la Contaminación y Toxicología",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "García",
+      "Fabrizio"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/quimica_analitica/integrantes"
+  },
+  {
+    "id": 3106,
+    "name": "Fisiología de las Plantas Superiores",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Casal",
+      "Ballaré",
+      "Hall",
+      "Sánchez"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/fisiologia_vegetal/integrantes"
+  },
+  {
+    "id": 3105,
+    "name": "Botánica",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Torretta"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/botanica/integrantes"
+  },
+  {
+    "id": 3104,
+    "name": "Climatología y Agrometeorología",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Fernández"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/clima/integrantes"
+  },
+  {
+    "id": 3103,
+    "name": "Edafología",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Cosentino"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/edafologia/integrantes"
+  },
+  {
+    "id": 3102,
+    "name": "Bioquímica Aplicada",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Pagano"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/bioquimica/integrantes"
+  },
+  {
+    "id": 3101,
+    "name": "Biomoléculas",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Pagano"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/bioquimica/integrantes"
+  },
+  {
+    "id": 3099,
+    "name": "Física Aplicada",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Dolinko",
+      "Sainato"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/fisica/integrantes"
+  },
+  {
+    "id": 3098,
+    "name": "Química Aplicada",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "García",
+      "Fabrizio"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/quimica_analitica/integrantes"
+  },
+  {
+    "id": 3096,
+    "name": "Física e Introducción a la Biofísica",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Dolinko",
+      "Sainato"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/fisica/integrantes"
+  },
+  {
+    "id": 3093,
+    "name": "Química",
+    "career": 137,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Ciancia"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/quimica_biomoleculas/integrantes"
+  },
+  {
+    "id": 3091,
+    "name": "Turismo Rural",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Fernández"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/turismo/integrantes"
+  },
+  {
+    "id": 3082,
+    "name": "Agroecología",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Jacobo"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/agroecologia/integrantes"
+  },
+  {
+    "id": 3081,
+    "name": "Mejoramiento Genético Vegetal",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Schrauf"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/genetica/integrantes"
+  },
+  {
+    "id": 3076,
+    "name": "Producción Porcina",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Rocha"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/porcinotecnia/integrantes"
+  },
+  {
+    "id": 3075,
+    "name": "Producción de Pequeños Rumiantes",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Wawrzkiewicz"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/ovinotecnia/integrantes"
+  },
+  {
+    "id": 3073,
+    "name": "Producción Aviar",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Pascual"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/avicultura/integrantes"
+  },
+  {
+    "id": 3072,
+    "name": "Mejoramiento Genético Animal",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Munilla"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/genetica/integrantes"
+  },
+  {
+    "id": 3071,
+    "name": "Calidad de Productos Pecuarios y Percepción del Consumidor",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Picallo"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/productos_pecuarios/integrantes"
+  },
+  {
+    "id": 3065,
+    "name": "Producción Forestal",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Mazía"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/dasonomia/integrantes"
+  },
+  {
+    "id": 3062,
+    "name": "Sistemas de Riego y Drenaje",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Pannunzio"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/riego_drenaje/integrantes"
+  },
+  {
+    "id": 3059,
+    "name": "Producción de Granos",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Miralles",
+      "Satorre"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/cerealicultura/integrantes"
+  },
+  {
+    "id": 3056,
+    "name": "Producción de Carne Bovina",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Colombatto"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/bovinos/integrantes"
+  },
+  {
+    "id": 3054,
+    "name": "Sociología y Extensión Agrarias",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Nussbaumer"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/extension_sociologia_rurales/integrantes"
+  },
+  {
+    "id": 3051,
+    "name": "Máquinas Agrícolas",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Botta"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/maquinaria_agricola/integrantes"
+  },
+  {
+    "id": 3046,
+    "name": "Malezas",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Scursoni"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/proteccion_vegetal/integrantes"
+  },
+  {
+    "id": 3045,
+    "name": "Economía Agrícola",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Lombardo"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/economia_agraria/integrantes"
+  },
+  {
+    "id": 3044,
+    "name": "Mejoramiento Genético",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Schrauf"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/genetica/integrantes"
+  },
+  {
+    "id": 3043,
+    "name": "Producción y Utilización de Forrajes",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Grimoldi"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/forrajicultura/integrantes"
+  },
+  {
+    "id": 3040,
+    "name": "Economía Política",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Martínez",
+      "Longo"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/economia_general/integrantes"
+  },
+  {
+    "id": 3039,
+    "name": "Nutrición y Alimentación Animal",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Jaurena"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/nutricion_animal/integrantes"
+  },
+  {
+    "id": 3038,
+    "name": "Ecología",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Fernández",
+      "Austin",
+      "Aguiar",
+      "Ghersa",
+      "Oesterheld"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/ecologia/integrantes"
+  },
+  {
+    "id": 3035,
+    "name": "Bases Biológicas de la Producción Animal",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Fernández"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/fisiologia_animal/integrantes"
+  },
+  {
+    "id": 3034,
+    "name": "Microbiología Agrícola y Ambiental",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Soria",
+      "Correa"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/microbiologia_agricola/integrantes"
+  },
+  {
+    "id": 3033,
+    "name": "Fisiología de las Plantas Superiores",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Casal",
+      "Ballaré",
+      "Hall",
+      "Sánchez"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/fisiologia_vegetal/integrantes"
+  },
+  {
+    "id": 3028,
+    "name": "Climatología y Agrometeorología",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Fernández"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/clima/integrantes"
+  },
+  {
+    "id": 3027,
+    "name": "Edafología",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Cosentino"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/edafologia/integrantes"
+  },
+  {
+    "id": 3026,
+    "name": "Bioquímica Aplicada",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Pagano"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/bioquimica/integrantes"
+  },
+  {
+    "id": 3025,
+    "name": "Botánica Morfológica",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Torretta"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/botanica/integrantes"
+  },
+  {
+    "id": 3023,
+    "name": "Física Aplicada",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Dolinko",
+      "Sainato"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/fisica/integrantes"
+  },
+  {
+    "id": 3022,
+    "name": "Biomolécula",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Pagano"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/bioquimica/integrantes"
+  },
+  {
+    "id": 3021,
+    "name": "Química Aplicada",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "García",
+      "Fabrizio"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/quimica_analitica/integrantes"
+  },
+  {
+    "id": 3019,
+    "name": "Física e introducción a la Biofísica",
+    "career": 136,
+    "current_chairs": [
+      "No especificado"
+    ],
+    "new_chairs": [
+      "Dolinko",
+      "Sainato"
+    ],
+    "action": "A",
+    "url": "https://www.agro.uba.ar/catedras/fisica/integrantes"
+  },
+  {
+    "id": 3424,
+    "name": "Turismo y Ambiente",
+    "career": 145,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/turismo/integrantes"
+  },
+  {
+    "id": 3421,
+    "name": "Economía",
+    "career": 145,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Lombardo"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/economia_agraria/integrantes"
+  },
+  {
+    "id": 3417,
+    "name": "Sistemas de Riego y Drenaje",
+    "career": 144,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Pannunzio"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/riego_drenaje/integrantes"
+  },
+  {
+    "id": 3406,
+    "name": "Fertilidad de Suelos",
+    "career": 144,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Rubio",
+      "Lavado"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/fertilidad_fertilizantes/integrantes"
+  },
+  {
+    "id": 3402,
+    "name": "Climatología",
+    "career": 144,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/clima/integrantes"
+  },
+  {
+    "id": 3401,
+    "name": "Agroecología",
+    "career": 144,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Jacobo"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/agroecologia/integrantes"
+  },
+  {
+    "id": 3400,
+    "name": "Fisiología Vegetal",
+    "career": 144,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Casal",
+      "Ballaré",
+      "Hall",
+      "Sánchez"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/fisiologia_vegetal/integrantes"
+  },
+  {
+    "id": 3399,
+    "name": "Microbiología",
+    "career": 144,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Soria",
+      "Correa"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/microbiologia_agricola/integrantes"
+  },
+  {
+    "id": 3398,
+    "name": "Sociología y Extensión Agrarias",
+    "career": 144,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Nussbaumer"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/extension_sociologia_rurales/integrantes"
+  },
+  {
+    "id": 3395,
+    "name": "Biomoléculas y Metabolismo Vegetal",
+    "career": 144,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Pagano"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/bioquimica/integrantes"
+  },
+  {
+    "id": 3394,
+    "name": "Botánica",
+    "career": 144,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Torretta"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/botanica/integrantes"
+  },
+  {
+    "id": 3393,
+    "name": "Edafología",
+    "career": 144,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Cosentino"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/edafologia/integrantes"
+  },
+  {
+    "id": 3390,
+    "name": "Química",
+    "career": 144,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Ciancia"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/quimica_biomoleculas/integrantes"
+  },
+  {
+    "id": 3379,
+    "name": "Riego Aplicado a la Florihorticultura",
+    "career": 143,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Pannunzio"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/riego_drenaje/integrantes"
+  },
+  {
+    "id": 3373,
+    "name": "Fisiología Vegetal",
+    "career": 143,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Casal",
+      "Ballaré",
+      "Hall",
+      "Sánchez"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/fisiologia_vegetal/integrantes"
+  },
+  {
+    "id": 3372,
+    "name": "Botánica",
+    "career": 143,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Torretta"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/botanica/integrantes"
+  },
+  {
+    "id": 3371,
+    "name": "Biomoléculas y Metabolismo Vegetal",
+    "career": 143,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Pagano"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/bioquimica/integrantes"
+  },
+  {
+    "id": 3370,
+    "name": "Edafología",
+    "career": 143,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Cosentino"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/edafologia/integrantes"
+  },
+  {
+    "id": 3369,
+    "name": "Climatología",
+    "career": 143,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/clima/integrantes"
+  },
+  {
+    "id": 3367,
+    "name": "Química",
+    "career": 143,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Ciancia"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/quimica_biomoleculas/integrantes"
+  },
+  {
+    "id": 3364,
+    "name": "Jardinería Aplicada",
+    "career": 142,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Giardina"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/jardineria/integrantes"
+  },
+  {
+    "id": 3363,
+    "name": "Riego Aplicado a la Jardinería",
+    "career": 142,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Pannunzio"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/riego_drenaje/integrantes"
+  },
+  {
+    "id": 3357,
+    "name": "Topografía",
+    "career": 142,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Solari"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/topografia/integrantes"
+  },
+  {
+    "id": 3356,
+    "name": "Jardinería Estival",
+    "career": 142,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Giardina"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/jardineria/integrantes"
+  },
+  {
+    "id": 3352,
+    "name": "Climatología",
+    "career": 142,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/clima/integrantes"
+  },
+  {
+    "id": 3351,
+    "name": "Jardinería Invernal",
+    "career": 142,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Giardina"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/jardineria/integrantes"
+  },
+  {
+    "id": 3350,
+    "name": "Fisiología Vegetal",
+    "career": 142,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Casal",
+      "Ballaré",
+      "Hall",
+      "Sánchez"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/fisiologia_vegetal/integrantes"
+  },
+  {
+    "id": 3348,
+    "name": "Edafología",
+    "career": 142,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Cosentino"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/edafologia/integrantes"
+  },
+  {
+    "id": 3346,
+    "name": "Biomoléculas y Metabolismo Vegetal",
+    "career": 142,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Pagano"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/bioquimica/integrantes"
+  },
+  {
+    "id": 3345,
+    "name": "Botánica",
+    "career": 142,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Torretta"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/botanica/integrantes"
+  },
+  {
+    "id": 3342,
+    "name": "Química",
+    "career": 142,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Ciancia"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/quimica_biomoleculas/integrantes"
+  },
+  {
+    "id": 3336,
+    "name": "Ecología del Paisaje",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández",
+      "Austin",
+      "Aguiar",
+      "Ghersa",
+      "Oesterheld"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/ecologia/integrantes"
+  },
+  {
+    "id": 3324,
+    "name": "Economía Política",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Martínez",
+      "Longo"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/economia_general/integrantes"
+  },
+  {
+    "id": 3317,
+    "name": "Ecología Acuática",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández",
+      "Austin",
+      "Aguiar",
+      "Ghersa",
+      "Oesterheld"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/ecologia/integrantes"
+  },
+  {
+    "id": 3314,
+    "name": "Microbiología Ambiental",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Soria",
+      "Correa"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/microbiologia_agricola/integrantes"
+  },
+  {
+    "id": 3313,
+    "name": "Ecología",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández",
+      "Austin",
+      "Aguiar",
+      "Ghersa",
+      "Oesterheld"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/ecologia/integrantes"
+  },
+  {
+    "id": 3312,
+    "name": "Evolución y Genética",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Schrauf"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/genetica/integrantes"
+  },
+  {
+    "id": 3310,
+    "name": "Sociología y Antropología General",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Nussbaumer"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/extension_sociologia_rurales/integrantes"
+  },
+  {
+    "id": 3309,
+    "name": "Química de la Contaminación y Toxicología",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "García",
+      "Fabrizio"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/quimica_analitica/integrantes"
+  },
+  {
+    "id": 3308,
+    "name": "Zoología General",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Zavala"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/zoologia_agricola/integrantes"
+  },
+  {
+    "id": 3307,
+    "name": "Fisiología de las Plantas Superiores",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Casal",
+      "Ballaré",
+      "Hall",
+      "Sánchez"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/fisiologia_vegetal/integrantes"
+  },
+  {
+    "id": 3306,
+    "name": "Botánica",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Torretta"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/botanica/integrantes"
+  },
+  {
+    "id": 3305,
+    "name": "Climatología y Agrometeorología",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/clima/integrantes"
+  },
+  {
+    "id": 3304,
+    "name": "Edafología",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Cosentino"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/edafologia/integrantes"
+  },
+  {
+    "id": 3303,
+    "name": "Bioquímica Aplicada",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Pagano"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/bioquimica/integrantes"
+  },
+  {
+    "id": 3300,
+    "name": "Física Aplicada",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Dolinko",
+      "Sainato"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/fisica/integrantes"
+  },
+  {
+    "id": 3299,
+    "name": "Biomoléculas",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Pagano"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/bioquimica/integrantes"
+  },
+  {
+    "id": 3298,
+    "name": "Química Aplicada",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "García",
+      "Fabrizio"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/quimica_analitica/integrantes"
+  },
+  {
+    "id": 3296,
+    "name": "Física e introducción a la Biofísica",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Dolinko",
+      "Sainato"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/fisica/integrantes"
+  },
+  {
+    "id": 3293,
+    "name": "Química",
+    "career": 141,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Ciancia"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/quimica_biomoleculas/integrantes"
+  },
+  {
+    "id": 3285,
+    "name": "Ecología del Paisaje",
+    "career": 140,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández",
+      "Austin",
+      "Aguiar",
+      "Ghersa",
+      "Oesterheld"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/ecologia/integrantes"
+  },
+  {
+    "id": 3282,
+    "name": "Ecología",
+    "career": 140,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández",
+      "Austin",
+      "Aguiar",
+      "Ghersa",
+      "Oesterheld"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/ecologia/integrantes"
+  },
+  {
+    "id": 3275,
+    "name": "Topografía",
+    "career": 140,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Solari"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/topografia/integrantes"
+  },
+  {
+    "id": 3273,
+    "name": "Climatología y Fenología",
+    "career": 140,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/clima/integrantes"
+  },
+  {
+    "id": 3271,
+    "name": "Fisiología Vegetal",
+    "career": 140,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Casal",
+      "Ballaré",
+      "Hall",
+      "Sánchez"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/fisiologia_vegetal/integrantes"
+  },
+  {
+    "id": 3270,
+    "name": "Edafología",
+    "career": 140,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Cosentino"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/edafologia/integrantes"
+  },
+  {
+    "id": 3265,
+    "name": "Botánica Sistemática",
+    "career": 140,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Bartoli",
+      "Rua"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/botanica/integrantes"
+  },
+  {
+    "id": 3264,
+    "name": "Física Aplicada",
+    "career": 140,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Dolinko",
+      "Sainato"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/fisica/integrantes"
+  },
+  {
+    "id": 3263,
+    "name": "Química General",
+    "career": 140,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "García",
+      "Fabrizio"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/quimica_analitica/integrantes"
+  },
+  {
+    "id": 3262,
+    "name": "Química Biológica",
+    "career": 140,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "García",
+      "Fabrizio"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/quimica_analitica/integrantes"
+  },
+  {
+    "id": 3261,
+    "name": "Botánica General",
+    "career": 140,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Torretta"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/botanica/integrantes"
+  },
+  {
+    "id": 3241,
+    "name": "Calidad Agroalimentaria",
+    "career": 139,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Chludil"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/agroalimentos/integrantes"
+  },
+  {
+    "id": 3235,
+    "name": "Microbiología de los Agroalimentos",
+    "career": 139,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Soria",
+      "Correa"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/microbiologia_agricola/integrantes"
+  },
+  {
+    "id": 3234,
+    "name": "Química de Agroalimentos",
+    "career": 139,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "García",
+      "Fabrizio"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/quimica_analitica/integrantes"
+  },
+  {
+    "id": 3231,
+    "name": "Nutrición",
+    "career": 139,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Jaurena"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/nutricion_animal/integrantes"
+  },
+  {
+    "id": 3229,
+    "name": "Microbiología General",
+    "career": 139,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Soria",
+      "Correa"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/microbiologia_agricola/integrantes"
+  },
+  {
+    "id": 3228,
+    "name": "Economía Política",
+    "career": 139,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Martínez",
+      "Longo"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/economia_general/integrantes"
+  },
+  {
+    "id": 3226,
+    "name": "Física Aplicada",
+    "career": 139,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Dolinko",
+      "Sainato"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/fisica/integrantes"
+  },
+  {
+    "id": 3225,
+    "name": "Biomoléculas",
+    "career": 139,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Pagano"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/bioquimica/integrantes"
+  },
+  {
+    "id": 3223,
+    "name": "Física e introducción a la Biofísica",
+    "career": 139,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Dolinko",
+      "Sainato"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/fisica/integrantes"
+  },
+  {
+    "id": 3220,
+    "name": "Química",
+    "career": 139,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Ciancia"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/quimica_biomoleculas/integrantes"
+  },
+  {
+    "id": 3214,
+    "name": "Producción Equina",
+    "career": 138,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Flores"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/produccion_equina/integrantes"
+  },
+  {
+    "id": 3213,
+    "name": "Producciones Animales Alternativas",
+    "career": 138,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Pescio"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/producciones_animales_alternativas/integrantes"
+  },
+  {
+    "id": 3204,
+    "name": "Desarrollo y Extensión Agropecuaria",
+    "career": 138,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Nussbaumer"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/extension_sociologia_rurales/integrantes"
+  },
+  {
+    "id": 3203,
+    "name": "Climatología y Agrometeorología",
+    "career": 138,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/clima/integrantes"
+  },
+  {
+    "id": 3202,
+    "name": "Acuicultura",
+    "career": 138,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Boveri"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/acuicultura/integrantes"
+  },
+  {
+    "id": 3195,
+    "name": "Economía y Política de los Recursos Naturales y Sustentabilidad",
+    "career": 138,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Martínez",
+      "Longo"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/economia_general/integrantes"
+  },
+  {
+    "id": 3194,
+    "name": "Economía de la Producción y Complejos Agroindustriales",
+    "career": 138,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Martínez",
+      "Longo"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/economia_general/integrantes"
+  },
+  {
+    "id": 3184,
+    "name": "Ecología de los Ecosistema",
+    "career": 138,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández",
+      "Austin",
+      "Aguiar",
+      "Ghersa",
+      "Oesterheld"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/ecologia/integrantes"
+  },
+  {
+    "id": 3177,
+    "name": "Producción Vegetal",
+    "career": 138,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Scursoni"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/produccion_vegetal/integrantes"
+  },
+  {
+    "id": 3173,
+    "name": "Sociología y Extensión Agrarias",
+    "career": 138,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Nussbaumer"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/extension_sociologia_rurales/integrantes"
+  },
+  {
+    "id": 3150,
+    "name": "Ecología del Paisaje",
+    "career": 137,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Fernández",
+      "Austin",
+      "Aguiar",
+      "Ghersa",
+      "Oesterheld"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/ecologia/integrantes"
+  },
+  {
+    "id": 3143,
+    "name": "Agroecología",
+    "career": 137,
+    "current_chairs": [
+      "Cátedra Única"
+    ],
+    "new_chairs": [
+      "Jacobo"
+    ],
+    "action": "B",
+    "url": "https://www.agro.uba.ar/catedras/agroecologia/integrantes"
+  }
+]
