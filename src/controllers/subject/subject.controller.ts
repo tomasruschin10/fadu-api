@@ -9,6 +9,8 @@ import { CreateSubjectsPayloadDto, SubjectResponseDto } from './dto/SubjectDto.d
 import { Repository } from 'typeorm';
 import { SubjectParent } from 'src/models/subjectParent.entity';
 import { CORRELATIVES_PAIRS } from './correlatives-data';
+import { CLEANUP_NULL_CHAIRS, CLEANUP_LABELS, CLEANUP_CHAIR_DUPES, CLEANUP_CHAIRS_TO_INFO } from './data-cleanup-2026-04-19';
+import { Subject as SubjectEntity } from 'src/models/subject.entity';
 
 @ApiTags('Subject')
 @Controller('subject')
@@ -18,6 +20,8 @@ export class SubjectController {
       private subjectService: SubjectService,
       @Inject('SUBJECT_PARENT_REPOSITORY')
       private readonly subjectParentRepo: Repository<SubjectParent>,
+      @Inject('SUBJECT_REPOSITORY')
+      private readonly subjectRepo: Repository<SubjectEntity>,
     ) {}
 
     
@@ -128,5 +132,80 @@ export class SubjectController {
       return await this.subjectService.delete(id);
     }
 
+    @UseGuards(JwtAuthGuard)
+    @Post('cleanup-data-2026-04-19')
+    @HttpCode(200)
+    async cleanupData() {
+      const qr = this.subjectRepo.manager.connection.createQueryRunner();
+      await qr.connect();
+      await qr.startTransaction();
 
+      const result = {
+        case1: { updated: 0, skipped: 0 },
+        case2: { updated: 0, skipped: 0 },
+        case3: { updated: 0, skipped: 0 },
+        case4: { updated: 0, skipped: 0 },
+        total: 0,
+        rolledBack: false,
+      };
+
+      try {
+        // Case 1: null chairs → ["No especificado"]
+        for (const id of CLEANUP_NULL_CHAIRS) {
+          const r = await qr.query(
+            `UPDATE subjects SET chairs = ? WHERE id = ? AND chairs IS NULL`,
+            ['No especificado', id],
+          );
+          if ((r?.affectedRows ?? 0) > 0) result.case1.updated++;
+          else result.case1.skipped++;
+        }
+
+        // Case 2: label normalization
+        for (const entry of CLEANUP_LABELS) {
+          const r = await qr.query(
+            `UPDATE subjects SET label = ? WHERE id = ? AND label = ?`,
+            [entry.newLabel, entry.id, entry.oldLabel],
+          );
+          if ((r?.affectedRows ?? 0) > 0) result.case2.updated++;
+          else result.case2.skipped++;
+        }
+
+        // Case 3: chair deduplication
+        for (const entry of CLEANUP_CHAIR_DUPES) {
+          const newChairs = entry.deduped.join(',');
+          const r = await qr.query(
+            `UPDATE subjects SET chairs = ? WHERE id = ?`,
+            [newChairs, entry.id],
+          );
+          if ((r?.affectedRows ?? 0) > 0) result.case3.updated++;
+          else result.case3.skipped++;
+        }
+
+        // Case 4: move chair text to info
+        for (const entry of CLEANUP_CHAIRS_TO_INFO) {
+          const sub = await qr.query(`SELECT info, chairs FROM subjects WHERE id = ?`, [entry.id]);
+          if (!sub || sub.length === 0) { result.case4.skipped++; continue; }
+          const currentChairs = sub[0].chairs || '';
+          if (!currentChairs.includes(entry.oldChair)) { result.case4.skipped++; continue; }
+          const currentInfo = (sub[0].info || '').trim();
+          const newInfo = currentInfo
+            ? `${currentInfo} | Cursada: ${entry.oldChair}`
+            : `Cursada: ${entry.oldChair}`;
+          await qr.query(
+            `UPDATE subjects SET info = ?, chairs = ? WHERE id = ?`,
+            [newInfo, 'No especificado', entry.id],
+          );
+          result.case4.updated++;
+        }
+
+        result.total = result.case1.updated + result.case2.updated + result.case3.updated + result.case4.updated;
+        await qr.commitTransaction();
+        return result;
+      } catch (e: any) {
+        await qr.rollbackTransaction();
+        return { ...result, total: 0, rolledBack: true, error: e?.message };
+      } finally {
+        await qr.release();
+      }
+    }
 }

@@ -1,0 +1,375 @@
+{
+  "date": "2026-04-19",
+  "case1_null_chairs": [
+    {
+      "id": 4825,
+      "name": "249. Historia Económica y Social Argentina",
+      "chairs_before": null
+    },
+    {
+      "id": 4824,
+      "name": "251. Instituciones de Derecho Público",
+      "chairs_before": null
+    },
+    {
+      "id": 4741,
+      "name": "MO. Diseño Gráfico por Computación",
+      "chairs_before": null
+    }
+  ],
+  "case2_labels": [
+    {
+      "id": 4094,
+      "name": "Materia de la Orientación Música*",
+      "label_before": "Materia",
+      "label_after": "Materia Regular"
+    },
+    {
+      "id": 3135,
+      "name": "Asignaturas Optativas",
+      "label_before": "Materia Optativas",
+      "label_after": "Materia Optativa"
+    }
+  ],
+  "case3_chair_dupes": [
+    {
+      "id": 4205,
+      "name": "Psicología Evolutiva: Adolescencia",
+      "chairs_before": [
+        "A designar",
+        "A designar"
+      ]
+    },
+    {
+      "id": 713,
+      "name": "Materias optativas y electivas",
+      "chairs_before": [
+        "No estoy segur@",
+        "Becerra",
+        "Díaz",
+        "Venancio",
+        "Ex Gagliardo",
+        "Alvarez",
+        "Figueroa",
+        "Castillo",
+        "Olmo",
+        "Bercovich",
+        "Feinsilber",
+        "Mercado",
+        "Fuhr",
+        "Martinez Nespral",
+        "Flesler",
+        "Rud",
+        "Paiva",
+        "Doberti/Scaglia",
+        "Noufouri",
+        "Lopatín",
+        "Wengrowicz",
+        "Gallo",
+        "Sartorio",
+        "Fiorini",
+        "Cátedra Gropius",
+        "De Lisi",
+        "Schikler",
+        "Marin",
+        "Kweitel",
+        "Bonilla",
+        "Fiorini / Wengrowicz",
+        "Kweitel",
+        "Bonilla",
+        "Fiorini / Wengrowicz",
+        "Bermudez",
+        "Barretto",
+        "Giono-Pedro",
+        "Iglesias",
+        "Ex Schobert",
+        "Ex Apollonio",
+        "Lobosco",
+        "Wainhaus",
+        "Devalle",
+        "Ex Fedullo",
+        "Herke",
+        "Piattelli"
+      ]
+    },
+    {
+      "id": 709,
+      "name": "Materias optativas y electivas",
+      "chairs_before": [
+        "Ex Gagliardo",
+        "Alvarez",
+        "Figueroa",
+        "Castillo",
+        "Olmo",
+        "Alvarez",
+        "Bercovich",
+        "Feinsilber",
+        "Mercado",
+        "Fuhr",
+        "Martinez Nespral",
+        "Flesler",
+        "Rud",
+        "Paiva",
+        "Doberti/Scaglia",
+        "Noufouri",
+        "Lopatín",
+        "Wengrowicz",
+        "Gallo",
+        "Sartorio",
+        "Fiorini",
+        "Cátedra Gropius",
+        "De Lisi",
+        "Schikler",
+        "Marin",
+        "Kweitel",
+        "Bonilla",
+        "Fiorini / Wengrowicz",
+        "Kweitel",
+        "Bonilla",
+        "Bermudez",
+        "Barretto",
+        "Giono-Pedro",
+        "Iglesias",
+        "Ex Schobert",
+        "Apollonio",
+        "Perrotti Poggio",
+        "Wainhaus",
+        "Devalle",
+        "Fedullo",
+        "Herke",
+        "Piattelli"
+      ]
+    },
+    {
+      "id": 690,
+      "name": "Optativa II",
+      "chairs_before": [
+        "Zander",
+        "Noufouri",
+        "Ex Fedullo",
+        "De Lisi",
+        "Barretto",
+        "Devalle",
+        "Flesler",
+        "Ex Mateo / Figueroa",
+        "Rud",
+        "Gallo",
+        "Ex Breyer",
+        "Roldán",
+        "Doberti / Scaglia",
+        "Vazquez",
+        "Monza",
+        "Arditi",
+        "Martinez Nespral",
+        "Olmo",
+        "Fiorini",
+        "Giono-Pedro",
+        "Catedra Gropius",
+        "Bercovich",
+        "Feinsilber",
+        "Mercado",
+        "Fuhr",
+        "Martin Iglesias",
+        "Ex Schobert",
+        "Ex Apollonio",
+        "Wengrowicz",
+        "Lobosco",
+        "Taller libre de Proyecto Social",
+        "Herke",
+        "Piattelli",
+        "Ex Schobert",
+        "Kweitel",
+        "Bonilla",
+        "Fiorini / Wengrowocz"
+      ]
+    },
+    {
+      "id": 689,
+      "name": "Optativa I",
+      "chairs_before": [
+        "Zander",
+        "Noufouri",
+        "Ex Fedullo",
+        "De Lisi",
+        "Barretto",
+        "Devalle",
+        "Flesler",
+        "Ex Mateo / Figueroa",
+        "Rud",
+        "Gallo",
+        "Ex Breyer",
+        "Roldán",
+        "Doberti / Scaglia",
+        "Vazquez",
+        "Monza",
+        "Arditi",
+        "Martinez Nespral",
+        "Olmo",
+        "Fiorini",
+        "Giono-Pedro",
+        "Catedra Gropius",
+        "Bercovich",
+        "Feinsilber",
+        "Mercado",
+        "Fuhr",
+        "Martin Iglesias",
+        "Ex Schobert",
+        "Ex Apollonio",
+        "Wengrowicz",
+        "Lobosco",
+        "Taller libre de Proyecto Social",
+        "Herke",
+        "Piattelli",
+        "Ex Schobert",
+        "Kweitel",
+        "Bonilla",
+        "Fiorini / Wengrowocz"
+      ]
+    },
+    {
+      "id": 507,
+      "name": "Optativa II",
+      "chairs_before": [
+        "Zander",
+        "Noufouri",
+        "Ex Fedullo",
+        "De Lisi",
+        "Barretto",
+        "Devalle",
+        "Flesler",
+        "Ex Mateo / Figueroa",
+        "Rud",
+        "Gallo",
+        "Ex Breyer",
+        "Roldán",
+        "Doberti / Scaglia",
+        "Vazquez",
+        "Monza",
+        "Arditi",
+        "Martinez Nespral",
+        "Olmo",
+        "Fiorini",
+        "Giono-Pedro",
+        "Catedra Gropius",
+        "Bercovich",
+        "Feinsilber",
+        "Mercado",
+        "Fuhr",
+        "Martin Iglesias",
+        "Ex Schobert",
+        "Ex Apollonio",
+        "Wengrowicz",
+        "Lobosco",
+        "Taller libre de Proyecto Social",
+        "Herke",
+        "Piattell",
+        "Ex Schobert",
+        "Kweite",
+        "Bonilla",
+        "Fiorini / Wengrowocz",
+        "No estoy segur@"
+      ]
+    },
+    {
+      "id": 506,
+      "name": "Optativa I",
+      "chairs_before": [
+        "Zander",
+        "Noufouri",
+        "Ex Fedullo",
+        "De Lisi",
+        "Barretto",
+        "Devalle",
+        "Flesler",
+        "Ex Mateo / Figueroa",
+        "Rud",
+        "Gallo",
+        "Ex Breyer",
+        "Roldán",
+        "Doberti / Scaglia",
+        "Vazquez",
+        "Monza",
+        "Arditi",
+        "Martinez Nespral",
+        "Olmo",
+        "Fiorini",
+        "Giono-Pedro",
+        "Catedra Gropius",
+        "Bercovich",
+        "Feinsilber",
+        "Mercado",
+        "Fuhr",
+        "Martin Iglesias",
+        "Ex Schobert",
+        "Lobosco",
+        "Taller libre de Proyecto Social",
+        "Herke",
+        "Ex Schobert",
+        "Kweitel",
+        "Bonilla",
+        "Fiorini / Wengrowocz",
+        "No estoy segur@",
+        "Ex Apollonio Wengrowicz",
+        "Piattelli"
+      ]
+    }
+  ],
+  "case4_chairs_to_info": [
+    {
+      "id": 3733,
+      "name": "Seminario PST",
+      "chairs_before": [
+        "Cuatrimestral; tener regularizadas: DID I; PSICO ED; INV ED I; PROY I;ED Y EXP SOCIOCOM ;POL ED"
+      ],
+      "info_before": "Cátedra Única"
+    },
+    {
+      "id": 3749,
+      "name": "ECONOMÍA POLÍTICA DE LA EDUCACIÓN ",
+      "chairs_before": [
+        "Cuatrimestral; tener regularizadas: DID I; PSICO ED; INV ED I; PROY I;ED Y EXP SOCIOCOM ;POL ED"
+      ],
+      "info_before": "Cátedra Única"
+    },
+    {
+      "id": 3760,
+      "name": "COMUNICACIÓN Y EDUCACIÓN",
+      "chairs_before": [
+        "Cuatrimestral; tener regularizadas: DID I; PSICO ED; INV ED I; PROY I;ED Y EXP SOCIOCOM ;POL ED"
+      ],
+      "info_before": "Cátedra Única"
+    },
+    {
+      "id": 3777,
+      "name": "Materia del propio CFO ó de otro CFO*",
+      "chairs_before": [
+        "Cuatrimestral; tener regularizadas: DID I; PSICO ED; INV ED I; PROY I;ED Y EXP SOCIOCOM ;POL ED"
+      ],
+      "info_before": "Cátedra Única"
+    },
+    {
+      "id": 3796,
+      "name": "PSICOLOGÍA GENÉTICA, CONSTRUCCIÓN DE CONOCIMIENTOS Y APRENDIZAJES ESCOLARES",
+      "chairs_before": [
+        "Cuatrimestral; tener regularizadas: DID I; PSICO ED; INV ED I; PROY I;ED Y EXP SOCIOCOM ;POL ED"
+      ],
+      "info_before": "Cátedra Única"
+    },
+    {
+      "id": 3798,
+      "name": "PSICOANÁLISIS Y EDUCACIÓN ",
+      "chairs_before": [
+        "Cuatrimestral; tener regularizadas: DID I; PSICO ED; INV ED I; PROY I;ED Y EXP SOCIOCOM ;POL ED"
+      ],
+      "info_before": "Cátedra Única"
+    },
+    {
+      "id": 3799,
+      "name": "PROYECTO II",
+      "chairs_before": [
+        "Cuatrimestral; tener regularizadas: DID I; PSICO ED; INV ED I; PROY I;ED Y EXP SOCIOCOM ;POL ED"
+      ],
+      "info_before": "Cátedra Única"
+    }
+  ]
+}
