@@ -230,4 +230,87 @@ export class ChairSuggestionService {
   async pendingCount(): Promise<number> {
     return this.repo.count({ where: { status: "pending" } });
   }
+
+  async bulkFromScrape(
+    entries: {
+      subject_id: number;
+      name: string;
+      source_url?: string;
+      source?: string;
+      confidence?: "high" | "medium" | "low";
+    }[],
+  ): Promise<{ created: number; skipped: number; total: number }> {
+    let created = 0;
+    let skipped = 0;
+
+    for (const entry of entries) {
+      const name = entry.name.trim().replace(/\s+/g, " ");
+      if (name.length < 2) { skipped++; continue; }
+
+      const existing = await this.repo
+        .createQueryBuilder("cs")
+        .where("cs.subject_id = :sid", { sid: entry.subject_id })
+        .andWhere("LOWER(cs.name) = :name", { name: name.toLowerCase() })
+        .getOne();
+
+      if (existing) { skipped++; continue; }
+
+      const suggestion = this.repo.create({
+        subject_id: entry.subject_id,
+        name,
+        created_by: 0,
+        source_url: entry.source_url ?? null,
+        source: entry.source ?? null,
+        confidence: entry.confidence ?? null,
+      });
+      await this.repo.save(suggestion);
+      created++;
+    }
+
+    return { created, skipped, total: entries.length };
+  }
+
+  async bulkApprove(
+    ids: number[],
+    adminId: number,
+  ): Promise<{ approved: number; skipped: number; failed: number }> {
+    let approved = 0;
+    let skippedCount = 0;
+    let failed = 0;
+
+    for (const id of ids) {
+      try {
+        const suggestion = await this.repo.findOne({ where: { id } });
+        if (!suggestion || suggestion.status !== "pending") {
+          skippedCount++;
+          continue;
+        }
+
+        const subject = await this.subjectRepo.findOne({
+          where: { id: suggestion.subject_id },
+        });
+        if (!subject) { failed++; continue; }
+
+        let chairs: string[] = subject.chairs ?? [];
+        chairs = chairs.filter(
+          (c) => c.toLowerCase() !== "no especificado",
+        );
+        if (!chairs.some((c) => c.toLowerCase() === suggestion.name.toLowerCase())) {
+          chairs.push(suggestion.name);
+        }
+        subject.chairs = chairs;
+        await this.subjectRepo.save(subject);
+
+        suggestion.status = "approved";
+        suggestion.reviewed_by = adminId;
+        suggestion.reviewed_at = new Date();
+        await this.repo.save(suggestion);
+        approved++;
+      } catch {
+        failed++;
+      }
+    }
+
+    return { approved, skipped: skippedCount, failed };
+  }
 }

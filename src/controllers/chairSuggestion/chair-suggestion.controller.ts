@@ -110,4 +110,35 @@ export class ChairSuggestionController {
       body.reason,
     );
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Post("bulk-from-scrape")
+  @HttpCode(200)
+  @ApiResponse({ status: 200, description: "Bulk create from scraper" })
+  async bulkFromScrape(
+    @Body()
+    body: {
+      entries: {
+        subject_id: number;
+        name: string;
+        source_url?: string;
+        source?: string;
+        confidence?: "high" | "medium" | "low";
+      }[];
+    },
+  ) {
+    return this.service.bulkFromScrape(body.entries || []);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post("bulk-approve")
+  @HttpCode(200)
+  @ApiResponse({ status: 200, description: "Bulk approve suggestions" })
+  async bulkApprove(
+    @Req() req: any,
+    @Body() body: { ids: number[] },
+  ) {
+    const adminId = req.user?.userId ?? req.user?.id;
+    return this.service.bulkApprove(body.ids || [], adminId);
+  }
 }

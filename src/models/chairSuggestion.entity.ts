@@ -41,6 +41,19 @@ export class ChairSuggestion {
   @Column({ type: "varchar", length: 255, nullable: true })
   reject_reason: string | null;
 
+  @Column({ type: "varchar", length: 500, nullable: true })
+  source_url: string | null;
+
+  @Column({ type: "varchar", length: 50, nullable: true })
+  source: string | null;
+
+  @Column({
+    type: "enum",
+    enum: ["high", "medium", "low"],
+    nullable: true,
+  })
+  confidence: "high" | "medium" | "low" | null;
+
   @CreateDateColumn({ type: "timestamp" })
   created_at: Date;
 
