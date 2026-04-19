@@ -231,6 +231,10 @@ export class ChairSuggestionService {
     return this.repo.count({ where: { status: "pending" } });
   }
 
+  getQueryRunner() {
+    return this.repo.manager.connection.createQueryRunner();
+  }
+
   async bulkFromScrape(
     entries: {
       subject_id: number;

@@ -112,6 +112,41 @@ export class ChairSuggestionController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Post("run-migration-columns")
+  @HttpCode(200)
+  @ApiResponse({ status: 200, description: "Add missing columns to chair_suggestions" })
+  async runMigrationColumns() {
+    const qr = this.service.getQueryRunner();
+    await qr.connect();
+    try {
+      const cols: any[] = await qr.query("SHOW COLUMNS FROM chair_suggestions");
+      const existing = new Set(cols.map((c: any) => c.Field));
+
+      const toAdd: string[] = [];
+      if (!existing.has("source_url")) toAdd.push("ADD COLUMN `source_url` VARCHAR(500) NULL");
+      if (!existing.has("source")) toAdd.push("ADD COLUMN `source` VARCHAR(50) NULL");
+      if (!existing.has("confidence")) toAdd.push("ADD COLUMN `confidence` ENUM('high','medium','low') NULL");
+
+      if (toAdd.length === 0) {
+        return { status: "already_applied", columns: Array.from(existing) };
+      }
+
+      await qr.query(`ALTER TABLE chair_suggestions ${toAdd.join(", ")}`);
+
+      const colsAfter: any[] = await qr.query("SHOW COLUMNS FROM chair_suggestions");
+      return {
+        status: "applied",
+        added: toAdd.length,
+        columns: colsAfter.map((c: any) => ({ field: c.Field, type: c.Type, nullable: c.Null })),
+      };
+    } catch (e: any) {
+      return { status: "error", message: e?.message };
+    } finally {
+      await qr.release();
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post("bulk-from-scrape")
   @HttpCode(200)
   @ApiResponse({ status: 200, description: "Bulk create from scraper" })
