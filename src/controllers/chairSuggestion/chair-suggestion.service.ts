@@ -47,7 +47,7 @@ export class ChairSuggestionService {
     });
     if (existingForSubject) {
       throw new BadRequestException(
-        "Ya tenés una sugerencia pendiente para esta materia",
+        `Ya tenés una sugerencia pendiente para esta materia (\"${existingForSubject.name}\", id:${existingForSubject.id})`,
       );
     }
 
