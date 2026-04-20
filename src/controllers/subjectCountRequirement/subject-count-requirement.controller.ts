@@ -181,7 +181,7 @@ export class SubjectCountRequirementController {
           const subjectCount: any[] = await qr.query(
             `SELECT COUNT(*) as cnt FROM subjects WHERE subject_category_id IN (${allCatIds.join(',') || '0'})`,
           );
-          quantity = subjectCount[0]?.cnt || 0;
+          quantity = Number(subjectCount[0]?.cnt) || 0;
           scope = 'career';
         } else if (matchN && matchRecorrido) {
           quantity = parseInt(matchN[1], 10);
