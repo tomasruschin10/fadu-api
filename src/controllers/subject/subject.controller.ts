@@ -18,6 +18,7 @@ import { PODOLOGIA_114_CORRELATIVES } from './podologia-114-correlatives';
 import { LETRAS_173_CORRELATIVES } from './letras-173-correlatives';
 import { BIBLIO_165_CORRELATIVES, GEOGRAFIA_171_CORRELATIVES, ABOGACIA_81_CORRELATIVES } from './batch-165-171-81-correlatives';
 import { YELLOWS_BATCH } from './yellows-batch-correlatives';
+import { CORRELATIVES_TO_DELETE, LABEL_FIXES, TYPO_FIXES } from './cleanup-data-quality-2026-04-21';
 import { Subject as SubjectEntity } from 'src/models/subject.entity';
 
 @ApiTags('Subject')
@@ -567,6 +568,84 @@ export class SubjectController {
       } catch (e: any) {
         if (!dryRun) await qr.rollbackTransaction();
         return { ...result, total_inserted: 0, rolledBack: true, error: e?.message };
+      } finally {
+        await qr.release();
+      }
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('cleanup-data-quality-2026-04-21')
+    @HttpCode(200)
+    async cleanupDataQuality(@Body() body?: { dryRun?: boolean }) {
+      const dryRun = body?.dryRun === true;
+      const qr = this.subjectRepo.manager.connection.createQueryRunner();
+      await qr.connect();
+      if (!dryRun) await qr.startTransaction();
+
+      const result = {
+        dryRun,
+        correlativesDeleted: 0,
+        correlativesSkipped: 0,
+        labelsFixed: 0,
+        typosFixed: 0,
+        typosSkipped: 0,
+        totalOperations: 0,
+        backup: {
+          deletedCorrelatives: [] as { subject_id: number; subject_parent_id: number }[],
+          oldLabels: [] as { id: number; oldLabel: string }[],
+          oldNames: [] as { id: number; oldName: string }[],
+        },
+        rolledBack: false,
+      };
+
+      try {
+        for (const [subjectId, parentId] of CORRELATIVES_TO_DELETE) {
+          const exists = await qr.query(
+            'SELECT id FROM subject_parents WHERE subject_id = ? AND subject_parent_id = ? LIMIT 1',
+            [subjectId, parentId],
+          );
+          if (exists.length === 0) { result.correlativesSkipped++; continue; }
+          result.backup.deletedCorrelatives.push({ subject_id: subjectId, subject_parent_id: parentId });
+          if (!dryRun) {
+            await qr.query(
+              'DELETE FROM subject_parents WHERE subject_id = ? AND subject_parent_id = ?',
+              [subjectId, parentId],
+            );
+          }
+          result.correlativesDeleted++;
+        }
+
+        for (const fix of LABEL_FIXES) {
+          const r = dryRun
+            ? await qr.query('SELECT id FROM subjects WHERE id = ? AND label = ?', [fix.id, fix.oldLabel])
+            : await qr.query('UPDATE subjects SET label = ? WHERE id = ? AND label = ?', [fix.newLabel, fix.id, fix.oldLabel]);
+          const matched = dryRun ? (r?.length > 0 ? 1 : 0) : (r?.affectedRows ?? 0);
+          if (matched > 0) {
+            result.backup.oldLabels.push({ id: fix.id, oldLabel: fix.oldLabel });
+            result.labelsFixed++;
+          }
+        }
+
+        for (const fix of TYPO_FIXES) {
+          const r = dryRun
+            ? await qr.query('SELECT id FROM subjects WHERE id = ? AND name = ?', [fix.id, fix.oldName])
+            : await qr.query('UPDATE subjects SET name = ? WHERE id = ? AND name = ?', [fix.newName, fix.id, fix.oldName]);
+          const matched = dryRun ? (r?.length > 0 ? 1 : 0) : (r?.affectedRows ?? 0);
+          if (matched > 0) {
+            result.backup.oldNames.push({ id: fix.id, oldName: fix.oldName });
+            result.typosFixed++;
+          } else {
+            result.typosSkipped++;
+          }
+        }
+
+        result.totalOperations = result.correlativesDeleted + result.labelsFixed + result.typosFixed;
+
+        if (!dryRun) await qr.commitTransaction();
+        return result;
+      } catch (e: any) {
+        if (!dryRun) await qr.rollbackTransaction();
+        return { ...result, totalOperations: 0, rolledBack: true, error: e?.message };
       } finally {
         await qr.release();
       }
