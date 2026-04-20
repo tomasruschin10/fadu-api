@@ -25,6 +25,7 @@ export class SubjectCategoryRepository {
             .leftJoinAndSelect('s.subject', 'ss')
             .leftJoinAndSelect('ss.subjectParent', 'ssp')
             .leftJoinAndSelect('ssp.parent', 'ssps')
+            .leftJoinAndSelect('ss.countRequirements', 'cr')
             .loadRelationCountAndMap('ss.opinionsCount', 'ss.opinions');
 
         if (id) {

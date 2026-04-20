@@ -37,6 +37,7 @@ export class SubjectRepository {
             .loadRelationCountAndMap("s.opinionsCount", "s.opinions")
             .leftJoinAndSelect("s.subjectParent", "sp")
             .leftJoinAndSelect("sp.parent", "parent")
+            .leftJoinAndSelect("s.countRequirements", "cr")
             .orderBy('s.id', 'DESC')
             .getMany()
     }

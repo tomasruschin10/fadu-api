@@ -94,6 +94,16 @@ export class SubjectCategoryService {
             completed: false,
             userSubject: null,
             subjectParents: [],
+            countRequirements: (sub.countRequirements || []).map((cr: any) => ({
+              id: cr.id,
+              type: cr.type,
+              quantity: cr.quantity,
+              scope: cr.scope,
+              category_id: cr.category_id,
+              description: cr.description,
+              met: false,
+              have: 0,
+            })),
           };
           total++;
     
@@ -168,7 +178,28 @@ export class SubjectCategoryService {
             }
             subject.available = !!(allParentsCompleted);
           }
-    
+
+          if (subject.countRequirements.length > 0) {
+            const approvedSubs = userSubjects.filter((us: any) => us.score >= 4);
+            const allSubjects = data.flatMap((c: any) => c.subject || []);
+            let allCountReqsMet = true;
+            for (const cr of subject.countRequirements) {
+              let have = 0;
+              if (cr.scope === 'any' || cr.scope === 'career') {
+                have = approvedSubs.length;
+              } else if (cr.scope === 'category' && cr.category_id) {
+                have = approvedSubs.filter((us: any) => {
+                  const matchSub = allSubjects.find((s: any) => s.id === us.subject_id);
+                  return matchSub && matchSub.subject_category_id === cr.category_id;
+                }).length;
+              }
+              cr.have = have;
+              cr.met = have >= cr.quantity;
+              if (!cr.met) allCountReqsMet = false;
+            }
+            if (!allCountReqsMet) subject.available = false;
+          }
+
           category.subject.push(subject);
           if (!subjectCompleted) {
             allFinished = false;
