@@ -163,3 +163,20 @@ Subject names have numeric prefixes ("901-", "6-", etc.) that differ from Prof n
 | 12 | Farmacia | 7 | 7 | 249 | 73% | 0% | Sin cátedras | Scrape ffyb.uba.ar |
 | 13 | Veterinarias | 3 | 3 | 116 | 75% | 0% | Sin cátedras | Scrape fvet.uba.ar |
 | | **TOTAL** | **109** | **89** | **3869** | **70%** | **20%** | | |
+
+## 14. Psicología (177): 2 correlativas incorrectas (no borrar por ahora)
+
+| subject_id | Materia | parent_id actual (INCORRECTO) | parent_id correcto |
+|---|---|---|---|
+| 4203 | Teoría y Técnica de Grupos | 4202 (Salud Pública) | 4197 (Psicoanálisis Freud) |
+| 4219 | Psicología Clínica de Adultos | 4218 (Psic. del Trabajo) | (no debería tener este parent) |
+
+**Action needed:** DELETE subject_parent WHERE (subject_id=4203 AND subject_parent_id=4202) AND (subject_id=4219 AND subject_parent_id=4218)
+
+## 15. Prof. Psicología (180): 1 correlativa incorrecta (no borrar por ahora)
+
+| subject_id | Materia | parent_id actual (INCORRECTO) | Correcto |
+|---|---|---|---|
+| 4353 | Historia de la Psicología | 4349 (Psic. Social) | Solo debería tener Proc.Psic.Básicos |
+
+**Action needed:** DELETE subject_parent WHERE subject_id=4353 AND subject_parent_id=4349

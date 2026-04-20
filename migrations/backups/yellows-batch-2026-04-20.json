@@ -1,0 +1,41 @@
+{
+  "date": "2026-04-20",
+  "action": "yellows_batch_insert",
+  "careers": {
+    "170": {
+      "name": "Lic. Filosof\u00eda",
+      "inserts": 3
+    },
+    "183": {
+      "name": "Lic. Cs. Alimentos FFyB",
+      "inserts": 39
+    },
+    "139": {
+      "name": "Lic. Gesti\u00f3n Agroalim. Agro",
+      "inserts": 4
+    },
+    "189": {
+      "name": "Lic. Gesti\u00f3n Agroalim. Vet",
+      "inserts": 30
+    },
+    "190": {
+      "name": "Tec. Bioterios Vet",
+      "inserts": 9
+    },
+    "177": {
+      "name": "Lic. Psicolog\u00eda",
+      "inserts": 3
+    },
+    "179": {
+      "name": "Lic. Terapia Ocupacional",
+      "inserts": 1
+    },
+    "180": {
+      "name": "Prof. Psicolog\u00eda",
+      "inserts": 16
+    }
+  },
+  "total_inserts": 105,
+  "deletes": 0,
+  "note": "Option A conservative. 3 incorrect preexisting correlatives documented in data-quality-issues for manual correction."
+}
