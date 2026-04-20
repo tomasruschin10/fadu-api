@@ -1,0 +1,11 @@
+{
+  "career_id": 148,
+  "career_name": "Licenciatura en Ciencias de Datos",
+  "date": "2026-04-20",
+  "action": "insert_correlatives",
+  "pre_state": {
+    "total_subjects": 22,
+    "subjects_with_correlatives": 0,
+    "existing_correlatives": []
+  }
+}
