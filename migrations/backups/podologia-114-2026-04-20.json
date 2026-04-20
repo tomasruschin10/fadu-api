@@ -1,0 +1,8 @@
+{
+  "career_id": 114,
+  "career_name": "Tecnicatura en Podolog\u00eda",
+  "date": "2026-04-20",
+  "action": "insert_correlatives_option_a",
+  "note": "Conservative: only INSERTs, no DELETEs. Para Rendir (Aprobadas) only.",
+  "plan_offset": "Plan skips #7. Plan 8=DB7(2125), Plan 9=DB8(2126), Plan 10=DB9(2127), Plan 11=DB10(2128)"
+}
