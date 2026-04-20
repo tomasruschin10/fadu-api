@@ -1,0 +1,132 @@
+{
+  "career_id": 168,
+  "career_name": "Licenciatura en Ciencias de la Educaci\u00f3n",
+  "date": "2026-04-20",
+  "actions": [
+    "insert_correlatives",
+    "fix_typos",
+    "rename_duplicate"
+  ],
+  "pre_state": {
+    "total_subjects": 139,
+    "subjects_with_correlatives": 9,
+    "existing_correlatives": [
+      {
+        "subject_id": 3849,
+        "subject_parent_id": 3848
+      },
+      {
+        "subject_id": 3848,
+        "subject_parent_id": 3847
+      },
+      {
+        "subject_id": 3846,
+        "subject_parent_id": 3845
+      },
+      {
+        "subject_id": 3845,
+        "subject_parent_id": 3844
+      },
+      {
+        "subject_id": 3711,
+        "subject_parent_id": 3697
+      },
+      {
+        "subject_id": 3711,
+        "subject_parent_id": 3698
+      },
+      {
+        "subject_id": 3711,
+        "subject_parent_id": 3700
+      },
+      {
+        "subject_id": 3711,
+        "subject_parent_id": 3699
+      },
+      {
+        "subject_id": 3711,
+        "subject_parent_id": 3701
+      },
+      {
+        "subject_id": 3710,
+        "subject_parent_id": 3697
+      },
+      {
+        "subject_id": 3710,
+        "subject_parent_id": 3698
+      },
+      {
+        "subject_id": 3710,
+        "subject_parent_id": 3700
+      },
+      {
+        "subject_id": 3710,
+        "subject_parent_id": 3699
+      },
+      {
+        "subject_id": 3710,
+        "subject_parent_id": 3701
+      },
+      {
+        "subject_id": 3709,
+        "subject_parent_id": 3697
+      },
+      {
+        "subject_id": 3709,
+        "subject_parent_id": 3698
+      },
+      {
+        "subject_id": 3709,
+        "subject_parent_id": 3700
+      },
+      {
+        "subject_id": 3709,
+        "subject_parent_id": 3699
+      },
+      {
+        "subject_id": 3709,
+        "subject_parent_id": 3701
+      },
+      {
+        "subject_id": 3708,
+        "subject_parent_id": 3697
+      },
+      {
+        "subject_id": 3708,
+        "subject_parent_id": 3698
+      },
+      {
+        "subject_id": 3708,
+        "subject_parent_id": 3700
+      },
+      {
+        "subject_id": 3708,
+        "subject_parent_id": 3699
+      },
+      {
+        "subject_id": 3708,
+        "subject_parent_id": 3701
+      },
+      {
+        "subject_id": 3707,
+        "subject_parent_id": 3697
+      },
+      {
+        "subject_id": 3707,
+        "subject_parent_id": 3698
+      },
+      {
+        "subject_id": 3707,
+        "subject_parent_id": 3700
+      },
+      {
+        "subject_id": 3707,
+        "subject_parent_id": 3699
+      },
+      {
+        "subject_id": 3707,
+        "subject_parent_id": 3701
+      }
+    ]
+  }
+}

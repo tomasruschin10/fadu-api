@@ -13,6 +13,7 @@ import { CLEANUP_NULL_CHAIRS, CLEANUP_LABELS, CLEANUP_CHAIR_DUPES, CLEANUP_CHAIR
 import { AGRO_CHAIRS } from './agro-chairs-data';
 import { SOCIALES_CORRELATIVES } from './sociales-correlatives-data';
 import { CS_DATOS_148_CORRELATIVES } from './cs-datos-148-correlatives';
+import { CS_EDUCACION_168_CORRELATIVES, CS_EDUCACION_168_NAME_FIXES } from './cs-educacion-168-fixes';
 import { Subject as SubjectEntity } from 'src/models/subject.entity';
 
 @ApiTags('Subject')
@@ -316,6 +317,56 @@ export class SubjectController {
       } catch (e: any) {
         await qr.rollbackTransaction();
         return { ...result, inserted: 0, rolledBack: true, error: e?.message };
+      } finally {
+        await qr.release();
+      }
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('fix-correlatives-cs-educacion-168-2026-04-20')
+    @HttpCode(200)
+    async fixCsEducacion168() {
+      const qr = this.subjectRepo.manager.connection.createQueryRunner();
+      await qr.connect();
+      await qr.startTransaction();
+
+      const result = {
+        correlatives: { inserted: 0, skipped: 0, total: CS_EDUCACION_168_CORRELATIVES.length },
+        nameFixes: { updated: 0, skipped: 0, total: CS_EDUCACION_168_NAME_FIXES.length },
+        rolledBack: false,
+      };
+
+      try {
+        for (const [subjectId, parentId] of CS_EDUCACION_168_CORRELATIVES) {
+          const exists = await qr.query(
+            'SELECT id FROM subject_parents WHERE subject_id = ? AND subject_parent_id = ? LIMIT 1',
+            [subjectId, parentId],
+          );
+          if (exists.length > 0) {
+            result.correlatives.skipped++;
+            continue;
+          }
+          await qr.query(
+            'INSERT INTO subject_parents (subject_id, subject_parent_id, created_at, updated_at) VALUES (?, ?, NOW(), NOW())',
+            [subjectId, parentId],
+          );
+          result.correlatives.inserted++;
+        }
+
+        for (const fix of CS_EDUCACION_168_NAME_FIXES) {
+          const r = await qr.query(
+            'UPDATE subjects SET name = ? WHERE id = ? AND name = ?',
+            [fix.newName, fix.id, fix.oldName],
+          );
+          if ((r?.affectedRows ?? 0) > 0) result.nameFixes.updated++;
+          else result.nameFixes.skipped++;
+        }
+
+        await qr.commitTransaction();
+        return result;
+      } catch (e: any) {
+        await qr.rollbackTransaction();
+        return { ...result, rolledBack: true, error: e?.message };
       } finally {
         await qr.release();
       }
