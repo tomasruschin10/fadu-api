@@ -180,3 +180,16 @@ Subject names have numeric prefixes ("901-", "6-", etc.) that differ from Prof n
 | 4353 | Historia de la Psicología | 4349 (Psic. Social) | Solo debería tener Proc.Psic.Básicos |
 
 **Action needed:** DELETE subject_parent WHERE subject_id=4353 AND subject_parent_id=4349
+
+## 16. Hallazgo: auditoría masiva usó cache outdated para amarillas
+
+Las 17 carreras 🟡 fueron auditadas usando archivos /tmp/audit_career_*.json descargados
+al inicio de la sesión. Al momento de generar INSERTs, los agentes verificaron contra el
+plan oficial y encontraron 105 gaps. Sin embargo, al ejecutar el dry-run en producción,
+las 105 correlativas ya existían en la DB.
+
+Causa probable: el admin cargó correlativas vía dashboard entre la descarga de cache y
+la ejecución, o la cache se generó antes de cargas previas.
+
+Impacto: 0 (los endpoints son idempotentes, 0 inserts reales ejecutados).
+Lección: siempre verificar contra API live antes de generar INSERTs, no contra cache local.
