@@ -217,7 +217,8 @@ export class SubjectCountRequirementController {
           continue;
         }
 
-        if (quantity === null || quantity === 0) {
+        quantity = Number(quantity);
+        if (!quantity || quantity === 0) {
           result.unparseable.push({ id: s.id, name: s.name, info });
           continue;
         }
