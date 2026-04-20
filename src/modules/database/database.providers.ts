@@ -62,6 +62,7 @@ import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
 import { OpinionUseful } from 'src/models/opinionUseful.entity';
 import { ChairSuggestion } from 'src/models/chairSuggestion.entity';
+import { SubjectCountRequirement } from 'src/models/subjectCountRequirement.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -125,6 +126,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       JobOffer, AiUpgradeInterest, AndroidWaitlist, BlogPost,
       AiUsage, OpinionReport, OpinionUseful,
       ChairSuggestion,
+      SubjectCountRequirement,
     ]
   });
 

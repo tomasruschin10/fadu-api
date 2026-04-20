@@ -13,6 +13,7 @@ import { SubjectCategory } from "./subjectCategory.entity";
 import { UserSubject } from "./userSubject.entity";
 import { Opinion } from "./opinion.entity";
 import { SubjectParent } from "./subjectParent.entity";
+import { SubjectCountRequirement } from "./subjectCountRequirement.entity";
 import { Event } from "./event.entity";
 import { Faculty } from "./faculty.entity";
 
@@ -107,6 +108,10 @@ export class Subject {
     referencedColumnName: "subject_id",
   })
   subjectParent: SubjectParent[];
+
+  @OneToMany(() => SubjectCountRequirement, (req) => req.subject, { cascade: true })
+  @JoinColumn({ name: 'id', referencedColumnName: 'subject_id' })
+  countRequirements: SubjectCountRequirement[];
 
   @ManyToOne(() => Faculty, faculty => faculty.subjects, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
   @JoinColumn({

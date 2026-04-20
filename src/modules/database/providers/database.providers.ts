@@ -61,6 +61,7 @@ import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
 import { OpinionUseful } from 'src/models/opinionUseful.entity';
 import { ChairSuggestion } from 'src/models/chairSuggestion.entity';
+import { SubjectCountRequirement } from 'src/models/subjectCountRequirement.entity';
 
 export const databaseProviders = [
   {
@@ -367,5 +368,10 @@ export const databaseProviders = [
     provide: 'CHAIR_SUGGESTION_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(ChairSuggestion),
     inject: ['DbConnectionToken'],
-  }
+  },
+  {
+    provide: 'SUBJECT_COUNT_REQUIREMENT_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(SubjectCountRequirement),
+    inject: ['DbConnectionToken'],
+  },
 ];
