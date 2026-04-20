@@ -30,6 +30,9 @@ export class SubjectCountRequirement {
   @Column({ type: 'int', nullable: true })
   category_id: number | null;
 
+  @Column('json', { nullable: true })
+  category_ids: number[] | null;
+
   @Column({ type: 'text', nullable: true })
   description: string | null;
 

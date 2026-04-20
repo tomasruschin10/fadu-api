@@ -117,126 +117,141 @@ export class SubjectCountRequirementController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('subject/parse-info-to-count-requirements-comunicacion-2026-04-21')
+  @Post('subject/add-category-ids-column')
   @HttpCode(200)
-  async parseComunicacion(@Body() body?: { dryRun?: boolean }) {
+  async addCategoryIdsColumn() {
+    const qr = this.service['repo'].manager.connection.createQueryRunner();
+    await qr.connect();
+    try {
+      const cols: any[] = await qr.query("SHOW COLUMNS FROM subject_count_requirements LIKE 'category_ids'");
+      if (cols.length > 0) return { action: 'already_exists' };
+      await qr.query("ALTER TABLE subject_count_requirements ADD COLUMN category_ids JSON NULL AFTER category_id");
+      return { action: 'added' };
+    } finally {
+      await qr.release();
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('subject/reparse-count-requirements-comunicacion-2026-04-21')
+  @HttpCode(200)
+  async reparseComunicacion(@Body() body?: { dryRun?: boolean }) {
     const dryRun = body?.dryRun === true;
     const qr = this.service['repo'].manager.connection.createQueryRunner();
     await qr.connect();
+    if (!dryRun) await qr.startTransaction();
 
-    const subjects: any[] = await qr.query(`
-      SELECT s.id, s.name, s.info, s.subject_category_id, sc.name as cat_name, sc.career_id
-      FROM subjects s
-      INNER JOIN subject_categories sc ON s.subject_category_id = sc.id
-      WHERE sc.career_id = 123 AND s.info IS NOT NULL AND s.info != ''
-    `);
-
-    const categories: any[] = await qr.query(`
-      SELECT id, name FROM subject_categories WHERE career_id = 123
-    `);
-    const catByName: Record<string, number> = {};
-    for (const c of categories) {
-      catByName[c.name.toLowerCase().trim()] = c.id;
-    }
+    // Comunicación category IDs
+    const CICLO_INICIAL_IDS = [396, 397, 398, 399, 400];
+    const TALLERES_PRACTICA_ID = 398;
 
     const result = {
       dryRun,
+      deleted: 0,
       parsed: 0,
-      skipped: 0,
-      alreadyExists: 0,
       unparseable: [] as { id: number; name: string; info: string }[],
       created: [] as any[],
+      backup: [] as any[],
     };
 
-    if (!dryRun) await qr.startTransaction();
-
     try {
+      // Backup + delete existing
+      const existing: any[] = await qr.query(`
+        SELECT scr.* FROM subject_count_requirements scr
+        INNER JOIN subjects s ON scr.subject_id = s.id
+        INNER JOIN subject_categories sc ON s.subject_category_id = sc.id
+        WHERE sc.career_id = 123
+      `);
+      result.backup = existing;
+
+      if (!dryRun && existing.length > 0) {
+        await qr.query(`
+          DELETE scr FROM subject_count_requirements scr
+          INNER JOIN subjects s ON scr.subject_id = s.id
+          INNER JOIN subject_categories sc ON s.subject_category_id = sc.id
+          WHERE sc.career_id = 123
+        `);
+      }
+      result.deleted = existing.length;
+
+      // Fetch subjects with info
+      const subjects: any[] = await qr.query(`
+        SELECT s.id, s.name, s.info, s.subject_category_id
+        FROM subjects s
+        INNER JOIN subject_categories sc ON s.subject_category_id = sc.id
+        WHERE sc.career_id = 123 AND s.info IS NOT NULL AND s.info != ''
+      `);
+
       for (const s of subjects) {
         const info = (s.info || '').trim();
-        if (!info) { result.skipped++; continue; }
+        if (!info) continue;
 
         let quantity: number | null = null;
         let scope: string = 'category';
         let categoryId: number | null = null;
-        let description = info;
+        let categoryIds: number[] | null = null;
 
         const matchN = info.match(/(\d+)\s+materia/i);
         const matchAll = /todas las materias/i.test(info);
+        const matchTalleres = /talleres?\s+de\s+la\s+pr[aá]ctica/i.test(info);
         const matchRecorrido = /recorrido aplicado/i.test(info);
-        const matchCicloInicial = /ciclo inicial/i.test(info);
-        const matchCicloOrientado = /ciclo orientado/i.test(info);
-        const matchEspecificas = /asignaturas?\s+espec[ií]ficas?/i.test(info);
-        const matchSeminarios = /seminarios?\s+(ad hoc|optativo)/i.test(info);
         const matchIntroductorias = /introductorias?\s+del\s+mismo/i.test(info);
+        const matchCicloInicial = /ciclo inicial/i.test(info);
 
-        if (matchAll && matchCicloInicial) {
-          const cicloInicialCats = categories.filter(
-            (c) => c.name.toLowerCase().includes('ciclo inicial') || c.name.toLowerCase().includes('tronco común'),
-          );
-          const cicloOrientadoCats = categories.filter(
-            (c) => c.name.toLowerCase().includes('orientado') || c.name.toLowerCase().includes('orientación'),
-          );
-          const allCatIds = [...cicloInicialCats, ...cicloOrientadoCats].map((c) => c.id);
-
+        if (matchAll) {
+          // "Todas las materias del Ciclo Inicial y del Ciclo Orientado"
+          scope = 'career';
+          const allCatIds = [...CICLO_INICIAL_IDS, s.subject_category_id];
           const subjectCount: any[] = await qr.query(
-            `SELECT COUNT(*) as cnt FROM subjects WHERE subject_category_id IN (${allCatIds.join(',') || '0'})`,
+            `SELECT COUNT(*) as cnt FROM subjects WHERE subject_category_id IN (${[...new Set(allCatIds)].join(',')})`,
           );
           quantity = Number(subjectCount[0]?.cnt) || 0;
-          scope = 'career';
+        } else if (matchN && matchTalleres) {
+          // "2 materias del Área de los Talleres de la Práctica"
+          quantity = parseInt(matchN[1], 10);
+          scope = 'category';
+          categoryId = TALLERES_PRACTICA_ID;
+          categoryIds = [TALLERES_PRACTICA_ID];
         } else if (matchN && matchRecorrido) {
-          quantity = parseInt(matchN[1], 10);
-          scope = 'category';
-          const recorridoCat = categories.find((c) =>
-            c.name.toLowerCase().includes('recorrido') || c.name.toLowerCase().includes('aplicado'),
-          );
-          categoryId = recorridoCat?.id || null;
-          if (!categoryId) {
-            categoryId = s.subject_category_id;
-          }
-        } else if (matchN && matchEspecificas) {
-          quantity = parseInt(matchN[1], 10);
-          scope = 'category';
-          const especCat = categories.find((c) =>
-            c.name.toLowerCase().includes('específica') || c.name.toLowerCase().includes('especifica'),
-          );
-          categoryId = especCat?.id || s.subject_category_id;
-        } else if (matchN && matchSeminarios) {
+          // "3 materias del recorrido aplicado" — subject's own cycle
           quantity = parseInt(matchN[1], 10);
           scope = 'category';
           categoryId = s.subject_category_id;
+          categoryIds = [s.subject_category_id];
         } else if (matchN && matchIntroductorias) {
+          // "2 materias Introductorias del mismo Ciclo Orientado"
           quantity = parseInt(matchN[1], 10);
           scope = 'category';
           categoryId = s.subject_category_id;
+          categoryIds = [s.subject_category_id];
+        } else if (matchN && matchCicloInicial) {
+          // "7 materias del Ciclo Inicial" or "10 materias del ciclo inicial"
+          quantity = parseInt(matchN[1], 10);
+          scope = 'category';
+          categoryIds = CICLO_INICIAL_IDS;
+          categoryId = CICLO_INICIAL_IDS[0];
         } else if (matchN) {
+          // Generic "N materias aprobadas..."
           quantity = parseInt(matchN[1], 10);
           scope = 'category';
-          categoryId = s.subject_category_id;
+          categoryIds = CICLO_INICIAL_IDS;
+          categoryId = CICLO_INICIAL_IDS[0];
         } else {
           result.unparseable.push({ id: s.id, name: s.name, info });
           continue;
         }
 
         quantity = Number(quantity);
-        if (!quantity || quantity === 0) {
+        if (!quantity) {
           result.unparseable.push({ id: s.id, name: s.name, info });
-          continue;
-        }
-
-        const exists = await qr.query(
-          'SELECT id FROM subject_count_requirements WHERE subject_id = ? AND type = ? AND quantity = ? LIMIT 1',
-          [s.id, 'min_count', quantity],
-        );
-        if (exists.length > 0) {
-          result.alreadyExists++;
           continue;
         }
 
         if (!dryRun) {
           await qr.query(
-            `INSERT INTO subject_count_requirements (subject_id, type, quantity, scope, category_id, description, created_at)
-             VALUES (?, 'min_count', ?, ?, ?, ?, NOW())`,
-            [s.id, quantity, scope, categoryId, description],
+            `INSERT INTO subject_count_requirements (subject_id, type, quantity, scope, category_id, category_ids, description, created_at)
+             VALUES (?, 'min_count', ?, ?, ?, ?, ?, NOW())`,
+            [s.id, quantity, scope, categoryId, categoryIds ? JSON.stringify(categoryIds) : null, info],
           );
         }
         result.created.push({
@@ -245,7 +260,7 @@ export class SubjectCountRequirementController {
           quantity,
           scope,
           category_id: categoryId,
-          description,
+          category_ids: categoryIds,
         });
         result.parsed++;
       }
@@ -254,7 +269,7 @@ export class SubjectCountRequirementController {
       return result;
     } catch (e: any) {
       if (!dryRun) await qr.rollbackTransaction();
-      return { ...result, error: e?.message };
+      return { ...result, parsed: 0, error: e?.message };
     } finally {
       await qr.release();
     }

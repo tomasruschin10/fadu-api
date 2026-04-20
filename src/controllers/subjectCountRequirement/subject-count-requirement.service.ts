@@ -90,13 +90,15 @@ export class SubjectCountRequirementService {
     for (const req of requirements) {
       let count = 0;
 
-      if (req.scope === 'any') {
+      if (req.scope === 'any' || req.scope === 'career') {
         count = approvedSubjects.length;
-      } else if (req.scope === 'career') {
-        count = approvedSubjects.length;
-      } else if (req.scope === 'category' && req.category_id) {
+      } else if (req.scope === 'category') {
+        const catIds: number[] = req.category_ids && (req.category_ids as number[]).length > 0
+          ? req.category_ids as number[]
+          : req.category_id ? [req.category_id] : [];
+        const catSet = new Set(catIds);
         count = approvedSubjects.filter(
-          (us) => us.subject?.subject_category_id === req.category_id,
+          (us) => us.subject?.subject_category_id && catSet.has(us.subject.subject_category_id),
         ).length;
       }
 

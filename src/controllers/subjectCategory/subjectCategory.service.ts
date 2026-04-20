@@ -100,6 +100,7 @@ export class SubjectCategoryService {
               quantity: cr.quantity,
               scope: cr.scope,
               category_id: cr.category_id,
+              category_ids: cr.category_ids,
               description: cr.description,
               met: false,
               have: 0,
@@ -187,11 +188,17 @@ export class SubjectCategoryService {
               let have = 0;
               if (cr.scope === 'any' || cr.scope === 'career') {
                 have = approvedSubs.length;
-              } else if (cr.scope === 'category' && cr.category_id) {
-                have = approvedSubs.filter((us: any) => {
-                  const matchSub = allSubjects.find((s: any) => s.id === us.subject_id);
-                  return matchSub && matchSub.subject_category_id === cr.category_id;
-                }).length;
+              } else if (cr.scope === 'category') {
+                const catIds: number[] = cr.category_ids && cr.category_ids.length > 0
+                  ? cr.category_ids
+                  : cr.category_id ? [cr.category_id] : [];
+                if (catIds.length > 0) {
+                  const catSet = new Set(catIds);
+                  have = approvedSubs.filter((us: any) => {
+                    const matchSub = allSubjects.find((s: any) => s.id === us.subject_id);
+                    return matchSub && catSet.has(matchSub.subject_category_id);
+                  }).length;
+                }
               }
               cr.have = have;
               cr.met = have >= cr.quantity;
