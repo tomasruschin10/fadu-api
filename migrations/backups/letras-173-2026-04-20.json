@@ -1,0 +1,12 @@
+{
+  "career_id": 173,
+  "career_name": "Licenciatura en Letras",
+  "date": "2026-04-20",
+  "action": "insert_correlatives",
+  "existing_correlatives": [
+    {
+      "subject_id": 3974,
+      "subject_parent_id": 3967
+    }
+  ]
+}
