@@ -18,8 +18,8 @@ export class SubjectCountRequirement {
   @Column()
   subject_id: number;
 
-  @Column({ type: 'enum', enum: ['min_count'], default: 'min_count' })
-  type: 'min_count';
+  @Column({ type: 'enum', enum: ['min_count', 'min_credits'], default: 'min_count' })
+  type: 'min_count' | 'min_credits';
 
   @Column({ type: 'int' })
   quantity: number;

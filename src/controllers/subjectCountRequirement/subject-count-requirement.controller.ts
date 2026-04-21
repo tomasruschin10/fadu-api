@@ -117,6 +117,23 @@ export class SubjectCountRequirementController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Post('subject/add-min-credits-type')
+  @HttpCode(200)
+  async addMinCreditsType() {
+    const qr = this.service['repo'].manager.connection.createQueryRunner();
+    await qr.connect();
+    try {
+      await qr.query("ALTER TABLE subject_count_requirements MODIFY COLUMN type ENUM('min_count','min_credits') NOT NULL DEFAULT 'min_count'");
+      return { action: 'enum_updated' };
+    } catch (e: any) {
+      if (e?.message?.includes('already')) return { action: 'already_exists' };
+      return { action: 'error', message: e?.message };
+    } finally {
+      await qr.release();
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post('subject/add-category-ids-column')
   @HttpCode(200)
   async addCategoryIdsColumn() {

@@ -18,6 +18,8 @@ import { PODOLOGIA_114_CORRELATIVES } from './podologia-114-correlatives';
 import { LETRAS_173_CORRELATIVES } from './letras-173-correlatives';
 import { BIBLIO_165_CORRELATIVES, GEOGRAFIA_171_CORRELATIVES, ABOGACIA_81_CORRELATIVES } from './batch-165-171-81-correlatives';
 import { YELLOWS_BATCH } from './yellows-batch-correlatives';
+import { ING_CREDITS } from './ing-credits-data';
+import { ING_COUNT_REQUIREMENTS } from './ing-count-requirements-data';
 import { CORRELATIVES_TO_DELETE, LABEL_FIXES, TYPO_FIXES } from './cleanup-data-quality-2026-04-21';
 import { Subject as SubjectEntity } from 'src/models/subject.entity';
 
@@ -646,6 +648,76 @@ export class SubjectController {
       } catch (e: any) {
         if (!dryRun) await qr.rollbackTransaction();
         return { ...result, totalOperations: 0, rolledBack: true, error: e?.message };
+      } finally {
+        await qr.release();
+      }
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('load-ing-credits-2026-04-22')
+    @HttpCode(200)
+    async loadIngCredits(@Body() body?: { dryRun?: boolean }) {
+      const dryRun = body?.dryRun === true;
+      const qr = this.subjectRepo.manager.connection.createQueryRunner();
+      await qr.connect();
+      if (!dryRun) await qr.startTransaction();
+
+      const result = { dryRun, updated: 0, skipped: 0, total: ING_CREDITS.length, rolledBack: false };
+
+      try {
+        for (const { subject_id, credits } of ING_CREDITS) {
+          const current: any[] = await qr.query('SELECT points FROM subjects WHERE id = ?', [subject_id]);
+          if (current.length > 0 && current[0].points === credits) {
+            result.skipped++;
+            continue;
+          }
+          if (!dryRun) {
+            await qr.query('UPDATE subjects SET points = ? WHERE id = ?', [credits, subject_id]);
+          }
+          result.updated++;
+        }
+        if (!dryRun) await qr.commitTransaction();
+        return result;
+      } catch (e: any) {
+        if (!dryRun) await qr.rollbackTransaction();
+        return { ...result, updated: 0, rolledBack: true, error: e?.message };
+      } finally {
+        await qr.release();
+      }
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post('load-ing-count-requirements-2026-04-22')
+    @HttpCode(200)
+    async loadIngCountRequirements(@Body() body?: { dryRun?: boolean }) {
+      const dryRun = body?.dryRun === true;
+      const qr = this.subjectRepo.manager.connection.createQueryRunner();
+      await qr.connect();
+      if (!dryRun) await qr.startTransaction();
+
+      const result = { dryRun, created: 0, skipped: 0, total: ING_COUNT_REQUIREMENTS.length, rolledBack: false };
+
+      try {
+        for (const { subject_id, threshold, description } of ING_COUNT_REQUIREMENTS) {
+          const exists = await qr.query(
+            "SELECT id FROM subject_count_requirements WHERE subject_id = ? AND type = 'min_credits' LIMIT 1",
+            [subject_id],
+          );
+          if (exists.length > 0) { result.skipped++; continue; }
+          if (!dryRun) {
+            await qr.query(
+              `INSERT INTO subject_count_requirements (subject_id, type, quantity, scope, description, created_at)
+               VALUES (?, 'min_credits', ?, 'career', ?, NOW())`,
+              [subject_id, threshold, description],
+            );
+          }
+          result.created++;
+        }
+        if (!dryRun) await qr.commitTransaction();
+        return result;
+      } catch (e: any) {
+        if (!dryRun) await qr.rollbackTransaction();
+        return { ...result, created: 0, rolledBack: true, error: e?.message };
       } finally {
         await qr.release();
       }

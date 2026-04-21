@@ -186,18 +186,33 @@ export class SubjectCategoryService {
             let allCountReqsMet = true;
             for (const cr of subject.countRequirements) {
               let have = 0;
-              if (cr.scope === 'any' || cr.scope === 'career') {
-                have = approvedSubs.length;
-              } else if (cr.scope === 'category') {
-                const catIds: number[] = cr.category_ids && cr.category_ids.length > 0
-                  ? cr.category_ids
-                  : cr.category_id ? [cr.category_id] : [];
-                if (catIds.length > 0) {
+              if (cr.type === 'min_credits') {
+                const getSubPoints = (us: any) => {
+                  const matchSub = allSubjects.find((s: any) => s.id === us.subject_id);
+                  return matchSub?.points || 0;
+                };
+                if (cr.scope === 'any' || cr.scope === 'career') {
+                  have = approvedSubs.reduce((sum: number, us: any) => sum + getSubPoints(us), 0);
+                } else if (cr.scope === 'category') {
+                  const catIds: number[] = cr.category_ids?.length > 0 ? cr.category_ids : cr.category_id ? [cr.category_id] : [];
                   const catSet = new Set(catIds);
-                  have = approvedSubs.filter((us: any) => {
+                  have = approvedSubs.reduce((sum: number, us: any) => {
                     const matchSub = allSubjects.find((s: any) => s.id === us.subject_id);
-                    return matchSub && catSet.has(matchSub.subject_category_id);
-                  }).length;
+                    return matchSub && catSet.has(matchSub.subject_category_id) ? sum + (matchSub.points || 0) : sum;
+                  }, 0);
+                }
+              } else {
+                if (cr.scope === 'any' || cr.scope === 'career') {
+                  have = approvedSubs.length;
+                } else if (cr.scope === 'category') {
+                  const catIds: number[] = cr.category_ids?.length > 0 ? cr.category_ids : cr.category_id ? [cr.category_id] : [];
+                  if (catIds.length > 0) {
+                    const catSet = new Set(catIds);
+                    have = approvedSubs.filter((us: any) => {
+                      const matchSub = allSubjects.find((s: any) => s.id === us.subject_id);
+                      return matchSub && catSet.has(matchSub.subject_category_id);
+                    }).length;
+                  }
                 }
               }
               cr.have = have;

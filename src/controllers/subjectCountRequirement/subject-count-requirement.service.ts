@@ -88,23 +88,33 @@ export class SubjectCountRequirementService {
     let allMet = true;
 
     for (const req of requirements) {
-      let count = 0;
+      let have = 0;
 
-      if (req.scope === 'any' || req.scope === 'career') {
-        count = approvedSubjects.length;
-      } else if (req.scope === 'category') {
-        const catIds: number[] = req.category_ids && (req.category_ids as number[]).length > 0
-          ? req.category_ids as number[]
-          : req.category_id ? [req.category_id] : [];
-        const catSet = new Set(catIds);
-        count = approvedSubjects.filter(
-          (us) => us.subject?.subject_category_id && catSet.has(us.subject.subject_category_id),
-        ).length;
+      if (req.type === 'min_credits') {
+        const filtered = req.scope === 'career' || req.scope === 'any'
+          ? approvedSubjects
+          : approvedSubjects.filter((us) => {
+              const catIds: number[] = (req as any).category_ids?.length > 0
+                ? (req as any).category_ids : req.category_id ? [req.category_id] : [];
+              return catIds.length === 0 || new Set(catIds).has(us.subject?.subject_category_id);
+            });
+        have = filtered.reduce((sum, us) => sum + (us.subject?.points || 0), 0);
+      } else {
+        if (req.scope === 'any' || req.scope === 'career') {
+          have = approvedSubjects.length;
+        } else if (req.scope === 'category') {
+          const catIds: number[] = (req as any).category_ids?.length > 0
+            ? (req as any).category_ids : req.category_id ? [req.category_id] : [];
+          const catSet = new Set(catIds);
+          have = approvedSubjects.filter(
+            (us) => us.subject?.subject_category_id && catSet.has(us.subject.subject_category_id),
+          ).length;
+        }
       }
 
-      const met = count >= req.quantity;
+      const met = have >= req.quantity;
       if (!met) allMet = false;
-      results.push({ id: req.id, met, have: count, need: req.quantity });
+      results.push({ id: req.id, met, have, need: req.quantity });
     }
 
     return { met: allMet, requirements: results };
