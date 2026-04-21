@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   NotFoundException,
   Param,
   ParseIntPipe,
@@ -127,6 +128,42 @@ export class JobOffersController {
     const updated = await this.repo.update(id, patch);
     if (!updated) throw new NotFoundException("offer not found");
     return updated;
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post("create-table")
+  @HttpCode(200)
+  async createTable() {
+    const qr = (this.repo as any).repo.manager.connection.createQueryRunner();
+    await qr.connect();
+    try {
+      const tables: any[] = await qr.query(
+        "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'job_offers'",
+      );
+      if (tables.length > 0) return { action: 'already_exists' };
+      await qr.query(`
+        CREATE TABLE job_offers (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          title VARCHAR(255) NOT NULL,
+          company VARCHAR(255) NULL,
+          location VARCHAR(255) NULL,
+          description TEXT NULL,
+          url VARCHAR(500) NOT NULL,
+          source ENUM('google_jobs','linkedin','zonajobs','manual') NOT NULL,
+          source_id VARCHAR(255) NULL,
+          faculty_ids JSON NULL,
+          career_ids JSON NULL,
+          company_logo_url VARCHAR(500) NULL,
+          is_active TINYINT NOT NULL DEFAULT 1,
+          created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          INDEX idx_job_offers_active_created (is_active, created_at),
+          UNIQUE INDEX unique_source (source, source_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+      `);
+      return { action: 'created' };
+    } finally {
+      await qr.release();
+    }
   }
 
   @UseGuards(JwtAuthGuard)
