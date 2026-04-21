@@ -278,11 +278,10 @@ export class AuthController {
     return { token };
   }
 
-  // --- One-off audit: find users with password "alumno" (REMOVE AFTER USE) ---
   @UseGuards(JwtAuthGuard)
-  @Post("audit-weak-passwords")
-  async auditWeakPasswords() {
-    return this.authService.findUsersWithPassword("alumno");
+  @Post("rotate-weak-passwords")
+  async rotateWeakPasswords() {
+    return this.authService.rotatePasswordsForUsers([144, 145, 155, 156, 157, 158, 264]);
   }
 
   private generateRegistrationEmailTemplate(

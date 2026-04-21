@@ -87,15 +87,10 @@ export class UserRepository {
     return this.usersRepository.save(entity);
   }
 
-  async findSuspectUsers(): Promise<{ id: number; email: string; username: string; password: string; created_at: any; faculty_id: any }[]> {
-    return this.usersRepository
-      .createQueryBuilder('u')
-      .select(['u.id', 'u.email', 'u.username', 'u.password', 'u.created_at', 'u.faculty_id'])
-      .where("u.email LIKE :a OR u.email LIKE :b OR u.email LIKE :c OR u.email LIKE :d", {
-        a: '%erickcampas%', b: '%alumno%', c: '%campas%', d: '%guest%muyapp%',
-      })
-      .getMany() as any;
+  async updatePasswordById(id: number, hashedPassword: string): Promise<void> {
+    await this.usersRepository.update(id, { password: hashedPassword } as any);
   }
+
 
   async findUsername(uoe: string): Promise<User> {
     const param = (uoe || "").trim();
