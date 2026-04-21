@@ -101,18 +101,23 @@ export class JobOffersController {
   @UseGuards(JwtAuthGuard)
   @Post()
   async createManual(@Body() body: CreateManualJobOfferDto) {
-    return this.repo.create({
-      title: body.title,
-      company: body.company ?? null,
-      location: body.location ?? null,
-      description: body.description ?? null,
-      url: body.url,
-      source: "manual",
-      source_id: `manual-${Date.now()}`,
-      faculty_ids: body.faculty_ids,
-      career_ids: body.career_ids ?? null,
-      is_active: 1,
-    });
+    try {
+      return await this.repo.create({
+        title: body.title,
+        company: body.company ?? null,
+        location: body.location ?? null,
+        description: body.description ?? null,
+        url: body.url,
+        source: "manual",
+        source_id: `manual-${Date.now()}`,
+        faculty_ids: body.faculty_ids,
+        career_ids: body.career_ids ?? null,
+        is_active: 1,
+      });
+    } catch (e) {
+      console.error('[job-offers] POST create error:', e?.message, e?.stack?.slice(0, 300));
+      throw e;
+    }
   }
 
   @UseGuards(JwtAuthGuard)
@@ -128,6 +133,36 @@ export class JobOffersController {
     const updated = await this.repo.update(id, patch);
     if (!updated) throw new NotFoundException("offer not found");
     return updated;
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post("debug-table")
+  @HttpCode(200)
+  async debugTable() {
+    const qr = (this.repo as any).repo.manager.connection.createQueryRunner();
+    await qr.connect();
+    try {
+      const cols: any[] = await qr.query("SHOW COLUMNS FROM job_offers");
+      const count: any[] = await qr.query("SELECT COUNT(*) as cnt FROM job_offers");
+      // Try raw insert
+      let insertResult = null;
+      try {
+        insertResult = await qr.query(
+          `INSERT INTO job_offers (title, url, source, source_id, is_active, faculty_ids, created_at)
+           VALUES ('DEBUG TEST', 'https://test.com', 'manual', ?, 1, '[3]', NOW())`,
+          [`debug-${Date.now()}`],
+        );
+      } catch (insertErr) {
+        insertResult = { error: insertErr?.message };
+      }
+      return {
+        columns: cols.map((c: any) => ({ field: c.Field, type: c.Type, null: c.Null, default: c.Default })),
+        count: count[0]?.cnt,
+        insertTest: insertResult,
+      };
+    } finally {
+      await qr.release();
+    }
   }
 
   @UseGuards(JwtAuthGuard)
