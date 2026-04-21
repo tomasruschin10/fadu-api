@@ -278,12 +278,6 @@ export class AuthController {
     return { token };
   }
 
-  @UseGuards(JwtAuthGuard)
-  @Post("rotate-weak-passwords")
-  async rotateWeakPasswords() {
-    return this.authService.rotatePasswordsForUsers([144, 145, 155, 156, 157, 158, 264]);
-  }
-
   private generateRegistrationEmailTemplate(
     username: string,
     email: string

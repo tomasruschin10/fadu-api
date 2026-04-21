@@ -425,18 +425,4 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
     };
   }
 
-  async rotatePasswordsForUsers(userIds: number[]) {
-    const results = [];
-    for (const uid of userIds) {
-      const randomPass = crypto.randomBytes(24).toString('hex');
-      const hashed = await bcrytp.hash(randomPass, 12);
-      try {
-        await this.userRepository.updatePasswordById(uid, hashed);
-        results.push({ id: uid, rotated: true });
-      } catch (e) {
-        results.push({ id: uid, rotated: false, error: e?.message });
-      }
-    }
-    return { rotated: results.filter(r => r.rotated).length, total: userIds.length, results };
-  }
 }
