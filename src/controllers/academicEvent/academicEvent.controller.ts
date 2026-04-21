@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -17,6 +18,7 @@ import {
   ACADEMIC_CALENDAR_SEED,
   SEED_FACULTY_IDS,
 } from "./academic-calendar-seed";
+import { CALENDAR_BATCH } from "./calendar-batch-2026-04-22";
 
 @ApiTags("AcademicEvent")
 @Controller("academic-events")
@@ -47,6 +49,63 @@ export class AcademicEventController {
       inserted: inserted.length,
       faculties: SEED_FACULTY_IDS,
     };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post("batch-load-2026-04-22")
+  @HttpCode(200)
+  async batchLoad(@Body() body?: { dryRun?: boolean }) {
+    const dryRun = body?.dryRun === true;
+    const qr = (this.academicEventRepository as any).academicEventRepository.manager.connection.createQueryRunner();
+
+    await qr.connect();
+    if (!dryRun) await qr.startTransaction();
+
+    const result = {
+      dryRun,
+      created: 0,
+      skipped: 0,
+      total: CALENDAR_BATCH.length,
+      per_faculty: {} as Record<number, { created: number; skipped: number }>,
+      rolledBack: false,
+    };
+
+    try {
+      for (const ev of CALENDAR_BATCH) {
+        if (!result.per_faculty[ev.faculty_id]) {
+          result.per_faculty[ev.faculty_id] = { created: 0, skipped: 0 };
+        }
+
+        const exists = await qr.query(
+          'SELECT id FROM academic_events WHERE faculty_id = ? AND title = ? AND start_date = ? LIMIT 1',
+          [ev.faculty_id, ev.title, ev.start_date],
+        );
+
+        if (exists.length > 0) {
+          result.skipped++;
+          result.per_faculty[ev.faculty_id].skipped++;
+          continue;
+        }
+
+        if (!dryRun) {
+          await qr.query(
+            `INSERT INTO academic_events (faculty_id, title, event_type, start_date, end_date, description, source_url, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, NOW())`,
+            [ev.faculty_id, ev.title, ev.event_type, ev.start_date, ev.end_date, ev.description, ev.source_url],
+          );
+        }
+        result.created++;
+        result.per_faculty[ev.faculty_id].created++;
+      }
+
+      if (!dryRun) await qr.commitTransaction();
+      return result;
+    } catch (e: any) {
+      if (!dryRun) await qr.rollbackTransaction();
+      return { ...result, created: 0, rolledBack: true, error: e?.message };
+    } finally {
+      await qr.release();
+    }
   }
 
   @UseGuards(JwtAuthGuard)
