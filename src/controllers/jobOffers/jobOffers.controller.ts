@@ -131,6 +131,52 @@ export class JobOffersController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Post("batch-insert")
+  @HttpCode(200)
+  async batchInsert(
+    @Body()
+    body: {
+      offers: {
+        source: string;
+        source_id: string;
+        title: string;
+        company?: string;
+        location?: string;
+        description?: string;
+        url: string;
+        faculty_ids?: number[];
+        company_logo_url?: string;
+      }[];
+    },
+  ) {
+    const result = { created: 0, updated: 0, skipped: 0, total: body.offers?.length || 0 };
+    for (const o of body.offers || []) {
+      try {
+        const res = await this.repo.upsertBySource(
+          o.source as any,
+          o.source_id,
+          {
+            title: o.title?.slice(0, 255),
+            company: o.company?.slice(0, 255) || null,
+            location: o.location?.slice(0, 255) || null,
+            description: o.description || null,
+            url: o.url?.slice(0, 500),
+            faculty_ids: o.faculty_ids || null,
+            career_ids: null,
+            is_active: 1,
+            company_logo_url: o.company_logo_url?.slice(0, 500) || null,
+          },
+        );
+        if (res.inserted) result.created++;
+        else result.updated++;
+      } catch (e) {
+        result.skipped++;
+      }
+    }
+    return result;
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post("add-logo-column")
   @HttpCode(200)
   async addLogoColumn() {
