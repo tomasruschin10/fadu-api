@@ -261,6 +261,26 @@ export class AuthController {
     await this.emailService.sendEmail(mailOptions)
   }
 
+  // --- Visitor login (no credentials needed) ---
+  @Post("login-as-visitor")
+  @ApiResponse({ status: 200, description: "Login as guest visitor" })
+  async loginAsVisitor() {
+    const user = await this.authService.getOrCreateGuestUser();
+    const token = await this.generateToken({
+      ...user,
+      isGuest: true,
+      userRole: [{ role_id: 2, role: { id: 2, name: "Visit" } }],
+    });
+    return { token };
+  }
+
+  // --- One-off audit: find users with password "alumno" (REMOVE AFTER USE) ---
+  @UseGuards(JwtAuthGuard)
+  @Post("audit-weak-passwords")
+  async auditWeakPasswords() {
+    return this.authService.findUsersWithPassword("alumno");
+  }
+
   private generateRegistrationEmailTemplate(
     username: string,
     email: string

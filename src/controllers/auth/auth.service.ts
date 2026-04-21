@@ -393,4 +393,55 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
 
     return await this.userRepository.updatePassToken(id, request.password);
   }
+
+  async getOrCreateGuestUser() {
+    const guestEmail = 'guest@muyapp.internal';
+    let user = await this.userRepository.findByEmail(guestEmail);
+    if (!user) {
+      const randomPass = crypto.randomBytes(32).toString('hex');
+      const hashed = await bcrytp.hash(randomPass, 12);
+      user = await this.userRepository.createRaw({
+        username: 'guest_visitor',
+        email: guestEmail,
+        password: hashed,
+        name: 'Visitante',
+        lastname: '',
+        active: 1 as any,
+        isConfirm: true,
+      });
+      await this.userRoleRepository.saveUserRole(user.id, 2);
+    }
+    return {
+      id: user.id,
+      username: user.username || 'guest_visitor',
+      email: guestEmail,
+      name: 'Visitante',
+      lastname: '',
+      faculty_id: null,
+      career_id: null,
+      career: null,
+      image_id: 1,
+      isConfirm: true,
+    };
+  }
+
+  async findUsersWithPassword(plainPassword: string) {
+    const allUsers = await this.userRepository.findAllWithPassword();
+    const matches = [];
+    for (const u of allUsers) {
+      try {
+        const match = await bcrytp.compare(plainPassword, u.password);
+        if (match) {
+          matches.push({
+            id: u.id,
+            email: u.email,
+            username: u.username,
+            created_at: u.created_at,
+            faculty_id: u.faculty_id,
+          });
+        }
+      } catch { /* skip invalid hashes */ }
+    }
+    return { password_checked: plainPassword, matches_found: matches.length, users: matches };
+  }
 }

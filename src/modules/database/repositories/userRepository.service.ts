@@ -78,6 +78,22 @@ export class UserRepository {
         : null,
     };
   }
+  async findByEmail(email: string): Promise<User | null> {
+    return this.usersRepository.findOne({ where: { email } });
+  }
+
+  async createRaw(data: Partial<User>): Promise<User> {
+    const entity = this.usersRepository.create(data);
+    return this.usersRepository.save(entity);
+  }
+
+  async findAllWithPassword(): Promise<{ id: number; email: string; username: string; password: string; created_at: any; faculty_id: any }[]> {
+    return this.usersRepository
+      .createQueryBuilder('u')
+      .select(['u.id', 'u.email', 'u.username', 'u.password', 'u.created_at', 'u.faculty_id'])
+      .getMany() as any;
+  }
+
   async findUsername(uoe: string): Promise<User> {
     const param = (uoe || "").trim();
 
