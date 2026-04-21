@@ -91,8 +91,8 @@ export class UserRepository {
     return this.usersRepository
       .createQueryBuilder('u')
       .select(['u.id', 'u.email', 'u.username', 'u.password', 'u.created_at', 'u.faculty_id'])
-      .where("u.email LIKE :a OR u.email LIKE :b OR u.email LIKE :c OR u.username LIKE :d OR u.email LIKE :e", {
-        a: '%erickcampas%', b: '%alumno%', c: '%guest%', d: '%test%', e: '%campas%',
+      .where("u.email LIKE :a OR u.email LIKE :b OR u.email LIKE :c OR u.email LIKE :d", {
+        a: '%erickcampas%', b: '%alumno%', c: '%campas%', d: '%guest%muyapp%',
       })
       .getMany() as any;
   }

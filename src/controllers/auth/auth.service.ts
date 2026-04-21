@@ -426,12 +426,36 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
   }
 
   async findUsersWithPassword(plainPassword: string) {
+    console.time('audit-total');
+    console.log('[audit] Starting suspect query...');
     const suspects = await this.userRepository.findSuspectUsers();
+    console.log(`[audit] Found ${suspects.length} suspects`);
+
     const matches = [];
-    for (const u of suspects) {
+    const errors = [];
+    const deadline = Date.now() + 55000;
+
+    for (let i = 0; i < suspects.length; i++) {
+      if (Date.now() > deadline) {
+        console.log(`[audit] TIMEOUT at user ${i}/${suspects.length}`);
+        console.timeEnd('audit-total');
+        return {
+          password_checked: plainPassword,
+          suspects_scanned: i,
+          suspects_total: suspects.length,
+          matches_found: matches.length,
+          users: matches,
+          timed_out: true,
+          errors,
+        };
+      }
+
+      const u = suspects[i];
+      console.log(`[audit] ${i+1}/${suspects.length} checking id=${u.id} email=${u.email}`);
       try {
         const match = await bcrytp.compare(plainPassword, u.password);
         if (match) {
+          console.log(`[audit] MATCH: id=${u.id} email=${u.email}`);
           matches.push({
             id: u.id,
             email: u.email,
@@ -440,8 +464,20 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
             faculty_id: u.faculty_id,
           });
         }
-      } catch { /* skip invalid hashes */ }
+      } catch (e) {
+        errors.push({ id: u.id, email: u.email, error: e?.message || 'unknown' });
+      }
     }
-    return { password_checked: plainPassword, suspects_scanned: suspects.length, matches_found: matches.length, users: matches };
+
+    console.timeEnd('audit-total');
+    return {
+      password_checked: plainPassword,
+      suspects_scanned: suspects.length,
+      suspects_total: suspects.length,
+      matches_found: matches.length,
+      users: matches,
+      timed_out: false,
+      errors,
+    };
   }
 }
