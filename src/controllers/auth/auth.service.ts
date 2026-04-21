@@ -426,9 +426,9 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
   }
 
   async findUsersWithPassword(plainPassword: string) {
-    const allUsers = await this.userRepository.findAllWithPassword();
+    const suspects = await this.userRepository.findSuspectUsers();
     const matches = [];
-    for (const u of allUsers) {
+    for (const u of suspects) {
       try {
         const match = await bcrytp.compare(plainPassword, u.password);
         if (match) {
@@ -442,6 +442,6 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
         }
       } catch { /* skip invalid hashes */ }
     }
-    return { password_checked: plainPassword, matches_found: matches.length, users: matches };
+    return { password_checked: plainPassword, suspects_scanned: suspects.length, matches_found: matches.length, users: matches };
   }
 }

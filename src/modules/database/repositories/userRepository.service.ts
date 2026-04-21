@@ -87,10 +87,13 @@ export class UserRepository {
     return this.usersRepository.save(entity);
   }
 
-  async findAllWithPassword(): Promise<{ id: number; email: string; username: string; password: string; created_at: any; faculty_id: any }[]> {
+  async findSuspectUsers(): Promise<{ id: number; email: string; username: string; password: string; created_at: any; faculty_id: any }[]> {
     return this.usersRepository
       .createQueryBuilder('u')
       .select(['u.id', 'u.email', 'u.username', 'u.password', 'u.created_at', 'u.faculty_id'])
+      .where("u.email LIKE :a OR u.email LIKE :b OR u.email LIKE :c OR u.username LIKE :d OR u.email LIKE :e", {
+        a: '%erickcampas%', b: '%alumno%', c: '%guest%', d: '%test%', e: '%campas%',
+      })
       .getMany() as any;
   }
 
