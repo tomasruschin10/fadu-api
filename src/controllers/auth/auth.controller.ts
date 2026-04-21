@@ -93,7 +93,11 @@ export class AuthController {
       throw new UnauthorizedException();
     }
 
-    const newToken = await this.generateToken(response);
+    const isGuest = data.userData?.isGuest === true || response?.email === 'guest@muyapp.internal';
+    const tokenData = isGuest
+      ? { ...response, isGuest: true, userRole: [{ role_id: 2, role: { id: 2, name: 'Visit' } }] }
+      : response;
+    const newToken = await this.generateToken(tokenData);
     return res.status(HttpStatus.OK).json({ token: newToken });
   }
 
