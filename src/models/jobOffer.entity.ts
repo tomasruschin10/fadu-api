@@ -49,7 +49,7 @@ export class JobOffer {
   @Column({ type: "json", nullable: true })
   career_ids: number[] | null;
 
-  @Column({ type: "varchar", length: 500, nullable: true, select: false })
+  @Column({ type: "varchar", length: 500, nullable: true })
   company_logo_url: string | null;
 
   @Column({ type: "tinyint", default: 1 })
