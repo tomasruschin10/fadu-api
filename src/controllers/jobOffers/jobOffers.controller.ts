@@ -99,38 +99,6 @@ export class JobOffersController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post()
-  async createManual(@Body() body: CreateManualJobOfferDto) {
-    return this.repo.create({
-      title: body.title,
-      company: body.company ?? null,
-      location: body.location ?? null,
-      description: body.description ?? null,
-      url: body.url,
-      source: "manual",
-      source_id: `manual-${Date.now()}`,
-      faculty_ids: body.faculty_ids,
-      career_ids: body.career_ids ?? null,
-      is_active: 1,
-    });
-  }
-
-  @UseGuards(JwtAuthGuard)
-  @Put(":id")
-  async update(
-    @Param("id", ParseIntPipe) id: number,
-    @Body() body: UpdateJobOfferDto,
-  ) {
-    const patch: any = { ...body };
-    if (typeof patch.is_active === "boolean") {
-      patch.is_active = patch.is_active ? 1 : 0;
-    }
-    const updated = await this.repo.update(id, patch);
-    if (!updated) throw new NotFoundException("offer not found");
-    return updated;
-  }
-
-  @UseGuards(JwtAuthGuard)
   @Post("batch-insert")
   @HttpCode(200)
   async batchInsert(
@@ -174,6 +142,38 @@ export class JobOffersController {
       }
     }
     return result;
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post()
+  async createManual(@Body() body: CreateManualJobOfferDto) {
+    return this.repo.create({
+      title: body.title,
+      company: body.company ?? null,
+      location: body.location ?? null,
+      description: body.description ?? null,
+      url: body.url,
+      source: "manual",
+      source_id: `manual-${Date.now()}`,
+      faculty_ids: body.faculty_ids,
+      career_ids: body.career_ids ?? null,
+      is_active: 1,
+    });
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Put(":id")
+  async update(
+    @Param("id", ParseIntPipe) id: number,
+    @Body() body: UpdateJobOfferDto,
+  ) {
+    const patch: any = { ...body };
+    if (typeof patch.is_active === "boolean") {
+      patch.is_active = patch.is_active ? 1 : 0;
+    }
+    const updated = await this.repo.update(id, patch);
+    if (!updated) throw new NotFoundException("offer not found");
+    return updated;
   }
 
   @UseGuards(JwtAuthGuard)
