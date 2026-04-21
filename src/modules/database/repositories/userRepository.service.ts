@@ -31,7 +31,7 @@ export interface IUserLogin {
   image_id?: number | null;
   faculty_id?: number | null;
   career_id?: number | null;
-  career?: { id: number; name?: string } | null;
+  career?: { id: number; name?: string; faculty_id?: number | null } | null;
 }
 
 @Injectable()
@@ -74,7 +74,7 @@ export class UserRepository {
       faculty_id: (user as any).faculty_id ?? null,
       career_id: user.career?.id ?? (user as any).career_id ?? null,
       career: user.career
-        ? { id: user.career.id, name: user.career.name }
+        ? { id: user.career.id, name: user.career.name, faculty_id: (user.career as any).faculty_id ?? null }
         : null,
     };
   }
