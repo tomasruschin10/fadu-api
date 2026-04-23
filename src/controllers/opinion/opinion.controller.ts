@@ -3,15 +3,22 @@ import { Body, Controller, Get, HttpException, HttpStatus, Post, Request, Respon
 import { OpinionService } from './opinion.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AdminGuard } from '../auth/admin.guard';
 import { opinionBody, OpinionQueryParams } from './interfaces/opinion.interfaces';
 import { OpinionDto, opinionCreateDto, opinionUpdateDto } from './dto/OpinionDto.dto';
 import * as jwt from 'jsonwebtoken';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Opinion } from 'src/models/opinion.entity';
 
 @ApiTags('Opinion')
 @Controller('opinion')
 export class OpinionController {
 
-  constructor(private opinionService: OpinionService) { }
+  constructor(
+    private opinionService: OpinionService,
+    @InjectRepository(Opinion) private readonly opinionRepo: Repository<Opinion>,
+  ) { }
 
 
   @UseGuards(JwtAuthGuard)
@@ -129,6 +136,38 @@ export class OpinionController {
       throw new ForbiddenException('Solo podés eliminar tus propias opiniones');
     }
     return await this.opinionService.delete(id);
+  }
+
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @Post('restore-5703')
+  @ApiResponse({ status: 200, description: 'Restore deleted opinion 5703' })
+  async restoreOpinion5703() {
+    const qr = this.opinionRepo.manager.connection.createQueryRunner();
+    await qr.connect();
+    try {
+      const exists = await qr.query('SELECT id FROM opinions WHERE id = 5703');
+      if (exists.length > 0) return { message: 'Opinion 5703 already exists', skipped: true };
+      await qr.query(
+        `INSERT INTO opinions (id, anonymous, title, description, currentSchoolYear, student_id, subject_id, professor, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          5703,
+          0,
+          'Haz con Valansi sí:',
+          '- Ya sabes el manejo de la cámara: esta cátedra se enfoca fundamentalmente en entrenar el ojo al momento de realizar la fotografía y no en lo técnico (lo técnico se puede aprender en cualquier lado, el ojo no). Tal vez se nombrará por encima los elementos como el diagrama, iso y velocidad, pero nada más.\n- Buscas una cursada ligera: los profesores son cero exigentes, las correcciones se corrigen grupalmente en las preentragas; lo más interesante ya que hay errores que a veces uno comete que también comete el otro y sirve en ponerse en común.\n- Facilidad al aprobar: al no haber parciales, es muy fácil aprobar, obvio siguiendo siempre las correcciones y las reglas generales en la fotografía.\n- Aprender se vuelve dinamico: como bien dije, el aprendizaje se interioriza muy rápido y al finalizar la cursada casi ni notas todo lo que aprendiste.\n\nEn conclusión, elijan Valansi si quieren equilibrar con otras cátedras exigentes, acá se aprende también pero el gusto de la imagen, del ojo y el encuadre.',
+          '2025',
+          14513,
+          721,
+          'Valansi',
+          '2026-04-18 05:40:22',
+          '2026-04-18 05:40:22',
+        ],
+      );
+      const restored = await qr.query('SELECT id, title, student_id, subject_id, created_at FROM opinions WHERE id = 5703');
+      return { message: 'Opinion 5703 restored', data: restored[0] };
+    } finally {
+      await qr.release();
+    }
   }
 
   @UseGuards(JwtAuthGuard)
