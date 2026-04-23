@@ -3,6 +3,7 @@ import {Body, Controller, Get, HttpCode, HttpException, HttpStatus, Inject, Post
 import { SubjectService } from './subject.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AdminGuard } from '../auth/admin.guard';
 import { BodySubjects, subjectBody, subjectUpdateBody } from './interfaces/subject.interfaces';
 import * as jwt from 'jsonwebtoken';
 import { CreateSubjectsPayloadDto, SubjectResponseDto } from './dto/SubjectDto.dto';
@@ -36,7 +37,7 @@ export class SubjectController {
     ) {}
 
     
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('create')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 400, description: 'Incorrect Data'})
@@ -46,7 +47,7 @@ export class SubjectController {
       return await this.subjectService.create(createBody);
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('createMany')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 400, description: 'Incorrect Data'})
@@ -75,7 +76,7 @@ export class SubjectController {
       return await this.subjectService.getMany();
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('seed-correlatives')
     @HttpCode(200)
     @ApiResponse({ status: 200, description: 'Seed correlatives for engineering careers' })
@@ -120,7 +121,7 @@ export class SubjectController {
 
     
     
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Put('update/:id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse ({status: 500, description: 'Server Error'})
@@ -133,7 +134,7 @@ export class SubjectController {
     }
 
     
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Delete('delete/:id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse ({status: 500, description: 'Server Error'})
@@ -143,7 +144,7 @@ export class SubjectController {
       return await this.subjectService.delete(id);
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('cleanup-data-2026-04-19')
     @HttpCode(200)
     async cleanupData() {
@@ -220,7 +221,7 @@ export class SubjectController {
       }
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('load-agro-chairs')
     @HttpCode(200)
     async loadAgroChairs() {
@@ -241,7 +242,7 @@ export class SubjectController {
       return { updated, skipped, total: AGRO_CHAIRS.length };
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('propagate-correlatives-sociales-2026-04-19')
     @HttpCode(200)
     async propagateCorrelativesSociales() {
@@ -285,7 +286,7 @@ export class SubjectController {
       }
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('fix-correlatives-cs-datos-148-2026-04-20')
     @HttpCode(200)
     async fixCorrelativesCsDatos148() {
@@ -329,7 +330,7 @@ export class SubjectController {
       }
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('fix-correlatives-cs-educacion-168-2026-04-20')
     @HttpCode(200)
     async fixCsEducacion168() {
@@ -379,7 +380,7 @@ export class SubjectController {
       }
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('fix-correlatives-podologia-114-2026-04-20')
     @HttpCode(200)
     async fixPodologia114(@Body() body?: { dryRun?: boolean }) {
@@ -427,7 +428,7 @@ export class SubjectController {
       }
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('fix-correlatives-letras-173-2026-04-20')
     @HttpCode(200)
     async fixLetras173(@Body() body?: { dryRun?: boolean }) {
@@ -506,28 +507,28 @@ export class SubjectController {
       }
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('fix-correlatives-bibliotecologia-165-2026-04-20')
     @HttpCode(200)
     async fixBiblio165(@Body() body?: { dryRun?: boolean }) {
       return this.runCorrelativeInserts(BIBLIO_165_CORRELATIVES, body?.dryRun === true);
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('fix-correlatives-geografia-171-2026-04-20')
     @HttpCode(200)
     async fixGeo171(@Body() body?: { dryRun?: boolean }) {
       return this.runCorrelativeInserts(GEOGRAFIA_171_CORRELATIVES, body?.dryRun === true);
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('fix-correlatives-abogacia-81-2026-04-20')
     @HttpCode(200)
     async fixAbog81(@Body() body?: { dryRun?: boolean }) {
       return this.runCorrelativeInserts(ABOGACIA_81_CORRELATIVES, body?.dryRun === true);
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('fix-correlatives-yellows-batch-2026-04-20')
     @HttpCode(200)
     async fixYellowsBatch(@Body() body?: { dryRun?: boolean }) {
@@ -575,7 +576,7 @@ export class SubjectController {
       }
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('cleanup-data-quality-2026-04-21')
     @HttpCode(200)
     async cleanupDataQuality(@Body() body?: { dryRun?: boolean }) {
@@ -653,7 +654,7 @@ export class SubjectController {
       }
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('load-ing-credits-2026-04-22')
     @HttpCode(200)
     async loadIngCredits(@Body() body?: { dryRun?: boolean }) {
@@ -686,7 +687,7 @@ export class SubjectController {
       }
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('load-ing-count-requirements-2026-04-22')
     @HttpCode(200)
     async loadIngCountRequirements(@Body() body?: { dryRun?: boolean }) {
