@@ -10,7 +10,7 @@ import { PaginationResponseDto } from 'src/modules/shared/dto/response-paginatio
 export class UserController {
     constructor(private userService: UserService) {}
 
-    // @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard)
     @Get('all/:id?')
     @ApiParam({name: 'id', required: true, description: 'Role identifier (optional)'})
     @ApiResponse({status: 500, description: 'Server Error'})
@@ -25,11 +25,11 @@ export class UserController {
       @Query('startDate') startDate?: string,
       @Query('endDate') endDate?: string,
     ) {
-      // Prioridad: query > req
       const facultyIdNum = faculty_id ? parseInt(faculty_id, 10) : req['facultyId'] || null;
       return await this.userService.getAll(id, page, per_page, search, facultyIdNum, startDate, endDate);
     }
 
+    @UseGuards(JwtAuthGuard)
     @Get('export/:id?')
     @ApiParam({name: 'id', required: true, description: 'Role identifier (optional)'})
     @ApiResponse({status: 500, description: 'Server Error'})
@@ -45,26 +45,63 @@ export class UserController {
       return await this.userService.getAllForExport(id, search, faculty_id || null, startDate, endDate);
     }
 
+    @UseGuards(JwtAuthGuard)
     @Get('search')
-    async search( 
+    async search(
       @Query('search') search: string = '',
-
       @Query('page') page: string = "1",
       @Query('per_page') per_page: string = "10",
     ) {
       return await this.userService.search(search, page, per_page);
     }
 
-    // @UseGuards(JwtAuthGuard)
-    @Get(':id')
-    @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
-    @ApiResponse({status: 500, description: 'Server Error'})
-    @ApiResponse({status: 404, description: 'Record not found'})
-    @ApiResponse({status: 200, description: 'Correct', type: userDto})
-    async findUser(@Param('id', ParseIntPipe) id: number) {
-      return await this.userService.findById(id);
+    @UseGuards(JwtAuthGuard)
+    @Get('ranking/points')
+    @ApiOperation({ summary: 'Get users ranked by points' })
+    @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number' })
+    @ApiQuery({ name: 'per_page', required: false, type: Number, description: 'Items per page' })
+    @ApiQuery({
+      name: 'orderBy',
+      required: false,
+      enum: ['referralCount', 'opinionCount', 'rewardRequestsCount', 'actionPoints', 'totalPoints'],
+      description: 'Field to order by'
+    })
+    @ApiResponse({ status: 200, description: 'Successful', type: PaginationResponseDto })
+    @ApiResponse({ status: 500, description: 'Server Error' })
+    async getUsersRanking(
+      @Query('page') page: string = '1',
+      @Query('per_page') per_page: string = '10',
+      @Query('startDate') startDate?: string,
+      @Query('endDate') endDate?: string,
+      @Query('order') order: 'DESC' | 'ASC' = 'DESC',
+      @Query('orderBy') orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' = 'totalPoints'
+    ) {
+      return await this.userService.getUsersByPoints(+page, +per_page, orderBy, order, startDate, endDate);
     }
 
+    @UseGuards(JwtAuthGuard)
+    @Get('ranking/points/export')
+    @ApiOperation({ summary: 'Get users ranked by points' })
+    @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number' })
+    @ApiQuery({ name: 'per_page', required: false, type: Number, description: 'Items per page' })
+    @ApiQuery({
+      name: 'orderBy',
+      required: false,
+      enum: ['referralCount', 'opinionCount', 'rewardRequestsCount', 'actionPoints', 'totalPoints'],
+      description: 'Field to order by'
+    })
+    @ApiResponse({ status: 200, description: 'Successful', type: userDto, isArray: true })
+    @ApiResponse({ status: 500, description: 'Server Error' })
+    async getUsersRankingForExport(
+      @Query('startDate') startDate?: string,
+      @Query('endDate') endDate?: string,
+      @Query('order') order: 'DESC' | 'ASC' = 'DESC',
+      @Query('orderBy') orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' = 'totalPoints'
+    ) {
+      return await this.userService.getUsersByPointsForExport(order, orderBy, startDate, endDate);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Get('token/:id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse({status: 500, description: 'Server Error'})
@@ -85,6 +122,16 @@ export class UserController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Get(':id')
+    @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
+    @ApiResponse({status: 500, description: 'Server Error'})
+    @ApiResponse({status: 404, description: 'Record not found'})
+    @ApiResponse({status: 200, description: 'Correct', type: userDto})
+    async findUser(@Param('id', ParseIntPipe) id: number) {
+      return await this.userService.findById(id);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Delete(':id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse({status: 500, description: 'Server Error'})
@@ -95,50 +142,5 @@ export class UserController {
         throw new ForbiddenException('Solo podés eliminar tu propia cuenta');
       }
       return await this.userService.deleteUser(id);
-    }
-
-    
-    @Get('ranking/points')
-    @ApiOperation({ summary: 'Get users ranked by points' })
-    @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number' })
-    @ApiQuery({ name: 'per_page', required: false, type: Number, description: 'Items per page' })
-    @ApiQuery({ 
-      name: 'orderBy', 
-      required: false, 
-      enum: ['referralCount', 'opinionCount', 'rewardRequestsCount', 'actionPoints', 'totalPoints'],
-      description: 'Field to order by'
-    })
-    @ApiResponse({ status: 200, description: 'Successful', type: PaginationResponseDto })
-    @ApiResponse({ status: 500, description: 'Server Error' })
-    async getUsersRanking(
-      @Query('page') page: string = '1',
-      @Query('per_page') per_page: string = '10',
-      @Query('startDate') startDate?: string,
-      @Query('endDate') endDate?: string,
-      @Query('order') order: 'DESC' | 'ASC' = 'DESC',
-      @Query('orderBy') orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' = 'totalPoints'
-    ) {
-      return await this.userService.getUsersByPoints(+page, +per_page, orderBy, order, startDate, endDate);
-    }
-
-    @Get('ranking/points/export')
-    @ApiOperation({ summary: 'Get users ranked by points' })
-    @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number' })
-    @ApiQuery({ name: 'per_page', required: false, type: Number, description: 'Items per page' })
-    @ApiQuery({ 
-      name: 'orderBy', 
-      required: false, 
-      enum: ['referralCount', 'opinionCount', 'rewardRequestsCount', 'actionPoints', 'totalPoints'],
-      description: 'Field to order by'
-    })
-    @ApiResponse({ status: 200, description: 'Successful', type: userDto, isArray: true })
-    @ApiResponse({ status: 500, description: 'Server Error' })
-    async getUsersRankingForExport(
-      @Query('startDate') startDate?: string,
-      @Query('endDate') endDate?: string,
-      @Query('order') order: 'DESC' | 'ASC' = 'DESC',
-      @Query('orderBy') orderBy: 'referralCount' | 'opinionCount' | 'rewardRequestsCount' | 'actionPoints' | 'totalPoints' = 'totalPoints'
-    ) {
-      return await this.userService.getUsersByPointsForExport(order, orderBy, startDate, endDate);
     }
 }
