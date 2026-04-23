@@ -14,6 +14,8 @@ import { EmailService } from '../email/email.service';
 import { UserActionService } from '../userAction/userAction.service';
 import { UserInteractionService } from '../userInteractions/user-interactions.service';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { RefreshToken } from 'src/models/refreshToken.entity';
 
 @Module({
     controllers: [AuthController],
@@ -23,6 +25,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
             signOptions: { expiresIn: config.get("globals.expJWT") },
         }),
         ThrottlerModule.forRoot({ ttl: 900, limit: 20 }),
+        TypeOrmModule.forFeature([RefreshToken]),
         SharedModule],
     providers: [AuthService, LocalStrategy, JwtStrategy, FirestorageService, MailPasswordHtml, MailPasswordCodeHtml, EmailService, UserActionService, UserInteractionService],
     exports:[JwtStrategy]

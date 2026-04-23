@@ -63,6 +63,7 @@ import { OpinionReport } from 'src/models/opinionReport.entity';
 import { OpinionUseful } from 'src/models/opinionUseful.entity';
 import { ChairSuggestion } from 'src/models/chairSuggestion.entity';
 import { SubjectCountRequirement } from 'src/models/subjectCountRequirement.entity';
+import { RefreshToken } from 'src/models/refreshToken.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -127,6 +128,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       AiUsage, OpinionReport, OpinionUseful,
       ChairSuggestion,
       SubjectCountRequirement,
+      RefreshToken,
     ]
   });
 

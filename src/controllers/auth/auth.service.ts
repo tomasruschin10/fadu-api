@@ -23,6 +23,11 @@ import { UserActionService } from "../userAction/userAction.service";
 import { ActionTypeEnum } from "../actionType/ActionType.enum";
 import { UserInteractionService } from "../userInteractions/user-interactions.service";
 import { User } from "src/models/user.entity";
+import { RefreshToken } from "src/models/refreshToken.entity";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+
+const REFRESH_TOKEN_DAYS = 30;
 
 @Injectable()
 export class AuthService {
@@ -38,7 +43,9 @@ export class AuthService {
     private firestorageService: FirestorageService,
     private emailService: EmailService,
     private userActionService: UserActionService,
-    private userInteractionService: UserInteractionService
+    private userInteractionService: UserInteractionService,
+    @InjectRepository(RefreshToken)
+    private readonly refreshTokenRepo: Repository<RefreshToken>
   ) { }
 
   private logInfo(method: string, message: string, data?: any) {
@@ -415,6 +422,80 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
       image_id: 1,
       isConfirm: true,
     };
+  }
+
+  async findUserForToken(userId: number) {
+    const user = await this.userRepository.findById(userId);
+    return user;
+  }
+
+  async createRefreshToken(userId: number): Promise<string> {
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_DAYS);
+
+    await this.refreshTokenRepo.save(
+      this.refreshTokenRepo.create({ user_id: userId, token, expires_at: expiresAt }),
+    );
+    return token;
+  }
+
+  async refreshAccessToken(refreshToken: string): Promise<{ userId: number; newRefreshToken: string }> {
+    const record = await this.refreshTokenRepo.findOne({
+      where: { token: refreshToken },
+    });
+
+    if (!record) throw new HttpException('Invalid refresh token', HttpStatus.UNAUTHORIZED);
+    if (record.revoked_at) throw new HttpException('Refresh token revoked', HttpStatus.UNAUTHORIZED);
+    if (new Date() > record.expires_at) throw new HttpException('Refresh token expired', HttpStatus.UNAUTHORIZED);
+
+    await this.refreshTokenRepo.update(record.id, { revoked_at: new Date() });
+
+    const newToken = await this.createRefreshToken(record.user_id);
+    return { userId: record.user_id, newRefreshToken: newToken };
+  }
+
+  async revokeRefreshToken(refreshToken: string): Promise<void> {
+    await this.refreshTokenRepo.update(
+      { token: refreshToken, revoked_at: null as any },
+      { revoked_at: new Date() },
+    );
+  }
+
+  async revokeAllRefreshTokens(userId: number): Promise<number> {
+    const result = await this.refreshTokenRepo.update(
+      { user_id: userId, revoked_at: null as any },
+      { revoked_at: new Date() },
+    );
+    return result.affected || 0;
+  }
+
+  async createRefreshTokenTable(): Promise<string> {
+    const qr = this.refreshTokenRepo.manager.connection.createQueryRunner();
+    await qr.connect();
+    try {
+      const exists = await qr.query(
+        "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'refresh_tokens' AND TABLE_SCHEMA = DATABASE()",
+      );
+      if (exists.length > 0) return 'Table refresh_tokens already exists';
+
+      await qr.query(`
+        CREATE TABLE refresh_tokens (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          user_id INT NOT NULL,
+          token VARCHAR(64) NOT NULL,
+          expires_at TIMESTAMP NOT NULL,
+          revoked_at TIMESTAMP NULL DEFAULT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE INDEX idx_token (token),
+          INDEX idx_user_id (user_id),
+          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+      `);
+      return 'Table refresh_tokens created';
+    } finally {
+      await qr.release();
+    }
   }
 
 }

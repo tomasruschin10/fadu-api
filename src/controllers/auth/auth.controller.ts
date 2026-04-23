@@ -75,8 +75,10 @@ export class AuthController {
     type: TokenDto,
   })
   async login(@Request() req, @Response() res) {
-    
-    res.status(HttpStatus.OK).json({ token: req.user });
+    const decoded: any = jwt.decode(req.user);
+    const userId = decoded?.userData?.id;
+    const refreshToken = userId ? await this.authService.createRefreshToken(userId) : undefined;
+    res.status(HttpStatus.OK).json({ token: req.user, refreshToken });
   }
 
   @UseGuards(JwtAuthGuard)
@@ -131,7 +133,8 @@ export class AuthController {
     }
 
     const token = await this.generateToken(user);
-    return res.status(HttpStatus.OK).json({ token: token });
+    const refreshToken = await this.authService.createRefreshToken(user.id);
+    return res.status(HttpStatus.OK).json({ token, refreshToken });
   }
 
   @UseGuards(JwtAuthGuard)
@@ -243,18 +246,14 @@ export class AuthController {
   }
 
   async generateToken(data) {
-    // Asegurarse de incluir career_id en el payload
     const userData = {
       ...data,
       career_id: data.career_id || (data.career ? data.career.id : undefined)
     };
     return jwt.sign(
-      {
-        userData,
-      },
+      { userData },
       config.get("keys.jwtKey"),
-      {
-      }
+      { expiresIn: config.get("globals.expJWT") },
     );
   }
 
@@ -282,7 +281,51 @@ export class AuthController {
       isGuest: true,
       userRole: [{ role_id: 2, role: { id: 2, name: "Visit" } }],
     });
-    return { token };
+    const refreshToken = await this.authService.createRefreshToken(user.id);
+    return { token, refreshToken };
+  }
+
+  @Post("refresh")
+  @ApiResponse({ status: 200, description: "New access + refresh token" })
+  @ApiResponse({ status: 401, description: "Invalid or expired refresh token" })
+  async refresh(@Body() body: { refreshToken: string }) {
+    if (!body.refreshToken) throw new BadRequestException("refreshToken is required");
+    const { userId, newRefreshToken } = await this.authService.refreshAccessToken(body.refreshToken);
+    const user = await this.authService.findUserForToken(userId);
+    if (!user) throw new UnauthorizedException();
+
+    const isGuest = (user as any).email === 'guest@muyapp.internal';
+    const tokenData = isGuest
+      ? { ...user, isGuest: true, userRole: [{ role_id: 2, role: { id: 2, name: "Visit" } }] }
+      : user;
+    const token = await this.generateToken(tokenData);
+    return { token, refreshToken: newRefreshToken };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post("logout")
+  @ApiResponse({ status: 200, description: "Refresh token revoked" })
+  async logout(@Body() body: { refreshToken: string }) {
+    if (body.refreshToken) {
+      await this.authService.revokeRefreshToken(body.refreshToken);
+    }
+    return { message: "Logged out" };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post("logout-all-devices")
+  @ApiResponse({ status: 200, description: "All refresh tokens revoked" })
+  async logoutAllDevices(@Request() req) {
+    const revoked = await this.authService.revokeAllRefreshTokens(req.user.userId);
+    return { message: `Revoked ${revoked} sessions` };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post("create-refresh-tokens-table")
+  @ApiResponse({ status: 200, description: "Create refresh_tokens table" })
+  async createRefreshTokensTable() {
+    const result = await this.authService.createRefreshTokenTable();
+    return { message: result };
   }
 
   private generateRegistrationEmailTemplate(
