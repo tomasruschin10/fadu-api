@@ -70,6 +70,7 @@ export class OfferController {
     );
   }
 
+  @UseGuards(JwtAuthGuard)
   @Patch(":id/change-approved-status")
   @ApiParam({ name: "id", required: true, description: "Record Identifier" })
   @ApiResponse({ status: 500, description: "Server Error" })
