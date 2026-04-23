@@ -284,11 +284,7 @@ REGLAS:
     maxTokens: number = 1024,
   ): Promise<string> {
     const apiKey = process.env.APP_ANTHROPIC_API_KEY;
-    console.log(
-      `[ai] callAnthropic — key set: ${!!apiKey}, key length: ${apiKey?.length ?? 0}, prefix: ${apiKey?.slice(0, 10) ?? "n/a"}`,
-    );
     if (!apiKey) {
-      console.error("[ai] APP_ANTHROPIC_API_KEY is missing");
       throw new InternalServerErrorException("AI service not configured");
     }
 

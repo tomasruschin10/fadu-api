@@ -87,20 +87,6 @@ async function bootstrap() {
 
   await app.init();
 
-  // Temporary: log incoming requests to /auth/login for debugging
-  express.use((req: any, res: any, next: any) => {
-    try {
-      if (req.path === '/auth/login') {
-        console.log('[REQ DEBUG] %s %s body=%o headers=%o', req.method, req.path, req.body, {
-          'content-type': req.headers['content-type'],
-        });
-      }
-    } catch (e) {
-      console.error('[REQ DEBUG] error logging request', e);
-    }
-    next();
-  });
-
   http.createServer(express).listen(port || 5000);
   let optionsNest: any = {};
 

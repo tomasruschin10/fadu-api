@@ -60,16 +60,7 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
       return false;
     }
 
-    // Temporary debug: log which user hash is being used for comparison
-    try {
-      console.log('[AUTH DEBUG] login attempt for:', user.email, ' id:', user.id);
-      console.log('[AUTH DEBUG] hash preview:', user.password ? user.password.substring(0, 20) + '...' : null);
-    } catch (e) {
-      console.error('[AUTH DEBUG] could not print debug info', e);
-    }
-
     const validatePass = await bcrytp.compare(password, user.password);
-    console.log('[AUTH DEBUG] password compare result for id', user.id, validatePass);
     if (!validatePass) {
       this.logInfo('login', 'Login failed: Invalid password', { userId: user.id });
       return false;
