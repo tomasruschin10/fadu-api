@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { AdminGuard } from '../auth/admin.guard';
 import { ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { rewardCreateDto } from './dto/create-reward.dto';
 import { RewardsService } from './rewards.service';
@@ -58,6 +59,7 @@ export class RewardsController {
       return plainToClass(RewardResponseDto, reward, { excludeExtraneousValues: true });
     }
 
+    @UseGuards(AdminGuard)
     @Post('create')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 404, description: 'Record not found'})
@@ -67,9 +69,9 @@ export class RewardsController {
       return plainToClass(RewardResponseDto, reward, { excludeExtraneousValues: true });
     }
 
+    @UseGuards(AdminGuard)
     @Put('update/:id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
-    // @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 404, description: 'Record not found'})
     @ApiResponse({status: 200, description: 'Correct', type: rewardCreateDto})
     async update( @Body() req: any, @Param('id', ParseIntPipe) id: number ) {
@@ -77,6 +79,7 @@ export class RewardsController {
       return plainToClass(RewardResponseDto, reward, { excludeExtraneousValues: true });
     }
 
+    @UseGuards(AdminGuard)
     @Delete('delete/:id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse({status: 404, description: 'Record not found'})

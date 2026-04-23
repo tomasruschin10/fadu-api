@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards, Req, ForbiddenException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { VoteService } from './vote.service';
 import { VoteResponseDto } from './dto/vote-response.dto';
@@ -38,6 +38,10 @@ export class VoteController {
   @ApiOperation({ summary: 'Update a vote' })
   @ApiResponse({ status: 200, description: 'The vote has been successfully updated.', type: VoteResponseDto })
   async update(@Param('id') id: number, @Body() voteData: PayloadVote, @Req() req): Promise<VoteResponseDto> {
+    const vote = await this.voteService.getById(id);
+    if ((vote as any).user_id !== req.user.userId) {
+      throw new ForbiddenException('Solo podés modificar tus propios votos');
+    }
     voteData.user_id = req.user.userId;
     return this.voteService.update(id, voteData);
   }
@@ -45,7 +49,11 @@ export class VoteController {
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a vote' })
   @ApiResponse({ status: 200, description: 'The vote has been successfully deleted.' })
-  async delete(@Param('id') id: number): Promise<void> {
+  async delete(@Param('id') id: number, @Req() req): Promise<void> {
+    const vote = await this.voteService.getById(id);
+    if ((vote as any).user_id !== req.user.userId) {
+      throw new ForbiddenException('Solo podés eliminar tus propios votos');
+    }
     return this.voteService.delete(id);
   }
 

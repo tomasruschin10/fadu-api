@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Headers, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, ForbiddenException, Headers, Query, Req } from '@nestjs/common';
 
 import { OpinionService } from './opinion.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -107,7 +107,11 @@ export class OpinionController {
   @ApiResponse({ status: 400, description: 'Incorrect Data' })
   @ApiResponse({ status: 404, description: 'Record not found' })
   @ApiResponse({ status: 200, description: 'Updated Registration', type: OpinionDto })
-  async update(@Param('id', ParseIntPipe) id: number, @Body() req: opinionUpdateDto) {
+  async update(@Param('id', ParseIntPipe) id: number, @Body() req: opinionUpdateDto, @Req() request) {
+    const opinion = await this.opinionService.getById(id);
+    if (!opinion || opinion.student_id !== request.user.userId) {
+      throw new ForbiddenException('Solo podés editar tus propias opiniones');
+    }
     const updateBody: opinionBody = req;
     return await this.opinionService.update(id, updateBody);
   }
@@ -119,7 +123,11 @@ export class OpinionController {
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 404, description: 'Record not found' })
   @ApiResponse({ status: 200, description: 'Record Removed', type: OpinionDto })
-  async delete(@Param('id', ParseIntPipe) id: number) {
+  async delete(@Param('id', ParseIntPipe) id: number, @Req() request) {
+    const opinion = await this.opinionService.getById(id);
+    if (!opinion || opinion.student_id !== request.user.userId) {
+      throw new ForbiddenException('Solo podés eliminar tus propias opiniones');
+    }
     return await this.opinionService.delete(id);
   }
 
