@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Delete, Post, UseGuards, Param, ParseIntPipe, Put, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, Delete, Post, UseGuards, Param, ParseIntPipe, Put, Query, Req, ForbiddenException } from '@nestjs/common';
 import { UserService } from './user.service';
 import { ApiTags, ApiParam, ApiResponse, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -84,13 +84,16 @@ export class UserController {
       return { message: response }
     }
 
-    // @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard)
     @Delete(':id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse({status: 500, description: 'Server Error'})
     @ApiResponse({status: 404, description: 'Record not found'})
     @ApiResponse({status: 200, description: 'Correct'})
-    async deleteUser(@Param('id', ParseIntPipe) id: number) {
+    async deleteUser(@Param('id', ParseIntPipe) id: number, @Req() req) {
+      if (req.user.userId !== id) {
+        throw new ForbiddenException('Solo podés eliminar tu propia cuenta');
+      }
       return await this.userService.deleteUser(id);
     }
 
