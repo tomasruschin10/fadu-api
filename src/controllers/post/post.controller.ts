@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req, ParseBoolPipe, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req, ParseBoolPipe, UseInterceptors, UploadedFile, ForbiddenException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { PostService } from './post.service';
 import { PayloadPost } from './interfaces/post.interface';
@@ -77,7 +77,11 @@ export class PostController {
   @ApiOperation({ summary: 'Update a post' })
   @ApiParam({ name: 'id', type: 'number' })
   @ApiResponse({ status: 200, description: 'The post has been successfully updated.', type: PostResponseDto })
-  async updatePost(@Param('id') id: number, @Body() postData: PayloadPost): Promise<PostResponseDto> {
+  async updatePost(@Param('id') id: number, @Body() postData: PayloadPost, @Req() req): Promise<PostResponseDto> {
+    const post = await this.postService.getPostById(id, req.user.userId);
+    if (post.user_id !== req.user.userId) {
+      throw new ForbiddenException('Solo podés editar tus propios posts');
+    }
     return this.postService.updatePost(id, postData);
   }
 
@@ -93,7 +97,11 @@ export class PostController {
   @ApiOperation({ summary: 'Delete a post' })
   @ApiParam({ name: 'id', type: 'number' })
   @ApiResponse({ status: 200, description: 'The post has been successfully deleted.' })
-  async deletePost(@Param('id') id: number): Promise<void> {
+  async deletePost(@Param('id') id: number, @Req() req): Promise<void> {
+    const post = await this.postService.getPostById(id, req.user.userId);
+    if (post.user_id !== req.user.userId) {
+      throw new ForbiddenException('Solo podés eliminar tus propios posts');
+    }
     return this.postService.deletePost(id);
   }
 
@@ -101,7 +109,11 @@ export class PostController {
   @ApiOperation({ summary: 'Soft delete a post' })
   @ApiParam({ name: 'id', type: 'number' })
   @ApiResponse({ status: 200, description: 'The post has been successfully soft deleted.' })
-  async softDeletePost(@Param('id') id: number): Promise<void> {
+  async softDeletePost(@Param('id') id: number, @Req() req): Promise<void> {
+    const post = await this.postService.getPostById(id, req.user.userId);
+    if (post.user_id !== req.user.userId) {
+      throw new ForbiddenException('Solo podés eliminar tus propios posts');
+    }
     return this.postService.softDeletePost(id);
   }
 

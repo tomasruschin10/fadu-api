@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { CommentRepository } from '../../modules/database/repositories/commentRepository.service';
 import { Comment } from '../../models/comment.entity';
 import { PayloadComment } from './interfaces/comment.interface';
@@ -55,6 +55,14 @@ export class CommentService {
 
     const updatedComment = await this.commentRepository.update(id, commentData);
     return this.toResponseDto(updatedComment);
+  }
+
+  async verifyOwnership(commentId: number, userId: number): Promise<void> {
+    const comment = await this.commentRepository.getById(commentId);
+    if (!comment) throw new NotFoundException(`Comment with ID ${commentId} not found`);
+    if (comment.user_id !== userId) {
+      throw new ForbiddenException('Solo podés modificar tus propios comentarios');
+    }
   }
 
   async softDelete(id: number): Promise<void> {

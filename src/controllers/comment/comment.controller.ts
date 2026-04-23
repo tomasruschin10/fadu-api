@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, ParseIntPipe, HttpStatus, HttpCode, Req, Logger } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, ParseIntPipe, HttpStatus, HttpCode, Req, Logger, ForbiddenException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
 import { CommentService } from './comment.service';
 import { CommentResponseDto } from './dto/response-comment.dto';
@@ -52,8 +52,10 @@ export class CommentController {
   @ApiResponse({ status: 404, description: 'Comment not found.' })
   async update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() commentData: PayloadComment
+    @Body() commentData: PayloadComment,
+    @Req() req,
   ): Promise<CommentResponseDto> {
+    await this.commentService.verifyOwnership(id, req.user.userId);
     return this.commentService.update(id, commentData);
   }
 
@@ -62,7 +64,8 @@ export class CommentController {
   @ApiParam({ name: 'id', type: 'number' })
   @ApiResponse({ status: 204, description: 'The comment has been successfully deleted.' })
   @HttpCode(HttpStatus.NO_CONTENT)
-  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
+  async delete(@Param('id', ParseIntPipe) id: number, @Req() req): Promise<void> {
+    await this.commentService.verifyOwnership(id, req.user.userId);
     return this.commentService.softDelete(id);
   }
 
