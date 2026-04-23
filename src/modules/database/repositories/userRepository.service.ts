@@ -196,7 +196,7 @@ export class UserRepository {
       .innerJoinAndSelect("ur.role", "r")
       .leftJoinAndSelect("u.career", "uc")
       .leftJoinAndSelect("u.image", "ui")
-      .where(id ? `ur.role_id = ${id}` : "")
+      .where(id ? `ur.role_id = :roleId` : "1=1", id ? { roleId: id } : {})
       .andWhere(
         new Brackets((qb) => {
           qb.where("u.name LIKE :search", { search: `%${search}%` })
@@ -244,7 +244,7 @@ export class UserRepository {
       .innerJoinAndSelect("ur.role", "r")
       .leftJoinAndSelect("u.career", "uc")
       .leftJoinAndSelect("u.image", "ui")
-      .where(id ? `ur.role_id = ${id}` : "")
+      .where(id ? `ur.role_id = :roleId` : "1=1", id ? { roleId: id } : {})
       .andWhere(
         new Brackets((qb) => {
           qb.where("u.name LIKE :search", { search: `%${search}%` })
@@ -283,7 +283,7 @@ export class UserRepository {
       .innerJoinAndSelect("ur.role", "r")
       .leftJoinAndSelect("u.career", "uc")
       .leftJoinAndSelect("u.image", "ui")
-      .where(isNaN(id) ? `u.uid = '${id}' ` : ` u.id = ${id}`)
+      .where(isNaN(id) ? `u.uid = :id` : `u.id = :id`, { id })
       .getOne();
 
     if (!user) {
@@ -295,7 +295,7 @@ export class UserRepository {
   async update(id, request): Promise<any> {
     let user = await this.usersRepository
       .createQueryBuilder("u")
-      .where(isNaN(id) ? `u.uid = '${id}' ` : ` u.id = ${id}`)
+      .where(isNaN(id) ? `u.uid = :id` : `u.id = :id`, { id })
       .getOne();
     if (!user)
       throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);
@@ -344,7 +344,7 @@ export class UserRepository {
   async delete(id): Promise<any> {
     const user = await this.usersRepository
       .createQueryBuilder("u")
-      .where(isNaN(id) ? `u.uid = '${id}' ` : ` u.id = ${id}`)
+      .where(isNaN(id) ? `u.uid = :id` : `u.id = :id`, { id })
       .getOne();
     if (!user)
       throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);
