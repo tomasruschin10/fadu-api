@@ -13,6 +13,7 @@ import { MailPasswordCodeHtml } from 'src/utils/html/mail_password_code';
 import { EmailService } from '../email/email.service';
 import { UserActionService } from '../userAction/userAction.service';
 import { UserInteractionService } from '../userInteractions/user-interactions.service';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
     controllers: [AuthController],
@@ -20,7 +21,9 @@ import { UserInteractionService } from '../userInteractions/user-interactions.se
         JwtModule.register({
             secret: config.get("keys.jwtKey"),
             signOptions: { expiresIn: config.get("globals.expJWT") },
-        }), SharedModule],
+        }),
+        ThrottlerModule.forRoot({ ttl: 900, limit: 20 }),
+        SharedModule],
     providers: [AuthService, LocalStrategy, JwtStrategy, FirestorageService, MailPasswordHtml, MailPasswordCodeHtml, EmailService, UserActionService, UserInteractionService],
     exports:[JwtStrategy]
 })

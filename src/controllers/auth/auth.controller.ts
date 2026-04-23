@@ -19,6 +19,7 @@ import {
   Query,
   BadRequestException,
 } from "@nestjs/common";
+import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import * as jwt from "jsonwebtoken";
 import * as CryptoJS from "crypto-js";
 import { WinstonLogger } from "@payk/nestjs-winston";
@@ -61,7 +62,8 @@ export class AuthController {
     private emailService: EmailService
   ) {}
 
-  @UseGuards(LocalAuthGuard)
+  @UseGuards(ThrottlerGuard, LocalAuthGuard)
+  @Throttle(5, 900)
   @Post("login")
   @ApiParam({ name: "userOrEmail", required: true })
   @ApiParam({ name: "password", required: true })
@@ -101,7 +103,8 @@ export class AuthController {
     return res.status(HttpStatus.OK).json({ token: newToken });
   }
 
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(ThrottlerGuard)
+  @Throttle(3, 3600)
   @Post("register")
   @ApiResponse({ status: 500, description: "Server Error" })
   @ApiResponse({ status: 401, description: "Not authenticated" })
@@ -175,6 +178,8 @@ export class AuthController {
     return await this.authService.updateDeviceToken(id, req.token);
   }
 
+  @UseGuards(ThrottlerGuard)
+  @Throttle(3, 3600)
   @Post("forgot-password")
   @ApiResponse({ status: 500, description: "Server Error" })
   @ApiResponse({ status: 400, description: "Incorrect Data" })
@@ -266,6 +271,8 @@ export class AuthController {
   }
 
   // --- Visitor login (no credentials needed) ---
+  @UseGuards(ThrottlerGuard)
+  @Throttle(10, 3600)
   @Post("login-as-visitor")
   @ApiResponse({ status: 200, description: "Login as guest visitor" })
   async loginAsVisitor() {
