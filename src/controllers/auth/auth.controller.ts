@@ -252,6 +252,12 @@ export class AuthController {
       ...data,
       career_id: data.career_id || (data.career ? data.career.id : undefined)
     };
+    delete userData.password;
+    delete userData.remember_token;
+    delete userData.device_token;
+    delete userData.resetCode;
+    delete userData.emailConfirmationCode;
+    delete userData.emailConfirmationCodeGeneratedAt;
     return jwt.sign(
       { userData },
       config.get("keys.jwtKey"),

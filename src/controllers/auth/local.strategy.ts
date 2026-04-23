@@ -18,9 +18,13 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
         if (!res) {
             throw new UnauthorizedException();
         }
-        
+
+        const { password, remember_token, device_token, resetCode,
+            emailConfirmationCode, emailConfirmationCodeGeneratedAt,
+            ...safeUser } = res;
+
         return jwt.sign({
-            userData: res
+            userData: safeUser
         }, config.get("keys.jwtKey"), {
             expiresIn: config.get("globals.expJWT")
         });
