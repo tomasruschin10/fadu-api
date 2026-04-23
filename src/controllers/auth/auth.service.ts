@@ -380,7 +380,7 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
 
     await this.emailService.sendEmail(mailOptions)
 
-    return token;
+    return { message: 'Código de recuperación enviado' };
   }
 
   async validateRecoveryToken(token) {
