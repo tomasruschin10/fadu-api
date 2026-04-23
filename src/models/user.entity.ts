@@ -195,7 +195,7 @@ export class User {
 
   static sanitize(user: any): any {
     if (!user) return user;
-    const obj = user instanceof User ? { ...user } : user;
+    const obj = typeof user.toJSON === 'function' ? user.toJSON() : JSON.parse(JSON.stringify(user));
     delete obj.password;
     delete obj.remember_token;
     delete obj.device_token;
