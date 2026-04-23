@@ -77,7 +77,8 @@ export class AuthController {
   async login(@Request() req, @Response() res) {
     const decoded: any = jwt.decode(req.user);
     const userId = decoded?.userData?.id;
-    const refreshToken = userId ? await this.authService.createRefreshToken(userId) : undefined;
+    let refreshToken: string | undefined;
+    try { if (userId) refreshToken = await this.authService.createRefreshToken(userId); } catch {}
     res.status(HttpStatus.OK).json({ token: req.user, refreshToken });
   }
 
@@ -133,7 +134,8 @@ export class AuthController {
     }
 
     const token = await this.generateToken(user);
-    const refreshToken = await this.authService.createRefreshToken(user.id);
+    let refreshToken: string | undefined;
+    try { refreshToken = await this.authService.createRefreshToken(user.id); } catch {}
     return res.status(HttpStatus.OK).json({ token, refreshToken });
   }
 
@@ -281,7 +283,8 @@ export class AuthController {
       isGuest: true,
       userRole: [{ role_id: 2, role: { id: 2, name: "Visit" } }],
     });
-    const refreshToken = await this.authService.createRefreshToken(user.id);
+    let refreshToken: string | undefined;
+    try { refreshToken = await this.authService.createRefreshToken(user.id); } catch {}
     return { token, refreshToken };
   }
 
