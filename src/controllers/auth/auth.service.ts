@@ -22,6 +22,7 @@ import { FromEmails } from "../email/fromEmails.enum";
 import { UserActionService } from "../userAction/userAction.service";
 import { ActionTypeEnum } from "../actionType/ActionType.enum";
 import { UserInteractionService } from "../userInteractions/user-interactions.service";
+import { User } from "src/models/user.entity";
 
 @Injectable()
 export class AuthService {

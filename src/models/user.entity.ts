@@ -192,4 +192,20 @@ export class User {
   get rewardRequestsCount(): number {
     return this.rewardRequests ? this.rewardRequests.length : 0;
   }
+
+  static sanitize(user: any): any {
+    if (!user) return user;
+    const obj = user instanceof User ? { ...user } : user;
+    delete obj.password;
+    delete obj.remember_token;
+    delete obj.device_token;
+    delete obj.resetCode;
+    delete obj.emailConfirmationCode;
+    delete obj.emailConfirmationCodeGeneratedAt;
+    return obj;
+  }
+
+  static sanitizeMany(users: any[]): any[] {
+    return users.map(User.sanitize);
+  }
 }

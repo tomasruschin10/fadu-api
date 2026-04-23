@@ -289,7 +289,7 @@ export class UserRepository {
     if (!user) {
       throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);
     }
-    return user;
+    return User.sanitize(user);
   }
 
   async update(id, request): Promise<any> {
@@ -326,7 +326,7 @@ export class UserRepository {
 
     await this.usersRepository.save(user);
 
-    return user;
+    return User.sanitize(user);
   }
 
   async updateObject(object, request) {

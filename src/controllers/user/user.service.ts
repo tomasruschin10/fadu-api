@@ -24,7 +24,7 @@ export class UserService {
     async getAll(id: number, page: string, per_page: string, search: string, faculty_id: number | null, startDate?: string, endDate?: string):Promise<PaginationResponseDto<User[]>>{
       const { users, total } = await this.userRepository.getAll(id, page, per_page, search, faculty_id, startDate, endDate);
       return {
-        data: users,
+        data: User.sanitizeMany(users),
         meta: {
           current_page: +page,
           total_elements: total,
@@ -38,12 +38,12 @@ export class UserService {
 
     async getAllForExport(id: number, search: string, faculty_id: number | null, startDate?: string, endDate?: string):Promise<User[]>{
       const { users } = await this.userRepository.getAllForExport(id, search, faculty_id, startDate, endDate);
-      return users;
+      return User.sanitizeMany(users);
     }
 
      async findById(id:number){
         const user = await this.userRepository.findById(id)
-        return user;
+        return User.sanitize(user);
      }
 
      async deleteUser(id:number) {
