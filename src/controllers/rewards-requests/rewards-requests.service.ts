@@ -46,6 +46,17 @@ export class RewardsRequestsService {
     }
 
    async create(request: createDto ) {
+      // TODO: idealmente usar un flag is_guest en la tabla users.
+      // Hoy dependemos del email hardcodeado. Si migramos a multi-guest
+      // o cambiamos el email, este check queda obsoleto silenciosamente.
+      const user = await this.userRepository.findById(request.user_id);
+      if (user?.email === 'guest@muyapp.internal') {
+        throw new HttpException(
+          'Los usuarios invitados no pueden canjear premios. Registrate para empezar a acumular puntos propios.',
+          HttpStatus.FORBIDDEN,
+        );
+      }
+
       let rewardExists = await this.rewardRepository.getById(request.reward_id) as Reward
       if (!rewardExists) throw new HttpException('Reward not found', HttpStatus.BAD_REQUEST)
 
