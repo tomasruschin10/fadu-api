@@ -57,4 +57,7 @@ export class JobOffer {
 
   @CreateDateColumn({ type: "timestamp" })
   created_at: Date;
+
+  @Column({ type: "timestamp", nullable: true, default: () => "CURRENT_TIMESTAMP" })
+  last_seen_at: Date | null;
 }

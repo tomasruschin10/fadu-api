@@ -23,34 +23,26 @@ const FACULTY_KEYWORDS: Record<number, string[]> = {
     "diseño de imagen y sonido",
   ],
   2: [
-    "contador",
-    "auditor",
-    "economista",
-    "administración de empresas",
-    "actuario",
-    "finanzas",
-  ],
-  3: [
     "abogado junior",
     "abogado trainee",
     "estudio jurídico",
     "paralegal",
   ],
-  4: [
+  3: [
     "ingeniero civil",
     "ingeniero industrial",
     "ingeniero informático",
     "desarrollador",
     "programador",
   ],
-  5: ["médico", "residencia médica", "salud"],
+  4: ["médico", "residencia médica", "salud"],
   6: [
-    "data science",
-    "data analyst",
-    "biotecnología",
-    "bioinformática",
-    "matemático",
-    "físico",
+    "contador",
+    "auditor",
+    "economista",
+    "administración de empresas",
+    "actuario",
+    "finanzas",
   ],
 };
 

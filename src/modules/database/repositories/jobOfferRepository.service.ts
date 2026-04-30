@@ -77,11 +77,10 @@ export class JobOfferRepository {
       where: { source, source_id: sourceId },
     });
     if (existing) {
-      // Touch activity flag in case it had been deactivated.
-      if (existing.is_active === 0) {
-        existing.is_active = 1;
-        await this.repo.save(existing);
-      }
+      // Refresh last_seen_at and reactivate if needed.
+      existing.last_seen_at = new Date();
+      if (existing.is_active === 0) existing.is_active = 1;
+      await this.repo.save(existing);
       return { inserted: false, entity: existing };
     }
     const created = this.repo.create({ ...data, source, source_id: sourceId });
@@ -104,7 +103,7 @@ export class JobOfferRepository {
       .createQueryBuilder()
       .update(JobOffer)
       .set({ is_active: 0 })
-      .where("created_at < :cutoff AND is_active = 1", { cutoff })
+      .where("(last_seen_at < :cutoff OR last_seen_at IS NULL) AND is_active = 1", { cutoff })
       .execute();
     return res.affected ?? 0;
   }
