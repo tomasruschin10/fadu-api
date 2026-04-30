@@ -146,6 +146,11 @@ export class OfferRepository {
     return (await this.normalizeImages(offers)) as Offer[];
   }
 
+  async existsById(id: number): Promise<boolean> {
+    const count = await this.offersRepository.count({ where: { id } });
+    return count > 0;
+  }
+
   async getById(id): Promise<Offer | null> {
     const offer = await this.offersRepository
       .createQueryBuilder("o")

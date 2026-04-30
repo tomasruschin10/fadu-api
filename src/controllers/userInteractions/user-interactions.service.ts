@@ -4,11 +4,13 @@ import { UserInteraction } from '../../models/userInteraction.entity';
 import { UserInteractionResponseDto } from './dto/user-interactions.dto';
 import { plainToClass } from 'class-transformer';
 import { PaginationResponseDto } from 'src/modules/shared/dto/response-pagination.dto';
+import { OfferRepository } from '../../modules/database/repositories/offerRepository.service';
 
 @Injectable()
 export class UserInteractionService {
   constructor(
-    private readonly userInteractionRepository: UserInteractionRepository
+    private readonly userInteractionRepository: UserInteractionRepository,
+    private readonly offerRepository: OfferRepository,
   ) {}
 
   async createInteraction(interactionData: Partial<UserInteraction>): Promise<UserInteractionResponseDto> {
@@ -68,6 +70,11 @@ export class UserInteractionService {
         interactionData.modal_id = contentId;
         break;
       case 'offer':
+        const offerExists = await this.offerRepository.existsById(contentId);
+        if (!offerExists) {
+          console.warn(`[UserInteraction] offer_id=${contentId} not found in offers table — skipping insert to avoid FK constraint failure`);
+          return null;
+        }
         interactionData.offer_id = contentId;
         break;
       case 'banner':
