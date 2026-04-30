@@ -365,13 +365,10 @@ export class UserRepository {
         HttpStatus.NOT_FOUND,
       );
 
-    user.remember_token = null;
-    await this.usersRepository.save(user);
-
     return user;
   }
 
-  async updatePassToken(id, password): Promise<User | any> {
+  async updatePassToken(id, password, token): Promise<User | any> {
     let user = await this.usersRepository
       .createQueryBuilder("u")
       .where("u.id = :id", { id })
@@ -380,8 +377,12 @@ export class UserRepository {
     if (!user)
       throw new HttpException("error! record not found", HttpStatus.NOT_FOUND);
 
+    if (!token || user.remember_token !== token)
+      throw new HttpException("invalid or expired recovery token", HttpStatus.UNAUTHORIZED);
+
     let hash = await bcrypt.hash(password, 12);
     user.password = hash;
+    user.remember_token = null;
     await this.usersRepository.save(user);
     return "success";
   }

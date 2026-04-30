@@ -390,7 +390,7 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
     if (request.password != request.repeat_password)
       throw new BadRequestException(["Contraseñas no coinciden"]);
 
-    return await this.userRepository.updatePassToken(id, request.password);
+    return await this.userRepository.updatePassToken(id, request.password, request.token);
   }
 
   async getOrCreateGuestUser() {
