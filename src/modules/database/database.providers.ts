@@ -129,7 +129,15 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       ChairSuggestion,
       SubjectCountRequirement,
       RefreshToken,
-    ]
+    ],
+    extra: {
+      connectionLimit: 10,
+      waitForConnections: true,
+      connectTimeout: 30000,
+      acquireTimeout: 30000,
+      enableKeepAlive: true,
+      keepAliveInitialDelay: 30000,
+    },
   });
 
   return DB_CONFIG;
