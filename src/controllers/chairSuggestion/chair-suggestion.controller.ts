@@ -12,6 +12,7 @@ import {
 } from "@nestjs/common";
 import { ApiTags, ApiQuery, ApiResponse } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+import { AdminGuard } from "../auth/admin.guard";
 import { ChairSuggestionService } from "./chair-suggestion.service";
 
 @ApiTags("ChairSuggestion")
@@ -74,7 +75,7 @@ export class ChairSuggestionController {
     return this.service.listMine(userId);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @Post(":id/approve")
   @HttpCode(200)
   @ApiResponse({ status: 200, description: "Approve suggestion" })
@@ -87,7 +88,7 @@ export class ChairSuggestionController {
     return this.service.approve(id, adminId, body?.name);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @Post(":id/reject")
   @HttpCode(200)
   @ApiResponse({ status: 200, description: "Reject suggestion" })
@@ -111,7 +112,7 @@ export class ChairSuggestionController {
     );
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @Post("run-migration-columns")
   @HttpCode(200)
   @ApiResponse({ status: 200, description: "Create table or add missing columns" })
@@ -182,7 +183,7 @@ export class ChairSuggestionController {
     }
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @Post("bulk-from-scrape")
   @HttpCode(200)
   @ApiResponse({ status: 200, description: "Bulk create from scraper" })
@@ -201,7 +202,7 @@ export class ChairSuggestionController {
     return this.service.bulkFromScrape(body.entries || []);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @Post("bulk-approve")
   @HttpCode(200)
   @ApiResponse({ status: 200, description: "Bulk approve suggestions" })
