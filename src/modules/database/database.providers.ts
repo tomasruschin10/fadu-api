@@ -130,6 +130,8 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       SubjectCountRequirement,
       RefreshToken,
     ],
+    migrations: [__dirname + '/../../migrations/*.js'],
+    migrationsRun: true,
     extra: {
       connectionLimit: 10,
       waitForConnections: true,
