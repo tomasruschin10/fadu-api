@@ -33,7 +33,10 @@ var AddFacultyToTables1754007248227 = /** @class */ (function () {
                                         case 2:
                                             var e = _a.sent();
                                             var msg = (e && e.message) ? e.message : '';
-                                            if (!msg.includes('Duplicate column name') && !msg.includes('Duplicate key name') && !msg.includes('already exists')) throw e;
+                                            if (!msg.includes('Duplicate column name') &&
+                                                !msg.includes('Duplicate key name') &&
+                                                !msg.includes('Duplicate foreign key constraint name') &&
+                                                !msg.includes('already exists')) throw e;
                                             return [3 /*break*/, 3];
                                         case 3: return [2 /*return*/];
                                     }

@@ -7,7 +7,10 @@ export class AddFacultyToTables1754007248227 implements MigrationInterface {
         const tryQuery = async (sql: string) => {
             try { await queryRunner.query(sql); } catch (e) {
                 const msg = (e as any).message ?? '';
-                if (!msg.includes('Duplicate column name') && !msg.includes('Duplicate key name') && !msg.includes('already exists')) throw e;
+                if (!msg.includes('Duplicate column name') &&
+                    !msg.includes('Duplicate key name') &&
+                    !msg.includes('Duplicate foreign key constraint name') &&
+                    !msg.includes('already exists')) throw e;
             }
         };
         await tryQuery(`ALTER TABLE \`events\` ADD \`faculty_id\` int NULL`);
