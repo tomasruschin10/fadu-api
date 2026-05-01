@@ -78,7 +78,7 @@ interface IDBConfig {
   synchronize?: boolean;
   logging?: boolean;
   autoLoadEntities?: boolean;
-
+  migrationsRun?: boolean;
 }
 export const env = process.env.NODE_ENV ?? 'development'
 export const SERVER_CONFIG = {
@@ -130,6 +130,8 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       SubjectCountRequirement,
       RefreshToken,
     ],
+    migrations: [__dirname + '/../../migrations/*.js'],
+    migrationsRun: true,
     extra: {
       connectionLimit: 10,
       waitForConnections: true,
