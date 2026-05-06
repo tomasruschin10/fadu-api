@@ -61,5 +61,11 @@
   "openai": {
     "apiKey": "OPENAI_API_KEY",
     "model": "OPENAI_MODEL"
+  },
+  "brevo": {
+    "apiKey": "BREVO_API_KEY"
+  },
+  "newsletter": {
+    "hmacSecret": "NEWSLETTER_HMAC_SECRET"
   }
 }

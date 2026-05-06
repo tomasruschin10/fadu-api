@@ -25,6 +25,7 @@
     "migration:revert": "npm run typeorm -- migration:revert"
   },
   "dependencies": {
+    "@getbrevo/brevo": "^5.0.4",
     "@nestjs-modules/mailer": "1.6.1",
     "@nestjs/common": "8.4.7",
     "@nestjs/config": "1.2.1",

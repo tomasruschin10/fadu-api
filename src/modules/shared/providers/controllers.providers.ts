@@ -54,6 +54,7 @@ import { BlogModule } from "src/controllers/blog/blog.module";
 import { AiModule } from "src/controllers/ai/ai.module";
 import { ChairSuggestionModule } from "src/controllers/chairSuggestion/chair-suggestion.module";
 import { SubjectCountRequirementModule } from "src/controllers/subjectCountRequirement/subject-count-requirement.module";
+import { NewsletterModule } from "src/controllers/newsletter/newsletter.module";
 
 export const controllers = [
   AuthModule,
@@ -112,4 +113,5 @@ export const controllers = [
   AiModule,
   ChairSuggestionModule,
   SubjectCountRequirementModule,
+  NewsletterModule,
 ];

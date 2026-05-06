@@ -62,6 +62,8 @@ import { OpinionReport } from 'src/models/opinionReport.entity';
 import { OpinionUseful } from 'src/models/opinionUseful.entity';
 import { ChairSuggestion } from 'src/models/chairSuggestion.entity';
 import { SubjectCountRequirement } from 'src/models/subjectCountRequirement.entity';
+import { NewsletterLog } from 'src/models/newsletter-log.entity';
+import { NewsletterUnsubscribed } from 'src/models/newsletter-unsubscribed.entity';
 
 export const databaseProviders = [
   {
@@ -372,6 +374,16 @@ export const databaseProviders = [
   {
     provide: 'SUBJECT_COUNT_REQUIREMENT_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(SubjectCountRequirement),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'NEWSLETTER_LOG_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(NewsletterLog),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'NEWSLETTER_UNSUBSCRIBED_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(NewsletterUnsubscribed),
     inject: ['DbConnectionToken'],
   },
 ];

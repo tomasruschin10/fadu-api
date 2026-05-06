@@ -57,5 +57,11 @@
   "openai": {
     "apiKey": "",
     "model": "gpt-4o-mini"
+  },
+  "brevo": {
+    "apiKey": ""
+  },
+  "newsletter": {
+    "hmacSecret": ""
   }
 }

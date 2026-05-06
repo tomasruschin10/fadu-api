@@ -64,6 +64,8 @@ import { OpinionUseful } from 'src/models/opinionUseful.entity';
 import { ChairSuggestion } from 'src/models/chairSuggestion.entity';
 import { SubjectCountRequirement } from 'src/models/subjectCountRequirement.entity';
 import { RefreshToken } from 'src/models/refreshToken.entity';
+import { NewsletterLog } from 'src/models/newsletter-log.entity';
+import { NewsletterUnsubscribed } from 'src/models/newsletter-unsubscribed.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -129,6 +131,8 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       ChairSuggestion,
       SubjectCountRequirement,
       RefreshToken,
+      NewsletterLog,
+      NewsletterUnsubscribed,
     ],
     migrations: [__dirname + '/../../migrations/*.js'],
     migrationsRun: true,

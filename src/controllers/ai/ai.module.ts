@@ -9,6 +9,6 @@ import { SharedModule } from "src/modules/shared/shared.module";
   controllers: [AiController],
   imports: [PassportModule, SharedModule],
   providers: [AiService, AiSummaryCronService],
-  exports: [AiSummaryCronService],
+  exports: [AiService, AiSummaryCronService],
 })
 export class AiModule {}

@@ -279,7 +279,7 @@ REGLAS:
     return trimmed;
   }
 
-  private async callOpenAI(
+  public async callOpenAI(
     userMessage: string,
     systemPrompt: string,
     maxTokens: number = 1024,
