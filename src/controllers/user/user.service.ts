@@ -124,11 +124,4 @@ export class UserService {
     return this.userRepository.getOpinionPoints(id);
   }
 
-  // TEMPORAL: debug endpoint para investigar bug de usuario — borrar después
-  async debugByEmail(email: string) {
-    const user = await this.userRepository.findByEmail(email);
-    if (!user) return null;
-    const { password, remember_token, ...safe } = user as any;
-    return safe;
-  }
 }
