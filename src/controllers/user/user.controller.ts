@@ -121,6 +121,17 @@ export class UserController {
       return { message: response }
     }
 
+    // TEMPORAL: debug endpoint para investigar bug de usuario — borrar después
+    @Get('debug/by-email')
+    @ApiQuery({ name: 'email', required: true })
+    @ApiResponse({ status: 200, description: 'User debug info (no password)' })
+    async debugByEmail(@Query('email') email: string) {
+      if (!email) return { error: 'email query param required' };
+      const user = await this.userService.debugByEmail(email);
+      if (!user) return { error: 'user not found', email };
+      return user;
+    }
+
     @UseGuards(JwtAuthGuard)
     @Get(':id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
