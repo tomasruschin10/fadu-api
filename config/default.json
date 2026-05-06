@@ -53,5 +53,9 @@
     "port": 587,
     "username": "",
     "password": ""
+  },
+  "openai": {
+    "apiKey": "",
+    "model": "gpt-4o-mini"
   }
 }

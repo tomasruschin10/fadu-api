@@ -4,11 +4,12 @@ import {
   Injectable,
   InternalServerErrorException,
 } from "@nestjs/common";
+import * as config from "config";
 import { AiUsageRepository } from "../../modules/database/repositories/aiUsageRepository.service";
 import { AI_KNOWLEDGE_BASE } from "./ai-knowledge";
 
-const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
-const MODEL = "claude-haiku-4-5-20251001";
+const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
+const DEFAULT_MODEL = "gpt-4o-mini";
 const FREE_QUESTIONS_LIMIT = 5;
 
 export type UserContext = {
@@ -103,7 +104,7 @@ export class AiService {
     }
 
     const systemPrompt = buildSystemPrompt(userContext);
-    const text = await this.callAnthropic(message, systemPrompt);
+    const text = await this.callOpenAI(message, systemPrompt);
 
     const newCount = await this.aiUsageRepository.increment(userId);
     return { text, remaining: Math.max(0, FREE_QUESTIONS_LIMIT - newCount) };
@@ -127,7 +128,7 @@ export class AiService {
     const userMessage = `Resumí en 3 líneas qué dicen los alumnos sobre "${subjectTitle}":\n${opinionTexts}\nSé conciso.`;
     const summarizeSystem = `Sintetizás opiniones de alumnos de la UBA. Tono neutral, conciso, español rioplatense. Máximo 3 oraciones.`;
     try {
-      const text = await this.callAnthropic(userMessage, summarizeSystem, 256);
+      const text = await this.callOpenAI(userMessage, summarizeSystem, 256);
       console.log(`[ai] summarize → success, returning text length ${text.length}`);
       return { text };
     } catch (e: any) {
@@ -178,7 +179,7 @@ bloque de código, con esta forma exacta:
       "Reescribila como pide el prompt y devolvé sólo el JSON.",
     ].join("\n");
 
-    const text = await this.callAnthropic(userMessage, systemPrompt, 3000);
+    const text = await this.callOpenAI(userMessage, systemPrompt, 3000);
     const jsonText = this.extractJson(text);
     let parsed: any;
     try {
@@ -242,7 +243,7 @@ REGLAS:
       .filter(Boolean)
       .join("\n");
 
-    const text = await this.callAnthropic(userMessage, systemPrompt, 4096);
+    const text = await this.callOpenAI(userMessage, systemPrompt, 4096);
 
     // Extract JSON from the response — the model sometimes wraps it in
     // a ```json fence even when instructed not to.
@@ -278,33 +279,35 @@ REGLAS:
     return trimmed;
   }
 
-  private async callAnthropic(
+  private async callOpenAI(
     userMessage: string,
     systemPrompt: string,
     maxTokens: number = 1024,
   ): Promise<string> {
-    const apiKey = process.env.APP_ANTHROPIC_API_KEY;
+    const apiKey = (config.get("openai.apiKey") as string) || process.env.OPENAI_API_KEY;
     if (!apiKey) {
       throw new InternalServerErrorException("AI service not configured");
     }
+    const model = (config.get("openai.model") as string) || DEFAULT_MODEL;
 
     const controller = new AbortController();
     const timeoutMs = maxTokens > 1024 ? 60_000 : 25_000;
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     let response: Response;
     try {
-      response = await fetch(ANTHROPIC_URL, {
+      response = await fetch(OPENAI_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
+          "Authorization": `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: MODEL,
+          model,
           max_tokens: maxTokens,
-          system: systemPrompt,
-          messages: [{ role: "user", content: userMessage }],
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userMessage },
+          ],
         }),
         signal: controller.signal,
       });
@@ -317,7 +320,7 @@ REGLAS:
       );
     }
 
-    console.log(`[ai] anthropic status: ${response.status}`);
+    console.log(`[ai] openai status: ${response.status}`);
 
     let data: any;
     try {
@@ -330,9 +333,9 @@ REGLAS:
       );
     }
 
-    if (!response.ok || data?.type === "error") {
+    if (!response.ok || data?.error) {
       console.error(
-        `[ai] anthropic error: status=${response.status}, type=${data?.type}, message=${data?.error?.message}`,
+        `[ai] openai error: status=${response.status}, message=${data?.error?.message}`,
       );
       throw new HttpException(
         { error: "AI_API_ERROR", details: data?.error?.message },
@@ -340,7 +343,7 @@ REGLAS:
       );
     }
 
-    const text = data?.content?.[0]?.text;
+    const text = data?.choices?.[0]?.message?.content;
     if (typeof text !== "string" || !text) {
       console.error("[ai] unexpected payload shape:", JSON.stringify(data).slice(0, 300));
       throw new HttpException(

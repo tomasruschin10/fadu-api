@@ -57,5 +57,9 @@
     "auth_provider_x509_cert_url": "PRIVATE_AUTH_PROVIDER_X509_CERT_URL",
     "client_x509_cert_url": "PRIVATE_CLIENT_X509_CERT_URL"
   },
-  "enviroment": "NODE_ENV"
+  "enviroment": "NODE_ENV",
+  "openai": {
+    "apiKey": "OPENAI_API_KEY",
+    "model": "OPENAI_MODEL"
+  }
 }
