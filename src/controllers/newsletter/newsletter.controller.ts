@@ -77,9 +77,12 @@ h1{color:#EB5E29;font-size:1.5rem;}p{color:#555;}</style></head>
   @ApiResponse({ status: 202, description: "Test newsletter dispatched" })
   async testOnly(@Req() req: any) {
     const userId: number = req.user?.userId ?? req.user?.id;
-    // TEMP: admin check bypassed for initial prod test — revert after test
-    // const roleId: number = req.user?.role_id ?? req.user?.roleId;
-    // if (roleId !== 1) throw new UnauthorizedException("Admin role required");
+    const roleId: number = req.user?.role_id ?? req.user?.roleId;
+
+    // Admin check: role_id === 1
+    if (roleId !== 1) {
+      throw new UnauthorizedException("Admin role required");
+    }
 
     this.logger.log(`newsletter test-only triggered by user ${userId}`);
 
