@@ -77,7 +77,7 @@ export class SubjectController {
     }
 
     // TEMPORAL: borrar después del análisis SEO de cátedras
-    @Get('chair-stats')
+    @Get('meta/chair-stats')
     @ApiResponse({ status: 200, description: 'Chair opinion counts for SEO analysis' })
     async getChairStats() {
       return this.subjectService.getChairStats();
