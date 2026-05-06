@@ -5,7 +5,7 @@ export class CreateNewsletterTables1778200000000 implements MigrationInterface {
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      "CREATE TABLE `newsletter_unsubscribed` (" +
+      "CREATE TABLE IF NOT EXISTS `newsletter_unsubscribed` (" +
         "`id` int NOT NULL AUTO_INCREMENT, " +
         "`email` varchar(255) NOT NULL, " +
         "`created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP, " +
@@ -15,7 +15,7 @@ export class CreateNewsletterTables1778200000000 implements MigrationInterface {
     );
 
     await queryRunner.query(
-      "CREATE TABLE `newsletter_logs` (" +
+      "CREATE TABLE IF NOT EXISTS `newsletter_logs` (" +
         "`id` int NOT NULL AUTO_INCREMENT, " +
         "`sent_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP, " +
         "`recipients_count` int NOT NULL DEFAULT 0, " +
