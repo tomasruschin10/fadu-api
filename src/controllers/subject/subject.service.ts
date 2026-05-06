@@ -178,4 +178,9 @@ export class SubjectService {
     await this.subjectRepository.update(subjectId, subject);
     return subject;
   }
+
+  // TEMPORAL: borrar después del análisis SEO de cátedras
+  async getChairStats() {
+    return this.subjectRepository.getChairStats();
+  }
 }
