@@ -76,6 +76,12 @@ export class SubjectController {
       return await this.subjectService.getMany();
     }
 
+    @Get('meta/chair-stats-list')
+    @ApiResponse({ status: 200, description: 'All (subject, chair) pairs with ≥3 opinions for sitemap' })
+    async getChairsForSitemap() {
+      return this.subjectService.getChairsForSitemap();
+    }
+
     // TEMPORAL: borrar después del análisis SEO de cátedras
     @Get('meta/chair-stats')
     @ApiResponse({ status: 200, description: 'Chair opinion counts for SEO analysis' })

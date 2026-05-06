@@ -126,6 +126,22 @@ export class SubjectRepository {
         return await this.subjectsRepository.find({ faculty_id: facultyId });
     }
 
+    async getChairsForSitemap(): Promise<{ subject_id: number; subject_name: string; professor: string; opinion_count: number }[]> {
+        return this.subjectsRepository.manager.query(`
+            SELECT
+                o.subject_id,
+                s.name AS subject_name,
+                o.professor,
+                COUNT(*) AS opinion_count
+            FROM opinions o
+            LEFT JOIN subjects s ON s.id = o.subject_id
+            WHERE o.professor IS NOT NULL AND o.professor != ''
+            GROUP BY o.subject_id, s.name, o.professor
+            HAVING COUNT(*) >= 3
+            ORDER BY opinion_count DESC
+        `);
+    }
+
     // TEMPORAL: borrar después del análisis SEO de cátedras
     async getChairStats(): Promise<{ catedras_total: number; catedras_con_min_3_opinions: number; total_opinions_con_professor: number }> {
         const [row1] = await this.subjectsRepository.manager.query(`

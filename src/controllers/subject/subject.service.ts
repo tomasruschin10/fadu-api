@@ -179,6 +179,10 @@ export class SubjectService {
     return subject;
   }
 
+  async getChairsForSitemap() {
+    return this.subjectRepository.getChairsForSitemap();
+  }
+
   // TEMPORAL: borrar después del análisis SEO de cátedras
   async getChairStats() {
     return this.subjectRepository.getChairStats();
