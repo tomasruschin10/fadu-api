@@ -4,7 +4,7 @@ import {
   Logger,
   InternalServerErrorException,
 } from "@nestjs/common";
-import { Repository, Connection } from "typeorm";
+import { Repository } from "typeorm";
 import * as crypto from "crypto";
 import * as config from "config";
 import { BrevoClient } from "@getbrevo/brevo";
@@ -31,7 +31,6 @@ export class NewsletterService {
   private readonly logger = new Logger(NewsletterService.name);
 
   constructor(
-    @Inject("DbConnectionToken") private readonly connection: Connection,
     @Inject("NEWSLETTER_LOG_REPOSITORY")
     private readonly logRepo: Repository<NewsletterLog>,
     @Inject("NEWSLETTER_UNSUBSCRIBED_REPOSITORY")
@@ -129,7 +128,7 @@ export class NewsletterService {
     const [recentPosts, topSubjectsRaw, newOpinionsCount, newUsersCount] =
       await Promise.all([
         // Recent published blog posts (last 15 days)
-        this.connection.query(
+        this.logRepo.manager.query(
           `SELECT id, title, slug, excerpt FROM blog_posts
            WHERE status = 'published' AND published_at >= ?
            ORDER BY published_at DESC LIMIT 4`,
@@ -137,7 +136,7 @@ export class NewsletterService {
         ) as Promise<{ id: number; title: string; slug: string; excerpt: string }[]>,
 
         // Top subjects by opinion count in last 15 days
-        this.connection.query(
+        this.logRepo.manager.query(
           `SELECT o.subject_id, s.name AS subject_name, s.faculty_id, COUNT(*) AS opinion_count
            FROM opinions o
            LEFT JOIN subjects s ON s.id = o.subject_id
@@ -149,13 +148,13 @@ export class NewsletterService {
         ) as Promise<{ subject_id: number; subject_name: string; faculty_id: number | null; opinion_count: number }[]>,
 
         // New opinions in last 15 days
-        this.connection.query(
+        this.logRepo.manager.query(
           `SELECT COUNT(*) AS cnt FROM opinions WHERE created_at >= ?`,
           [since15.toISOString().slice(0, 19).replace("T", " ")],
         ).then((r: any[]) => Number(r[0]?.cnt ?? 0)),
 
         // New users in last 30 days
-        this.connection.query(
+        this.logRepo.manager.query(
           `SELECT COUNT(*) AS cnt FROM users WHERE created_at >= ?`,
           [since30.toISOString().slice(0, 19).replace("T", " ")],
         ).then((r: any[]) => Number(r[0]?.cnt ?? 0)),
@@ -269,7 +268,7 @@ IMPORTANTE: Copiá posts[] y topSubjects[] del input sin modificar ningún campo
       ? `AND LOWER(u.email) NOT IN (${unsubEmails.map(() => "?").join(",")})`
       : "";
 
-    const rows: { email: string; name: string }[] = await this.connection.query(
+    const rows: { email: string; name: string }[] = await this.logRepo.manager.query(
       `SELECT u.id, u.email, COALESCE(u.name, '') AS name
        FROM users u
        INNER JOIN user_actions ua ON ua.user_id = u.id
