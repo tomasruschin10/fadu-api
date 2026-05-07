@@ -126,7 +126,8 @@ export class SubjectRepository {
         return await this.subjectsRepository.find({ faculty_id: facultyId });
     }
 
-    async getChairsForSitemap(): Promise<{ subject_id: number; subject_name: string; professor: string; opinion_count: number }[]> {
+    // TODO-TEMPORAL: borrar endpoint GET /subject/meta/top-chairs una vez extraídas las URLs para Search Console
+    async getTopChairs(): Promise<{ subject_id: number; subject_name: string; professor: string; opinion_count: number }[]> {
         return this.subjectsRepository.manager.query(`
             SELECT
                 o.subject_id,
@@ -137,34 +138,9 @@ export class SubjectRepository {
             LEFT JOIN subjects s ON s.id = o.subject_id
             WHERE o.professor IS NOT NULL AND o.professor != ''
             GROUP BY o.subject_id, s.name, o.professor
-            HAVING COUNT(*) >= 3
             ORDER BY opinion_count DESC
+            LIMIT 10
         `);
     }
 
-    // TEMPORAL: borrar después del análisis SEO de cátedras
-    async getChairStats(): Promise<{ catedras_total: number; catedras_con_min_3_opinions: number; total_opinions_con_professor: number }> {
-        const [row1] = await this.subjectsRepository.manager.query(`
-            SELECT
-                COUNT(DISTINCT CONCAT(subject_id, '|', professor)) AS pares_unicos,
-                COUNT(*)                                            AS total_opinions_con_professor
-            FROM opinions
-            WHERE professor IS NOT NULL AND professor != ''
-        `);
-        const [row2] = await this.subjectsRepository.manager.query(`
-            SELECT COUNT(DISTINCT CONCAT(subject_id, '|', professor)) AS catedras_con_min_3
-            FROM (
-                SELECT subject_id, professor, COUNT(*) AS cnt
-                FROM opinions
-                WHERE professor IS NOT NULL AND professor != ''
-                GROUP BY subject_id, professor
-                HAVING cnt >= 3
-            ) sub
-        `);
-        return {
-            catedras_total:               Number(row1.pares_unicos),
-            catedras_con_min_3_opinions:  Number(row2.catedras_con_min_3),
-            total_opinions_con_professor: Number(row1.total_opinions_con_professor),
-        };
-    }
 }

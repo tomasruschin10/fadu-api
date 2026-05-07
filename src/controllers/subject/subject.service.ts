@@ -179,12 +179,25 @@ export class SubjectService {
     return subject;
   }
 
-  async getChairsForSitemap() {
-    return this.subjectRepository.getChairsForSitemap();
+  // TODO-TEMPORAL: borrar una vez extraídas las URLs para Search Console
+  async getTopChairs() {
+    // Slugify replicada exactamente desde faduweb/src/lib/faculty-slug.ts → slugify()
+    const slugify = (input: string): string =>
+      (input || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+
+    const rows = await this.subjectRepository.getTopChairs();
+    return rows.map(r => ({
+      subject_id:    Number(r.subject_id),
+      subject_name:  r.subject_name,
+      professor:     r.professor,
+      opinion_count: Number(r.opinion_count),
+      url:           `https://muyapp.com/catedra/${r.subject_id}/${slugify(r.professor)}`,
+    }));
   }
 
-  // TEMPORAL: borrar después del análisis SEO de cátedras
-  async getChairStats() {
-    return this.subjectRepository.getChairStats();
-  }
 }

@@ -76,17 +76,11 @@ export class SubjectController {
       return await this.subjectService.getMany();
     }
 
-    @Get('meta/chair-stats-list')
-    @ApiResponse({ status: 200, description: 'All (subject, chair) pairs with ≥3 opinions for sitemap' })
-    async getChairsForSitemap() {
-      return this.subjectService.getChairsForSitemap();
-    }
-
-    // TEMPORAL: borrar después del análisis SEO de cátedras
-    @Get('meta/chair-stats')
-    @ApiResponse({ status: 200, description: 'Chair opinion counts for SEO analysis' })
-    async getChairStats() {
-      return this.subjectService.getChairStats();
+    // TODO-TEMPORAL: borrar después de usar las URLs para Search Console
+    @Get('meta/top-chairs')
+    @ApiResponse({ status: 200, description: 'Top 10 cátedras by opinion count with slugified URLs' })
+    async getTopChairs() {
+      return this.subjectService.getTopChairs();
     }
 
     @UseGuards(JwtAuthGuard, AdminGuard)
