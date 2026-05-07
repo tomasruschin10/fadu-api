@@ -76,6 +76,17 @@ export class SubjectController {
       return await this.subjectService.getMany();
     }
 
+    /**
+     * ⚠️ PERMANENTE — el sitemap de faduweb depende de este endpoint.
+     * faduweb/src/lib/ssr-api.ts → fetchChairsForSitemap() → GET /subject/meta/chair-stats-list
+     * NO borrar ni renombrar sin actualizar ssr-api.ts en faduweb primero.
+     */
+    @Get('meta/chair-stats-list')
+    @ApiResponse({ status: 200, description: 'Chair pairs ≥3 opinions for sitemap — excluye ghost professors' })
+    async getChairsForSitemap() {
+      return this.subjectService.getChairsForSitemap();
+    }
+
     // TODO-TEMPORAL: borrar después de usar las URLs para Search Console
     @Get('meta/top-chairs')
     @ApiResponse({ status: 200, description: 'Top 10 cátedras by opinion count with slugified URLs' })

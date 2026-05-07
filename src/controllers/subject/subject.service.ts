@@ -93,7 +93,10 @@ export class SubjectService {
 
   async getMany() {
     const subjects = await this.subjectRepository.getMany();
-    return subjects;
+    return subjects.map(s => ({
+      ...s,
+      chairs: (s.chairs || []).filter(c => !c.toLowerCase().includes('no estoy segur')),
+    }));
   }
 
   async getById(id: number) {
@@ -177,6 +180,11 @@ export class SubjectService {
     Object.assign(subject, payload)
     await this.subjectRepository.update(subjectId, subject);
     return subject;
+  }
+
+  /** ⚠️ PERMANENTE — ver controller */
+  async getChairsForSitemap() {
+    return this.subjectRepository.getChairsForSitemap();
   }
 
   // TODO-TEMPORAL: borrar una vez extraídas las URLs para Search Console

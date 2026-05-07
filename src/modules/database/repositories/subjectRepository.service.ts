@@ -136,10 +136,35 @@ export class SubjectRepository {
                 COUNT(*) AS opinion_count
             FROM opinions o
             LEFT JOIN subjects s ON s.id = o.subject_id
-            WHERE o.professor IS NOT NULL AND o.professor != ''
+            WHERE o.professor IS NOT NULL
+              AND o.professor != ''
+              AND LOWER(o.professor) NOT LIKE '%no estoy segur%'
             GROUP BY o.subject_id, s.name, o.professor
             ORDER BY opinion_count DESC
             LIMIT 10
+        `);
+    }
+
+    /**
+     * ⚠️ PERMANENTE — el sitemap de faduweb depende de este método.
+     * faduweb/src/lib/ssr-api.ts → fetchChairsForSitemap() → GET /subject/meta/chair-stats-list
+     * NO borrar sin migrar ssr-api.ts en faduweb primero.
+     */
+    async getChairsForSitemap(): Promise<{ subject_id: number; subject_name: string; professor: string; opinion_count: number }[]> {
+        return this.subjectsRepository.manager.query(`
+            SELECT
+                o.subject_id,
+                s.name AS subject_name,
+                o.professor,
+                COUNT(*) AS opinion_count
+            FROM opinions o
+            LEFT JOIN subjects s ON s.id = o.subject_id
+            WHERE o.professor IS NOT NULL
+              AND o.professor != ''
+              AND LOWER(o.professor) NOT LIKE '%no estoy segur%'
+            GROUP BY o.subject_id, s.name, o.professor
+            HAVING COUNT(*) >= 3
+            ORDER BY opinion_count DESC
         `);
     }
 
