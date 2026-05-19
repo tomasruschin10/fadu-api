@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, ForbiddenException, Headers, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpException, HttpStatus, Logger, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, ForbiddenException, Headers, Query, Req } from '@nestjs/common';
 
 import { OpinionService } from './opinion.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -15,6 +15,8 @@ import { Opinion } from 'src/models/opinion.entity';
 @Controller('opinion')
 export class OpinionController {
 
+  private readonly logger = new Logger(OpinionController.name);
+
   constructor(
     private opinionService: OpinionService,
     @InjectRepository(Opinion) private readonly opinionRepo: Repository<Opinion>,
@@ -27,9 +29,20 @@ export class OpinionController {
   @ApiResponse({ status: 400, description: 'Incorrect Data' })
   @ApiResponse({ status: 200, description: 'Correct Registration', type: OpinionDto })
   async create(@Body() req: opinionCreateDto, @Headers() header) {
-    const data: any = jwt.decode(header.authorization.replace('Bearer ', ''));
-    const createBody: opinionBody = req;
-    return await this.opinionService.create(createBody, data.userData.id);
+    let studentId: number | undefined;
+    try {
+      const data: any = jwt.decode(header.authorization.replace('Bearer ', ''));
+      studentId = data?.userData?.id;
+      const createBody: opinionBody = req;
+      return await this.opinionService.create(createBody, studentId);
+    } catch (error) {
+      this.logger.error(
+        `[create] failed for student_id=${studentId ?? 'unknown'} subject_id=${req?.subject_id ?? 'unknown'}: ${error?.message || 'unknown error'}`,
+        error?.stack,
+        { title: req?.title, subject_id: req?.subject_id, professor: req?.professor },
+      );
+      throw error;
+    }
   }
 
 
