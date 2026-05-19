@@ -139,4 +139,10 @@ export class GenerateBlogPostDto {
   @IsOptional()
   @IsIn(["informativo", "guía", "opinión"])
   tone?: "informativo" | "guía" | "opinión";
+
+  @ApiProperty({ required: false, description: "Datos de contexto para enriquecer el artículo (ej: tabla de cátedras con opiniones reales)" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(5000)
+  context?: string;
 }
