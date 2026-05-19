@@ -177,6 +177,7 @@ export class BlogController {
       body.topic.trim(),
       facultyName,
       body.tone ?? "informativo",
+      body.context,
     );
     // Returned as draft-ready payload. Admin edits from dashboard and publishes.
     return {

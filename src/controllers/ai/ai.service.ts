@@ -202,6 +202,7 @@ bloque de código, con esta forma exacta:
     topic: string,
     facultyName: string | null,
     tone: "informativo" | "guía" | "opinión" = "informativo",
+    context?: string,
   ): Promise<{
     title: string;
     slug: string;
@@ -238,6 +239,7 @@ REGLAS:
       `Generá un artículo sobre el siguiente tema: "${topic}".`,
       facultyName ? `Facultad de contexto: ${facultyName}.` : null,
       `Tono: ${tone}.`,
+      context ? `\nDatos reales para incluir en el artículo:\n${context}` : null,
       `Respondé con el JSON exacto pedido arriba y nada más.`,
     ]
       .filter(Boolean)
