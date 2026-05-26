@@ -1,4 +1,4 @@
-import {Body, Controller, Get, HttpCode, HttpException, HttpStatus, Inject, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, Headers, UsePipes, ValidationPipe} from '@nestjs/common';
+import {Body, Controller, Get, HttpCode, HttpException, HttpStatus, Inject, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, Headers, Query, UsePipes, ValidationPipe} from '@nestjs/common';
 
 import { SubjectService } from './subject.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -116,6 +116,20 @@ export class SubjectController {
         }
       }
       return { statusCode: 200, inserted, skipped, total: CORRELATIVES_PAIRS.length };
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Get('cursando-count')
+    @ApiResponse({ status: 200, description: '{ [subjectId]: count } of students currently in_progress per subject' })
+    async getCursandoCount(@Query('ids') idsParam: string) {
+      if (!idsParam) return {};
+      const ids = idsParam
+        .split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => Number.isInteger(n) && n > 0)
+        .slice(0, 100);
+      if (ids.length === 0) return {};
+      return this.subjectService.getCursandoCount(ids);
     }
 
     @UseGuards(JwtAuthGuard)

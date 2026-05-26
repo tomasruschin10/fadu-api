@@ -182,6 +182,15 @@ export class SubjectService {
     return subject;
   }
 
+  async getCursandoCount(ids: number[]): Promise<Record<number, number>> {
+    const rows = await this.subjectRepository.getCursandoCountBatch(ids);
+    const result: Record<number, number> = {};
+    for (const row of rows) {
+      result[row.subject_id] = Number(row.count);
+    }
+    return result;
+  }
+
   /** ⚠️ PERMANENTE — ver controller */
   async getChairsForSitemap() {
     return this.subjectRepository.getChairsForSitemap();

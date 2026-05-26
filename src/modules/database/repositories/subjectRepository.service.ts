@@ -145,6 +145,19 @@ export class SubjectRepository {
         `);
     }
 
+    async getCursandoCountBatch(ids: number[]): Promise<{ subject_id: number; count: number }[]> {
+        if (ids.length === 0) return [];
+        const placeholders = ids.map(() => '?').join(', ');
+        return this.subjectsRepository.manager.query(
+            `SELECT subject_id, COUNT(DISTINCT user_id) AS count
+             FROM user_subjects
+             WHERE subject_id IN (${placeholders})
+               AND status = 'in_progress'
+             GROUP BY subject_id`,
+            ids
+        );
+    }
+
     /**
      * ⚠️ PERMANENTE — el sitemap de faduweb depende de este método.
      * faduweb/src/lib/ssr-api.ts → fetchChairsForSitemap() → GET /subject/meta/chair-stats-list
