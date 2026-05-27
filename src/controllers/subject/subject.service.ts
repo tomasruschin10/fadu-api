@@ -217,4 +217,11 @@ export class SubjectService {
     }));
   }
 
+  async getCursandoCount(ids: number[]): Promise<{ total: number }> {
+    if (ids.length === 0) return { total: 0 };
+    const rows = await this.subjectRepository.getCursandoCountBatch(ids);
+    const total = rows.reduce((sum, r) => sum + Number(r.count), 0);
+    return { total };
+  }
+
 }
