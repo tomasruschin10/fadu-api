@@ -66,6 +66,7 @@ import { SubjectCountRequirement } from 'src/models/subjectCountRequirement.enti
 import { RefreshToken } from 'src/models/refreshToken.entity';
 import { NewsletterLog } from 'src/models/newsletter-log.entity';
 import { NewsletterUnsubscribed } from 'src/models/newsletter-unsubscribed.entity';
+import { SiuImportUsage } from 'src/models/siuImportUsage.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -133,6 +134,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       RefreshToken,
       NewsletterLog,
       NewsletterUnsubscribed,
+      SiuImportUsage,
     ],
     migrations: [__dirname + '/../../migrations/*.js'],
     migrationsRun: true,

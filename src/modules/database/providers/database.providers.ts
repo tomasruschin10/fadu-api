@@ -64,6 +64,7 @@ import { ChairSuggestion } from 'src/models/chairSuggestion.entity';
 import { SubjectCountRequirement } from 'src/models/subjectCountRequirement.entity';
 import { NewsletterLog } from 'src/models/newsletter-log.entity';
 import { NewsletterUnsubscribed } from 'src/models/newsletter-unsubscribed.entity';
+import { SiuImportUsage } from 'src/models/siuImportUsage.entity';
 
 export const databaseProviders = [
   {
@@ -384,6 +385,11 @@ export const databaseProviders = [
   {
     provide: 'NEWSLETTER_UNSUBSCRIBED_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(NewsletterUnsubscribed),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'SIU_IMPORT_USAGE_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(SiuImportUsage),
     inject: ['DbConnectionToken'],
   },
 ];
