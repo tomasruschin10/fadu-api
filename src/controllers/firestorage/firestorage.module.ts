@@ -4,6 +4,7 @@ import { FirestorageController } from './firestorage.controller';
 
 @Module({
   controllers: [FirestorageController],
-  providers: [FirestorageService]
+  providers: [FirestorageService],
+  exports: [FirestorageService],
 })
 export class FirestorageModule {}
