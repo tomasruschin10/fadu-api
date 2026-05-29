@@ -12,9 +12,7 @@ export class CreateSiuImportUsage1780055338233 implements MigrationInterface {
         "`last_reset_at` timestamp NULL DEFAULT NULL, " +
         "`created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP, " +
         "`updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, " +
-        "PRIMARY KEY (`user_id`), " +
-        "CONSTRAINT `FK_siu_import_usage_user` FOREIGN KEY (`user_id`) " +
-        "REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE" +
+        "PRIMARY KEY (`user_id`)" +
         ") ENGINE=InnoDB",
     );
   }
