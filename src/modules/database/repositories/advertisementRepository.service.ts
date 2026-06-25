@@ -176,6 +176,9 @@ export class AdvertisementRepository {
     );
     advertisement.career_id =
       request.career_id == null ? null : advertisement.career_id;
+    if (request.remove_story === "true") {
+      advertisement.story_image_id = null;
+    }
 
     await this.advertisementsRepository.save(advertisement);
 

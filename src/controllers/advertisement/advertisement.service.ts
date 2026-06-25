@@ -94,6 +94,15 @@ export class AdvertisementService {
     request.career_id = request.career_id == "null" ? null : request.career_id;
     request.promotion_id =
       request.promotion_id == "null" ? null : +request.promotion_id;
+
+    // Capture story_image_id BEFORE update so we can delete it from Firebase after
+    let currentStoryImageId: number | null = null;
+    if (request.remove_story === "true") {
+      const current = await this.advertisementRepository.getById(id);
+      currentStoryImageId =
+        current.story_image_id || current.story_image?.id || null;
+    }
+
     const advertisement = await this.advertisementRepository.update(
       id,
       request,
@@ -105,6 +114,7 @@ export class AdvertisementService {
     }
 
     if (storyFile) {
+      // New story upload takes priority: update or create
       if (advertisement.story_image_id) {
         await this.deleteFirebase(advertisement.story_image_id);
         await this.imageRepository.update(advertisement.story_image_id, storyFile);
@@ -112,6 +122,10 @@ export class AdvertisementService {
         const storyImage = await this.imageRepository.create(storyFile);
         await this.advertisementRepository.update(id, { story_image_id: storyImage.id } as any);
       }
+    } else if (request.remove_story === "true" && currentStoryImageId) {
+      // No new story file: delete existing story from Firebase + DB
+      await this.deleteFirebase(currentStoryImageId);
+      await this.imageRepository.delete(currentStoryImageId);
     }
 
     return await this.advertisementRepository.getById(advertisement.id);
