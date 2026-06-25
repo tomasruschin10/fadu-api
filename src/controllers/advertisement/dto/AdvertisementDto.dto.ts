@@ -1,15 +1,31 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { Expose } from "class-transformer";
+import { Expose, Type } from "class-transformer";
 import {
   IsDateString,
   IsNotEmpty,
   IsString,
   IsOptional,
+  IsNumber,
 } from "class-validator";
+
+class SimpleImage {
+  @ApiProperty()
+  id: number;
+
+  @ApiProperty()
+  url: string;
+
+  @ApiProperty()
+  name: string;
+}
 
 export class advertisementCreateDto {
   @ApiProperty()
   image: Express.Multer.File;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  story_image?: Express.Multer.File;
 
   @ApiProperty()
   @IsNotEmpty()
@@ -42,6 +58,15 @@ export class advertisementUpdateDto {
   @ApiProperty()
   image: Express.Multer.File;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  story_image?: Express.Multer.File;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  story_image_id?: number;
+
   @ApiProperty()
   url: string;
 
@@ -69,6 +94,10 @@ export class advertisementDto {
   @ApiProperty()
   @Expose()
   image_id: number;
+
+  @ApiPropertyOptional()
+  @Expose()
+  story_image_id: number;
 
   @ApiProperty()
   @Expose()
@@ -99,4 +128,9 @@ export class advertisementDto {
 
   @ApiProperty()
   updated_at: Date;
+
+  @ApiPropertyOptional()
+  @Expose()
+  @Type(() => SimpleImage)
+  story_image?: SimpleImage;
 }

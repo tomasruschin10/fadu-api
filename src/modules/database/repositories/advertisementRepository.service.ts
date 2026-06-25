@@ -30,7 +30,8 @@ export class AdvertisementRepository {
       .createQueryBuilder("a")
       .innerJoinAndSelect("a.image", "ai")
       .innerJoinAndSelect("a.partner", "ap")
-      .leftJoinAndSelect("a.career", "ac");
+      .leftJoinAndSelect("a.career", "ac")
+      .leftJoinAndSelect("a.story_image", "asi");
 
     if (active === "active") {
       queryBuilder.andWhere(
@@ -94,6 +95,7 @@ export class AdvertisementRepository {
       .innerJoinAndSelect("a.image", "ai")
       .innerJoinAndSelect("a.partner", "ap")
       .leftJoinAndSelect("a.career", "ac")
+      .leftJoinAndSelect("a.story_image", "asi")
       .where("a.key = :key", { key })
       .orderBy("a.order", "ASC");
 
@@ -152,6 +154,7 @@ export class AdvertisementRepository {
       .innerJoinAndSelect("a.partner", "ap")
       .leftJoinAndSelect("a.career", "ac")
       .leftJoinAndSelect("a.promotion", "apr")
+      .leftJoinAndSelect("a.story_image", "asi")
       .where("a.id = :id", { id })
       .getOne();
 

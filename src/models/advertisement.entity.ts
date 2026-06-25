@@ -28,6 +28,9 @@ export class Advertisement {
   @Column()
   image_id: number;
 
+  @Column({ nullable: true })
+  story_image_id: number;
+
   @Column()
   url: string;
 
@@ -59,6 +62,10 @@ export class Advertisement {
       referencedColumnName: 'id'
   })
   image: Image;
+
+  @ManyToOne(() => Image, image => image.id, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'story_image_id', referencedColumnName: 'id' })
+  story_image: Image;
 
   @ManyToOne(() => Career, career => career.id, {onDelete: 'CASCADE', onUpdate: 'CASCADE'})
   @JoinColumn({

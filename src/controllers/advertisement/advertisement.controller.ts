@@ -14,7 +14,7 @@ import {
   ParseIntPipe,
   Delete,
   UseInterceptors,
-  UploadedFile,
+  UploadedFiles,
   BadRequestException,
   Query,
   Headers,
@@ -31,7 +31,7 @@ import {
   advertisementUpdateDto,
 } from "./dto/AdvertisementDto.dto";
 import { FirestorageService } from "../firestorage/firestorage.service";
-import { FileInterceptor } from "@nestjs/platform-express";
+import { FileFieldsInterceptor } from "@nestjs/platform-express";
 import * as jwt from "jsonwebtoken";
 
 @ApiTags("Advertisement")
@@ -51,19 +51,24 @@ export class AdvertisementController {
     description: "Correct Registration",
     type: advertisementDto,
   })
-  @UseInterceptors(FileInterceptor("image"))
+  @UseInterceptors(FileFieldsInterceptor([
+    { name: 'image', maxCount: 1 },
+    { name: 'story_image', maxCount: 1 },
+  ]))
   async create(
     @Body() body: advertisementCreateDto,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFiles() files: { image?: Express.Multer.File[], story_image?: Express.Multer.File[] },
   ) {
     const createBody: any = body;
-    const fileUploaded = await this.uploadFile(file);
+    const imageUploaded = await this.uploadFileRequired(files?.image?.[0]);
+    const storyImageUploaded = await this.uploadFileOptional(files?.story_image?.[0]);
 
     const faculty_id = body["faculty_id"] ? +body["faculty_id"] : null;
 
     return await this.advertisementService.create(
       createBody,
-      fileUploaded,
+      imageUploaded,
+      storyImageUploaded,
       faculty_id,
     );
   }
@@ -119,15 +124,19 @@ export class AdvertisementController {
     description: "Updated Registration",
     type: advertisementDto,
   })
-  @UseInterceptors(FileInterceptor("image"))
+  @UseInterceptors(FileFieldsInterceptor([
+    { name: 'image', maxCount: 1 },
+    { name: 'story_image', maxCount: 1 },
+  ]))
   async update(
     @Param("id", ParseIntPipe) id: number,
     @Body() req: advertisementUpdateDto,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFiles() files: { image?: Express.Multer.File[], story_image?: Express.Multer.File[] },
   ) {
     const updateBody: advertisementBody = req;
-    let fileUploaded = file ? await this.uploadFile(file) : null;
-    return await this.advertisementService.update(id, updateBody, fileUploaded);
+    const imageUploaded = await this.uploadFileOptional(files?.image?.[0]);
+    const storyImageUploaded = await this.uploadFileOptional(files?.story_image?.[0]);
+    return await this.advertisementService.update(id, updateBody, imageUploaded, storyImageUploaded);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -144,16 +153,15 @@ export class AdvertisementController {
     return await this.advertisementService.delete(id);
   }
 
-  async uploadFile(file) {
-    if (file) {
-      let tm = Date.now();
-      return await this.firestorageService.uploadFile(
-        "advertisements",
-        file,
-        tm,
-      );
-    } else {
+  async uploadFileRequired(file?: Express.Multer.File) {
+    if (!file) {
       throw new BadRequestException(["Image file is required"]);
     }
+    return await this.firestorageService.uploadFile("advertisements", file, Date.now());
+  }
+
+  async uploadFileOptional(file?: Express.Multer.File) {
+    if (!file) return undefined;
+    return await this.firestorageService.uploadFile("advertisements", file, Date.now());
   }
 }

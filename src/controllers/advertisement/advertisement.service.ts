@@ -19,8 +19,9 @@ export class AdvertisementService {
     private careerRepository: CareerRepository,
   ) {}
 
-  async create(request: any, file, faculty_id: number | null) {
+  async create(request: any, file, storyFile: any, faculty_id: number | null) {
     const image = await this.imageRepository.create(file);
+    const storyImage = storyFile ? await this.imageRepository.create(storyFile) : null;
 
     const data: any = {
       url: request.url,
@@ -36,6 +37,7 @@ export class AdvertisementService {
       date_start: request.date_start,
       date_end: request.date_end,
       image_id: image.id,
+      story_image_id: storyImage ? storyImage.id : null,
       order: request.order ? +request.order : 0,
       promotion_id:
         request.promotion_id !== undefined &&
@@ -88,7 +90,7 @@ export class AdvertisementService {
     return advertisement;
   }
 
-  async update(id: number, request: any, file) {
+  async update(id: number, request: any, file?, storyFile?) {
     request.career_id = request.career_id == "null" ? null : request.career_id;
     request.promotion_id =
       request.promotion_id == "null" ? null : +request.promotion_id;
@@ -102,12 +104,23 @@ export class AdvertisementService {
       await this.imageRepository.update(advertisement.image_id, file);
     }
 
+    if (storyFile) {
+      if (advertisement.story_image_id) {
+        await this.deleteFirebase(advertisement.story_image_id);
+        await this.imageRepository.update(advertisement.story_image_id, storyFile);
+      } else {
+        const storyImage = await this.imageRepository.create(storyFile);
+        await this.advertisementRepository.update(id, { story_image_id: storyImage.id } as any);
+      }
+    }
+
     return await this.advertisementRepository.getById(advertisement.id);
   }
 
   async delete(id: number) {
     const advertisement = await this.advertisementRepository.getById(id);
     const imageId = advertisement.image_id || advertisement.image?.id;
+    const storyImageId = advertisement.story_image_id || advertisement.story_image?.id;
 
     await this.userInteractionRepository.deleteByAdvertisementId(
       advertisement.id,
@@ -117,6 +130,11 @@ export class AdvertisementService {
     if (imageId) {
       await this.deleteFirebase(imageId);
       await this.imageRepository.delete(imageId);
+    }
+
+    if (storyImageId) {
+      await this.deleteFirebase(storyImageId);
+      await this.imageRepository.delete(storyImageId);
     }
 
     return { statusCode: 200, message: "removed" };
