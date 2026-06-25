@@ -39,6 +39,9 @@ export class Promotion {
     @Column({ nullable: true })
     image_id: number;
 
+    @Column({ nullable: true })
+    story_image_id: number;
+
     @Column({ default: 0 })
     order: number;
 
@@ -64,6 +67,13 @@ export class Promotion {
         referencedColumnName: 'id'
     })
     image: Image;
+
+    @ManyToOne(() => Image, image => image.id, { onDelete: 'SET NULL' })
+    @JoinColumn({
+        name: 'story_image_id',
+        referencedColumnName: 'id'
+    })
+    story_image: Image;
 
     @OneToMany(() => PromotionInteraction, interaction => interaction.promotion)
     interactions: PromotionInteraction[];

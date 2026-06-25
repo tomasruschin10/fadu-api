@@ -26,11 +26,17 @@ export class PromotionService {
   async create(
     promotionData: Partial<Promotion>,
     image?: { url: string; name: string },
+    storyImage?: { url: string; name: string },
   ): Promise<ResponsePromotionDto> {
     if (image) {
       promotionData.image_id = (await this.imageRepository.create(image)).id;
     } else {
       promotionData.image_id = null;
+    }
+    if (storyImage) {
+      promotionData.story_image_id = (await this.imageRepository.create(storyImage)).id;
+    } else {
+      promotionData.story_image_id = null;
     }
     if (typeof promotionData.is_featured !== "boolean") {
       promotionData.is_featured = promotionData.is_featured === "1";
@@ -56,8 +62,11 @@ export class PromotionService {
     id: number,
     promotionData: Partial<Promotion>,
     image?: { url: string; name: string },
+    storyImage?: { url: string; name: string },
   ): Promise<ResponsePromotionDto> {
     const promotion = await this.promotionRepository.findById(id);
+
+    // image: misma lógica original — reemplaza si viene, no toca si no viene
     if (image) {
       if (promotion.image_id) {
         await this.imageRepository.update(promotion.image_id, image);
@@ -69,6 +78,20 @@ export class PromotionService {
     } else {
       promotionData.image_id = promotion.image_id ?? null;
     }
+
+    // story_image: misma lógica — reemplaza si viene, no toca si no viene
+    if (storyImage) {
+      if (promotion.story_image_id) {
+        await this.imageRepository.update(promotion.story_image_id, storyImage);
+        promotionData.story_image_id = promotion.story_image_id;
+      } else {
+        const newStoryImage = await this.imageRepository.create(storyImage);
+        promotionData.story_image_id = newStoryImage.id;
+      }
+    } else {
+      promotionData.story_image_id = promotion.story_image_id ?? null;
+    }
+
     if (typeof promotionData.is_featured !== "boolean") {
       promotionData.is_featured = promotionData.is_featured === "1";
     }
@@ -88,6 +111,7 @@ export class PromotionService {
     }
 
     const imageId = promotion.image_id || promotion.image?.id;
+    const storyImageId = promotion.story_image_id || promotion.story_image?.id;
 
     await this.userInteractionRepository.deleteByPromotionId(promotion.id);
     await this.promotionRepository.delete(promotion.id);
@@ -95,6 +119,12 @@ export class PromotionService {
     if (imageId) {
       await this.deleteFirebase(imageId);
       await this.imageRepository.delete(imageId);
+    }
+
+    // solo borra story_image si existe (promos viejas tienen null)
+    if (storyImageId) {
+      await this.deleteFirebase(storyImageId);
+      await this.imageRepository.delete(storyImageId);
     }
 
     return;

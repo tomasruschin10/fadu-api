@@ -12,7 +12,7 @@ import {
   HttpException,
   UseInterceptors,
   BadRequestException,
-  UploadedFile,
+  UploadedFiles,
   Req,
 } from "@nestjs/common";
 import {
@@ -29,7 +29,7 @@ import {
   UpdatePromotionDto,
 } from "./dto/promotion.dto";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
-import { FileInterceptor } from "@nestjs/platform-express";
+import { FileFieldsInterceptor } from "@nestjs/platform-express";
 import { FirestorageService } from "../firestorage/firestorage.service";
 
 @ApiTags("Promotions")
@@ -48,16 +48,26 @@ export class PromotionController {
     description: "The promotion has been successfully created.",
     type: Promotion,
   })
-  @UseInterceptors(FileInterceptor("image"))
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: "image", maxCount: 1 },
+      { name: "story_image", maxCount: 1 },
+    ]),
+  )
   async create(
     @Body() createPromotionDto: CreatePromotionDto,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFiles()
+    files: {
+      image?: Express.Multer.File[];
+      story_image?: Express.Multer.File[];
+    },
     @Req() req,
   ): Promise<ResponsePromotionDto> {
-    const fileUploaded = await this.uploadFile(file);
+    const fileUploaded = await this.uploadFileRequired(files?.image?.[0]);
+    const storyFileUploaded = await this.uploadFileOptional(files?.story_image?.[0]);
     const faculty_id = req["facultyId"];
     createPromotionDto.faculty_id = faculty_id || null;
-    return this.promotionService.create(createPromotionDto, fileUploaded);
+    return this.promotionService.create(createPromotionDto, fileUploaded, storyFileUploaded);
   }
 
   @Get("all")
@@ -119,14 +129,24 @@ export class PromotionController {
     description: "The promotion has been successfully updated.",
     type: Promotion,
   })
-  @UseInterceptors(FileInterceptor("image"))
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: "image", maxCount: 1 },
+      { name: "story_image", maxCount: 1 },
+    ]),
+  )
   async update(
     @Param("id") id: string,
     @Body() updatePromotionDto: UpdatePromotionDto,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFiles()
+    files: {
+      image?: Express.Multer.File[];
+      story_image?: Express.Multer.File[];
+    },
   ): Promise<ResponsePromotionDto> {
-    const fileUploaded = await this.uploadFile(file);
-    return this.promotionService.update(+id, updatePromotionDto, fileUploaded);
+    const fileUploaded = await this.uploadFileOptional(files?.image?.[0]);
+    const storyFileUploaded = await this.uploadFileOptional(files?.story_image?.[0]);
+    return this.promotionService.update(+id, updatePromotionDto, fileUploaded, storyFileUploaded);
   }
 
   @Delete(":id")
@@ -167,12 +187,23 @@ export class PromotionController {
     return this.promotionService.getPromotionInteractions(+id);
   }
 
-  async uploadFile(file) {
-    if (file) {
-      let tm = Date.now();
-      return await this.firestorageService.uploadFile("promotions", file, tm);
-    } else {
+  // image requerida (POST /create)
+  private async uploadFileRequired(
+    file: Express.Multer.File | undefined,
+  ): Promise<{ url: string; name: string }> {
+    if (!file) {
       throw new BadRequestException(["Image file is required"]);
     }
+    const tm = Date.now();
+    return this.firestorageService.uploadFile("promotions", file, tm);
+  }
+
+  // imagen opcional (story_image en POST, ambas en PUT)
+  private async uploadFileOptional(
+    file: Express.Multer.File | undefined,
+  ): Promise<{ url: string; name: string } | undefined> {
+    if (!file) return undefined;
+    const tm = Date.now();
+    return this.firestorageService.uploadFile("promotions", file, tm);
   }
 }

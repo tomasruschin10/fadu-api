@@ -64,6 +64,12 @@ export class CreatePromotionDto {
     @IsNumber()
     image_id?: number;
 
+    @ApiProperty({ description: 'The ID of the story banner image (1080x1920)', required: false })
+    @IsOptional()
+    @Expose()
+    @IsNumber()
+    story_image_id?: number;
+
     @ApiProperty({ description: 'The order of the promotion', default: 0 })
     @IsOptional()
     @Expose()
@@ -162,6 +168,13 @@ export class UpdatePromotionDto {
     @IsNumber()
     image_id?: number;
 
+    @ApiProperty({ description: 'The ID of the story banner image (1080x1920)', required: false })
+    @IsOptional()
+    @Expose()
+    @Type(() => Number)
+    @IsNumber()
+    story_image_id?: number;
+
     @ApiProperty({ description: 'The order of the promotion', required: false })
     @IsOptional()
     @Expose()
@@ -233,6 +246,10 @@ export class ResponsePromotionDto {
     @Expose()
     image_id: number;
 
+    @ApiProperty({ description: 'The ID of the story banner image (1080x1920)', required: false })
+    @Expose()
+    story_image_id: number;
+
     @ApiProperty({ description: 'The order of the promotion' })
     @Expose()
     order: number;
@@ -249,6 +266,11 @@ export class ResponsePromotionDto {
     @Expose()
     @Type(() => ImageResponseDto)
     image?: SimpleImage;
+
+    @ApiProperty({ description: 'The story banner image (1080x1920)', required: false })
+    @Expose()
+    @Type(() => ImageResponseDto)
+    story_image?: SimpleImage;
 
     @ApiProperty({ description: 'The date when the promotion was created' })
     @Expose()

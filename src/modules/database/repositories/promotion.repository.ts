@@ -16,22 +16,22 @@ export class PromotionRepository {
 
     async findAll(faculty_id: number | null): Promise<Promotion[]> {
         const queryOptions: any = {
-            relations: ['image']
+            relations: ['image', 'story_image']
         };
-        
+
         if (faculty_id !== null && faculty_id !== undefined) {
             queryOptions.where = {
                 faculty_id: faculty_id
             };
         }
-        
+
         return await this.promotionRepository.find(queryOptions);
     }
 
     async findById(id: number): Promise<Promotion> {
-        return await this.promotionRepository.findOne({ 
+        return await this.promotionRepository.findOne({
             where: { id },
-            relations: ['image']
+            relations: ['image', 'story_image']
         });
     }
 
@@ -45,19 +45,20 @@ export class PromotionRepository {
     }
 
     async findFeatured(): Promise<Promotion[]> {
-        return await this.promotionRepository.find({ 
+        return await this.promotionRepository.find({
             where: { is_featured: true },
-            relations: ['image']
+            relations: ['image', 'story_image']
         });
     }
 
     async findActive(faculty_id: number | null): Promise<Promotion[]> {
         const currentDate = new Date();
-        
+
         const query = this.promotionRepository.createQueryBuilder('promotion')
             .where('promotion.start_date <= :currentDate', { currentDate })
             .andWhere('promotion.end_date >= :currentDate', { currentDate })
-            .leftJoinAndSelect('promotion.image', 'image');
+            .leftJoinAndSelect('promotion.image', 'image')
+            .leftJoinAndSelect('promotion.story_image', 'story_image');
 
         if (faculty_id) {
             query.andWhere('promotion.faculty_id = :faculty_id', { faculty_id });
