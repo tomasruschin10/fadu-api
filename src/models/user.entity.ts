@@ -55,6 +55,18 @@ export class User {
   web: string;
 
   @Column({ nullable: true })
+  linkedin: string;
+
+  @Column({ nullable: true })
+  behance: string;
+
+  @Column({ type: 'date', nullable: true })
+  birthdate: string | null;
+
+  @Column({ default: false })
+  is_visible: boolean;
+
+  @Column({ nullable: true })
   uid: string;
 
   @Column({ default: 1, type: "boolean" })

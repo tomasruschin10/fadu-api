@@ -1,4 +1,4 @@
-import {forwardRef, HttpStatus, Inject, Injectable} from '@nestjs/common';
+import {forwardRef, BadRequestException, HttpStatus, Inject, Injectable} from '@nestjs/common';
 import {User} from 'src/models/user.entity';
 import { WinstonLogger } from '@payk/nestjs-winston';
 import { ReferralHistoryRepository } from 'src/modules/database/repositories/referralHistoryRepository.service';
@@ -122,6 +122,64 @@ export class UserService {
 
   getUserPoints(id: number): Promise<number> {
     return this.userRepository.getOpinionPoints(id);
+  }
+
+  private readonly URL_RE = /^https?:\/\/.{3,}/;
+
+  private validateUrl(field: string, value: string | undefined): string | null | undefined {
+    if (value === undefined) return undefined;        // not in payload → skip
+    if (value === '' || value === null) return null;  // explicit clear
+    if (!this.URL_RE.test(value))
+      throw new BadRequestException(`El campo ${field} debe ser una URL válida (https://...)`);
+    return value.slice(0, 255);
+  }
+
+  async updateProfile(
+    userId: number,
+    payload: {
+      birthdate?: string;
+      instagram?: string;
+      web?: string;
+      linkedin?: string;
+      behance?: string;
+      is_visible?: boolean;
+    },
+  ): Promise<any> {
+    // ── Age gate ─────────────────────────────────────────────────────────────
+    if (payload.is_visible === true) {
+      let bdate = payload.birthdate;
+      if (!bdate) {
+        const stored = await this.userRepository.findById(userId);
+        bdate = (stored as any)?.birthdate ?? undefined;
+      }
+      if (!bdate) {
+        throw new BadRequestException(
+          'Debés ingresar tu fecha de nacimiento para activar la visibilidad.',
+        );
+      }
+      const birth = new Date(bdate);
+      const cutoff = new Date();
+      cutoff.setFullYear(cutoff.getFullYear() - 18);
+      if (birth > cutoff) {
+        throw new BadRequestException(
+          'Debés tener al menos 18 años para activar la visibilidad.',
+        );
+      }
+    }
+
+    // ── Build patch ───────────────────────────────────────────────────────────
+    const patch: Record<string, any> = {};
+    if (payload.birthdate !== undefined) patch.birthdate = payload.birthdate || null;
+    if (payload.is_visible !== undefined) patch.is_visible = payload.is_visible;
+
+    const urlFields = ['instagram', 'web', 'linkedin', 'behance'] as const;
+    for (const f of urlFields) {
+      const validated = this.validateUrl(f, payload[f]);
+      if (validated !== undefined) patch[f] = validated;
+    }
+
+    const updated = await this.userRepository.updateProfile(userId, patch as any);
+    return User.sanitize(updated);
   }
 
 }

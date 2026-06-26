@@ -132,6 +132,22 @@ export class UserController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Put('profile')
+    async updateProfile(
+      @Req() req,
+      @Body() body: {
+        birthdate?: string;
+        instagram?: string;
+        web?: string;
+        linkedin?: string;
+        behance?: string;
+        is_visible?: boolean;
+      },
+    ) {
+      return this.userService.updateProfile(req.user.userId, body);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Delete(':id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse({status: 500, description: 'Server Error'})
