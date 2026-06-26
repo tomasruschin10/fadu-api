@@ -307,4 +307,29 @@ export class OpinionRepository {
 
     }
 
+    async getRecentBySubjectIds(
+        subjectIds: number[],
+        limitPerSubject = 2,
+    ): Promise<{ subject_id: number; professor: string; snippet: string }[]> {
+        if (subjectIds.length === 0) return [];
+
+        const rows: any[] = await this.opinionRepository.manager.query(`
+            SELECT subject_id, professor, SUBSTR(description, 1, 200) AS snippet
+            FROM opinions
+            WHERE subject_id IN (${subjectIds.join(',')})
+              AND description IS NOT NULL AND description != ''
+            ORDER BY subject_id, id DESC
+        `);
+
+        // Group in JS and cap at limitPerSubject per subject
+        const map = new Map<number, typeof rows>();
+        for (const row of rows) {
+            const key = Number(row.subject_id);
+            if (!map.has(key)) map.set(key, []);
+            const arr = map.get(key)!;
+            if (arr.length < limitPerSubject) arr.push(row);
+        }
+        return Array.from(map.values()).flat();
+    }
+
 }

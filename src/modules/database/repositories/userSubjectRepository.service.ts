@@ -103,4 +103,21 @@ export class UserSubjectRepository {
     return result;
   }
 
+  async getInProgress(userId: number): Promise<{ subjectId: number; name: string; chairs: string[] }[]> {
+    const rows = await this.userSubjectsRepository
+      .createQueryBuilder('us')
+      .innerJoin('us.subject', 's')
+      .select(['us.subject_id as subjectId', 's.name as name', 's.chairs as chairs'])
+      .where('us.user_id = :userId AND us.status = :status', { userId, status: 'in_progress' })
+      .getRawMany();
+
+    return rows.map((r: any) => ({
+      subjectId: Number(r.subjectId),
+      name: String(r.name ?? ''),
+      chairs: r.chairs
+        ? String(r.chairs).split(',').map((c: string) => c.trim()).filter(Boolean)
+        : [],
+    }));
+  }
+
 }

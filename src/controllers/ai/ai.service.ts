@@ -6,6 +6,8 @@ import {
 } from "@nestjs/common";
 import * as config from "config";
 import { AiUsageRepository } from "../../modules/database/repositories/aiUsageRepository.service";
+import { UserSubjectRepository } from "../../modules/database/repositories/userSubjectRepository.service";
+import { OpinionRepository } from "../../modules/database/repositories/opinionRepository.service";
 import { AI_KNOWLEDGE_BASE } from "./ai-knowledge";
 
 const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
@@ -77,24 +79,84 @@ function buildUserContextBlock(ctx?: UserContext): string {
   return `\n\nDATOS DEL ALUMNO QUE TE ESTÁ ESCRIBIENDO:\n${lines.join("\n")}\nUsá estos datos para personalizar la respuesta cuando aplique.`;
 }
 
-function buildSystemPrompt(userContext?: UserContext): string {
-  return `${SYSTEM_BASE}\n\nKNOWLEDGE BASE:\n${AI_KNOWLEDGE_BASE}${buildUserContextBlock(userContext)}`;
+function buildSystemPrompt(userContext?: UserContext, subjectsBlock?: string): string {
+  const base = `${SYSTEM_BASE}\n\nKNOWLEDGE BASE:\n${AI_KNOWLEDGE_BASE}${buildUserContextBlock(userContext)}`;
+  return subjectsBlock ? `${base}\n\n${subjectsBlock}` : base;
 }
+
+export type ContextMeta = { subjects_count: number; has_opinions: boolean };
 
 @Injectable()
 export class AiService {
-  constructor(private readonly aiUsageRepository: AiUsageRepository) {}
+  constructor(
+    private readonly aiUsageRepository: AiUsageRepository,
+    private readonly userSubjectRepository: UserSubjectRepository,
+    private readonly opinionRepository: OpinionRepository,
+  ) {}
 
   async getRemaining(userId: number): Promise<number> {
     const used = await this.aiUsageRepository.getCount(userId);
     return Math.max(0, FREE_QUESTIONS_LIMIT - used);
   }
 
+  private async buildStudentSubjectsBlock(
+    userId: number,
+  ): Promise<{ block: string; meta: ContextMeta }> {
+    const subjects = await this.userSubjectRepository.getInProgress(userId);
+    if (subjects.length === 0) {
+      return { block: "", meta: { subjects_count: 0, has_opinions: false } };
+    }
+
+    const subjectIds = subjects.map((s) => s.subjectId);
+    const opinions = await this.opinionRepository.getRecentBySubjectIds(subjectIds, 2);
+
+    const opinionsBySubject = new Map<number, typeof opinions>();
+    for (const op of opinions) {
+      const key = Number(op.subject_id);
+      if (!opinionsBySubject.has(key)) opinionsBySubject.set(key, []);
+      opinionsBySubject.get(key)!.push(op);
+    }
+
+    const lines: string[] = ["MATERIAS QUE ESTE ALUMNO ESTÁ CURSANDO AHORA:\n"];
+    for (const sub of subjects) {
+      const chairs = sub.chairs.filter(
+        (c) =>
+          c.toLowerCase() !== "no especificado" &&
+          c.toLowerCase() !== "cátedra única" &&
+          !c.toLowerCase().includes("no estoy segur"),
+      );
+      lines.push(`• ${sub.name}`);
+      if (chairs.length > 0) lines.push(`  Cátedras: ${chairs.join(", ")}`);
+      const ops = opinionsBySubject.get(sub.subjectId) ?? [];
+      if (ops.length > 0) {
+        lines.push("  Opiniones recientes:");
+        for (const op of ops) {
+          const prof =
+            op.professor && op.professor.toLowerCase() !== "no especificado"
+              ? `[${op.professor}] `
+              : "";
+          lines.push(
+            `  - ${prof}"${op.snippet.replace(/\n/g, " ").slice(0, 180)}"`,
+          );
+        }
+      }
+      lines.push("");
+    }
+    lines.push(
+      "Usá esta info cuando el alumno pregunte por sus materias, cátedras o experiencias de cursada.",
+    );
+
+    return {
+      block: lines.join("\n"),
+      meta: { subjects_count: subjects.length, has_opinions: opinions.length > 0 },
+    };
+  }
+
   async chat(
     userId: number,
     message: string,
     userContext?: UserContext,
-  ): Promise<{ text: string; remaining: number }> {
+  ): Promise<{ text: string; remaining: number; contextMeta: ContextMeta }> {
     const used = await this.aiUsageRepository.getCount(userId);
     if (used >= FREE_QUESTIONS_LIMIT) {
       throw new HttpException(
@@ -103,11 +165,13 @@ export class AiService {
       );
     }
 
-    const systemPrompt = buildSystemPrompt(userContext);
+    const { block: subjectsBlock, meta: contextMeta } =
+      await this.buildStudentSubjectsBlock(userId);
+    const systemPrompt = buildSystemPrompt(userContext, subjectsBlock);
     const text = await this.callOpenAI(message, systemPrompt);
 
     const newCount = await this.aiUsageRepository.increment(userId);
-    return { text, remaining: Math.max(0, FREE_QUESTIONS_LIMIT - newCount) };
+    return { text, remaining: Math.max(0, FREE_QUESTIONS_LIMIT - newCount), contextMeta };
   }
 
   async summarize(
