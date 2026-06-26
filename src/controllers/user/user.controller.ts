@@ -132,6 +132,15 @@ export class UserController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Get('companions/:subjectId')
+    async getCompanions(
+      @Req() req,
+      @Param('subjectId', ParseIntPipe) subjectId: number,
+    ) {
+      return this.userService.getCompanions(req.user.userId, subjectId);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Put('profile')
     async updateProfile(
       @Req() req,

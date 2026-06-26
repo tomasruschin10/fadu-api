@@ -1,8 +1,10 @@
-import {forwardRef, BadRequestException, HttpStatus, Inject, Injectable} from '@nestjs/common';
+import {forwardRef, BadRequestException, ForbiddenException, HttpStatus, Inject, Injectable} from '@nestjs/common';
 import {User} from 'src/models/user.entity';
 import { WinstonLogger } from '@payk/nestjs-winston';
 import { ReferralHistoryRepository } from 'src/modules/database/repositories/referralHistoryRepository.service';
 import { UserRepository } from 'src/modules/database/repositories/userRepository.service';
+import { UserSubjectRepository } from 'src/modules/database/repositories/userSubjectRepository.service';
+import { FirestorageService } from '../firestorage/firestorage.service';
 import { SharedService } from 'src/modules/shared/shared.service';
 import { userDto } from 'src/controllers/user/dto/UserDto.dto';
 import { plainToClass } from 'class-transformer';
@@ -19,6 +21,7 @@ export class UserService {
       private readonly referralHistoryRepository: ReferralHistoryRepository,
       private sharedService: SharedService,
       private readonly userActionService: UserActionService,
+      private readonly userSubjectRepository: UserSubjectRepository,
     ) {}
 
     async getAll(id: number, page: string, per_page: string, search: string, faculty_id: number | null, startDate?: string, endDate?: string):Promise<PaginationResponseDto<User[]>>{
@@ -180,6 +183,41 @@ export class UserService {
 
     const updated = await this.userRepository.updateProfile(userId, patch as any);
     return User.sanitize(updated);
+  }
+
+  async getCompanions(callerId: number, subjectId: number): Promise<{
+    subject_year: number | null;
+    companions: {
+      name: string;
+      lastname_initial: string | null;
+      image: string | null;
+      instagram: string | null;
+      web: string | null;
+      linkedin: string | null;
+      behance: string | null;
+    }[];
+  }> {
+    const enrolled = await this.userSubjectRepository.isEnrolledInProgress(callerId, subjectId);
+    if (!enrolled) {
+      throw new ForbiddenException('No cursás esta materia.');
+    }
+
+    const rows = await this.userSubjectRepository.getCompanions(subjectId, callerId);
+    const subject_year = rows.length > 0 ? (rows[0].subject_year ?? null) : null;
+
+    const companions = await Promise.all(
+      rows.map(async (r: any) => ({
+        name: r.name ?? null,
+        lastname_initial: r.lastname_initial ?? null,
+        image: r.image_name ? await FirestorageService.getFileUrl(r.image_name) : null,
+        instagram: r.instagram ?? null,
+        web: r.web ?? null,
+        linkedin: r.linkedin ?? null,
+        behance: r.behance ?? null,
+      })),
+    );
+
+    return { subject_year, companions };
   }
 
 }

@@ -103,6 +103,39 @@ export class UserSubjectRepository {
     return result;
   }
 
+  async isEnrolledInProgress(userId: number, subjectId: number): Promise<boolean> {
+    const row = await this.userSubjectsRepository.findOne({
+      where: { user_id: userId, subject_id: subjectId, status: 'in_progress' } as any,
+    });
+    return !!row;
+  }
+
+  async getCompanions(subjectId: number, requestingUserId: number): Promise<any[]> {
+    return this.userSubjectsRepository.manager.query(`
+      SELECT
+        u.name,
+        LEFT(u.lastname, 1)   AS lastname_initial,
+        u.instagram,
+        u.web,
+        u.linkedin,
+        u.behance,
+        i.name                AS image_name,
+        sc.year               AS subject_year
+      FROM user_subjects us
+      JOIN users              u   ON u.id   = us.user_id
+      JOIN subjects           sub ON sub.id = us.subject_id
+      JOIN subject_categories sc  ON sc.id  = sub.subject_category_id
+      LEFT JOIN images        i   ON i.id   = u.image_id
+      WHERE
+        us.subject_id = ?
+        AND us.status = 'in_progress'
+        AND us.user_id != ?
+        AND u.is_visible = 1
+        AND u.birthdate IS NOT NULL
+        AND TIMESTAMPDIFF(YEAR, u.birthdate, CURDATE()) >= 18
+    `, [subjectId, requestingUserId]);
+  }
+
   async getInProgress(userId: number): Promise<{ subjectId: number; name: string; chairs: string[] }[]> {
     const rows = await this.userSubjectsRepository
       .createQueryBuilder('us')
