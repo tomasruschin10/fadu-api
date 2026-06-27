@@ -122,6 +122,12 @@ export class UserController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Get('companions-summary')
+    async getCompanionsSummary(@Req() req) {
+      return this.userService.getCompanionsSummary(req.user.userId);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Get(':id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse({status: 500, description: 'Server Error'})

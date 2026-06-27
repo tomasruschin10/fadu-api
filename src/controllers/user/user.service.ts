@@ -185,6 +185,16 @@ export class UserService {
     return User.sanitize(updated);
   }
 
+  async getCompanionsSummary(callerId: number): Promise<{
+    total_count: number;
+    subjects: { subject_id: number; name: string; count: number }[];
+  }> {
+    const rows = await this.userSubjectRepository.getCompanionsSummary(callerId);
+    const total_count = rows.length > 0 ? rows[0].total_count : 0;
+    const subjects = rows.map(({ subject_id, name, count }) => ({ subject_id, name, count }));
+    return { total_count, subjects };
+  }
+
   async getCompanions(callerId: number, subjectId: number): Promise<{
     subject_year: number | null;
     companions: {

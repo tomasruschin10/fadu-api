@@ -136,6 +136,57 @@ export class UserSubjectRepository {
     `, [subjectId, requestingUserId]);
   }
 
+  async getCompanionsSummary(
+    callerId: number,
+  ): Promise<{ subject_id: number; name: string; count: number; total_count: number }[]> {
+    // Query 1: per-subject companion counts (LEFT JOIN so count=0 rows are included)
+    const rows: any[] = await this.userSubjectsRepository.manager.query(`
+      SELECT
+        s.id                     AS subject_id,
+        s.name                   AS name,
+        COUNT(other.user_id)     AS count
+      FROM user_subjects     caller
+      JOIN subjects          s      ON s.id             = caller.subject_id
+      LEFT JOIN user_subjects other ON other.subject_id = caller.subject_id
+                                    AND other.status    = 'in_progress'
+                                    AND other.user_id  != ?
+      LEFT JOIN users        u      ON u.id             = other.user_id
+                                    AND u.is_visible    = 1
+                                    AND u.birthdate    IS NOT NULL
+                                    AND TIMESTAMPDIFF(YEAR, u.birthdate, CURDATE()) >= 18
+      WHERE
+        caller.user_id = ?
+        AND caller.status = 'in_progress'
+      GROUP BY s.id, s.name
+      ORDER BY count DESC
+    `, [callerId, callerId]);
+
+    // Query 2: distinct companions across ALL in-progress subjects of the caller
+    const totalRows: any[] = await this.userSubjectsRepository.manager.query(`
+      SELECT COUNT(DISTINCT other.user_id) AS total_count
+      FROM user_subjects  caller
+      JOIN user_subjects  other ON other.subject_id = caller.subject_id
+      JOIN users          u     ON u.id             = other.user_id
+      WHERE
+        caller.user_id  = ?
+        AND caller.status   = 'in_progress'
+        AND other.status    = 'in_progress'
+        AND other.user_id  != ?
+        AND u.is_visible    = 1
+        AND u.birthdate    IS NOT NULL
+        AND TIMESTAMPDIFF(YEAR, u.birthdate, CURDATE()) >= 18
+    `, [callerId, callerId]);
+
+    const total_count = Number(totalRows[0]?.total_count ?? 0);
+
+    return rows.map((r: any) => ({
+      subject_id: Number(r.subject_id),
+      name: String(r.name ?? ''),
+      count: Number(r.count),
+      total_count,
+    }));
+  }
+
   async getInProgress(userId: number): Promise<{ subjectId: number; name: string; chairs: string[] }[]> {
     const rows = await this.userSubjectsRepository
       .createQueryBuilder('us')
