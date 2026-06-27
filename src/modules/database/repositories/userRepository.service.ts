@@ -741,7 +741,10 @@ export class UserRepository {
 
   async updateProfile(userId: number, data: Partial<User>): Promise<User> {
     await this.usersRepository.update(userId, data as any);
-    return this.usersRepository.findOne({ where: { id: userId } });
+    return this.usersRepository.findOne({
+      where: { id: userId },
+      relations: ["userRole", "userRole.role", "image", "career"],
+    });
   }
 
   getRepository(): Repository<User> {
