@@ -105,6 +105,20 @@ export class PromotionController {
     return this.promotionService.getActivePromotions(faculty_id || null);
   }
 
+  @Get(":id/coupon")
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "Get coupon code for a promotion (authenticated users only)" })
+  @ApiResponse({ status: 200, description: "Returns { coupon_code }." })
+  @ApiResponse({ status: 401, description: "Unauthorized." })
+  @ApiResponse({ status: 404, description: "Promotion not found." })
+  async getCoupon(
+    @Param("id") id: string,
+  ): Promise<{ coupon_code: string | null }> {
+    const promotion = await this.promotionService.getById(+id);
+    return { coupon_code: promotion.coupon_code ?? null };
+  }
+
   @Get(":id")
   @ApiOperation({ summary: "Get a promotion by id" })
   @ApiResponse({
