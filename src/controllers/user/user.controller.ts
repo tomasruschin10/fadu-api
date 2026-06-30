@@ -122,6 +122,12 @@ export class UserController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Get('profile')
+    async getProfile(@Req() req) {
+      return this.userService.findById(req.user.userId);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Get('companions-summary')
     async getCompanionsSummary(@Req() req) {
       return this.userService.getCompanionsSummary(req.user.userId);
