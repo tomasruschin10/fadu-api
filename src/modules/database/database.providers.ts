@@ -67,6 +67,7 @@ import { RefreshToken } from 'src/models/refreshToken.entity';
 import { NewsletterLog } from 'src/models/newsletter-log.entity';
 import { NewsletterUnsubscribed } from 'src/models/newsletter-unsubscribed.entity';
 import { SiuImportUsage } from 'src/models/siuImportUsage.entity';
+import { AiPublicUsage } from 'src/models/aiPublicUsage.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -90,11 +91,11 @@ export const SERVER_CONFIG = {
     host: process.env.DB_HOST || config.get("database.host") || 'localhost',
     port: parseInt(process.env.DB_PORT || String(config.get("database.port") || 3306)),
     username: process.env.DB_USERNAME || config.get("database.username") || 'root',
-    password: process.env.DB_PASSWORD || config.get("database.password") || 'password',
+    password: process.env.DB_PASSWORD ?? config.get("database.password") ?? '',
     database: process.env.DB_DATABASE || config.get("database.database") || 'muyfadu',
     logging: false,
     synchronize: false,
-    // synchronize:  true, 
+    // synchronize:  true,
     autoLoadEntities: true
 
   }
@@ -135,9 +136,10 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       NewsletterLog,
       NewsletterUnsubscribed,
       SiuImportUsage,
+      AiPublicUsage,
     ],
     migrations: [__dirname + '/../../migrations/*.js'],
-    migrationsRun: true,
+    migrationsRun: (process.env.NODE_ENV ?? 'development') === 'production',
     extra: {
       connectionLimit: 10,
       waitForConnections: true,
