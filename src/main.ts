@@ -67,12 +67,15 @@ async function bootstrap() {
     "privateKey": normalizePrivateKey(config.get("private.private_key")),
     "clientEmail": config.get("private.client_email"),
   };
-  // Initialize the firebase admin app
-  
-  admin.initializeApp({
-    credential: admin.credential.cert(adminConfig),
-    databaseURL: config.get("firebase.databaseURL"),
-  });
+  // Initialize the firebase admin app (skipped if credentials not configured locally)
+  try {
+    admin.initializeApp({
+      credential: admin.credential.cert(adminConfig),
+      databaseURL: config.get("firebase.databaseURL"),
+    });
+  } catch (e) {
+    console.warn('[firebase] skipping initialization (credentials not configured):', (e as any)?.message);
+  }
 
   const document = SwaggerModule.createDocument(app, options);
   SwaggerModule.setup('docs', app, document);

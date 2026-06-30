@@ -3,20 +3,30 @@ import {
   Controller,
   Get,
   HttpCode,
+  HttpException,
+  HttpStatus,
   Param,
   Post,
   Req,
   UseGuards,
 } from "@nestjs/common";
 import { ApiTags, ApiResponse } from "@nestjs/swagger";
+import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { AiService, UserContext } from "./ai.service";
 import { AiSummaryCronService } from "./ai-summary-cron.service";
 import { AiUpgradeInterestRepository } from "src/modules/database/repositories/aiUpgradeInterestRepository.service";
+import { AiPublicUsageRepository } from "src/modules/database/repositories/aiPublicUsageRepository.service";
+
+const PUBLIC_DAILY_CAP = 200;
 
 type ChatBody = {
   message: string;
   userContext?: UserContext;
+};
+type ChatPublicBody = {
+  message: string;
+  subjectId?: number;
 };
 type SummarizeBody = {
   subjectTitle: string;
@@ -30,7 +40,51 @@ export class AiController {
     private readonly aiService: AiService,
     private readonly summaryCron: AiSummaryCronService,
     private readonly upgradeInterestRepo: AiUpgradeInterestRepository,
+    private readonly aiPublicUsageRepo: AiPublicUsageRepository,
   ) {}
+
+  @UseGuards(ThrottlerGuard)
+  @Throttle(5, 86400)
+  @Post("chat-public")
+  @ApiResponse({ status: 201, description: "AI public chat response" })
+  async chatPublic(
+    @Body() body: ChatPublicBody,
+  ): Promise<{ text: string }> {
+    // Capa 0: validación de input
+    const message = (body?.message ?? "").trim();
+    if (!message || message.length > 500) {
+      throw new HttpException(
+        { error: "INVALID_INPUT", message: "El mensaje debe tener entre 1 y 500 caracteres." },
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    const subjectId =
+      body?.subjectId && Number.isInteger(body.subjectId) && body.subjectId > 0
+        ? body.subjectId
+        : undefined;
+
+    // Capa 2: tope global diario
+    const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD UTC
+    const currentCount = await this.aiPublicUsageRepo.getCount(today);
+    if (currentCount >= PUBLIC_DAILY_CAP) {
+      throw new HttpException(
+        { error: "DAILY_LIMIT_REACHED", message: "El chat alcanzó su límite diario. Volvé mañana." },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    // Llamada a OpenAI
+    const { text } = await this.aiService.chatPublic(message, subjectId);
+
+    // Incremento inmediato post-éxito — antes de retornar
+    try {
+      await this.aiPublicUsageRepo.increment(today);
+    } catch (e) {
+      console.error("[ai-public] failed to increment daily counter:", (e as any)?.message);
+    }
+
+    return { text };
+  }
 
   @UseGuards(JwtAuthGuard)
   @Post("upgrade-interest")

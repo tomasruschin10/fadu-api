@@ -30,7 +30,7 @@
     "appId": ""
   },
   "keys": {
-    "jwtKey": ""
+    "jwtKey": "dev-local-only-not-for-production"
   },
   "globals": {
     "expJWT": "12h",
@@ -63,5 +63,9 @@
   },
   "newsletter": {
     "hmacSecret": ""
+  },
+  "email": {
+    "user": "",
+    "password": ""
   }
 }

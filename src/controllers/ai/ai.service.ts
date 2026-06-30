@@ -174,6 +174,46 @@ export class AiService {
     return { text, remaining: Math.max(0, FREE_QUESTIONS_LIMIT - newCount), contextMeta };
   }
 
+  async chatPublic(
+    message: string,
+    subjectId?: number,
+  ): Promise<{ text: string }> {
+    let opinionsBlock = "";
+    if (subjectId) {
+      const opinions = await this.opinionRepository.getRecentBySubjectIds(
+        [subjectId],
+        3,
+      );
+      if (opinions.length > 0) {
+        const lines = opinions.map((op) => {
+          const prof =
+            op.professor &&
+            op.professor.toLowerCase() !== "no especificado"
+              ? `[${op.professor}] `
+              : "";
+          return `- ${prof}"${op.snippet.replace(/\n/g, " ").slice(0, 180)}"`;
+        });
+        opinionsBlock =
+          `\nOPINIONES REALES DE ESTUDIANTES SOBRE ESTA MATERIA (solo contexto, no las cites textualmente):\n` +
+          lines.join("\n");
+      }
+    }
+
+    const publicSystemPrompt =
+      `${SYSTEM_BASE}\n\nKNOWLEDGE BASE:\n${AI_KNOWLEDGE_BASE}` +
+      `${opinionsBlock}\n\n` +
+      `SOBRE PROFESORES Y CÁTEDRAS:\n` +
+      `Las opiniones de contexto pueden mencionar nombres de cátedras o profesores.\n` +
+      `Tu rol es informar, no juzgar. PROHIBIDO: emitir juicios de valor negativos\n` +
+      `sobre profesores o cátedras nombrados (ej: "el peor", "muy malo", "no lo\n` +
+      `recomiendo", "pésimo", "el mejor"). Si te preguntan cuál es el peor o mejor\n` +
+      `profesor o cátedra, respondé que no tenés información para hacer ese ranking\n` +
+      `y sugerí consultar las opiniones completas en Muy App.`;
+
+    const text = await this.callOpenAI(message, publicSystemPrompt, 512);
+    return { text };
+  }
+
   async summarize(
     subjectTitle: string,
     opinions: { title?: string; description?: string }[],

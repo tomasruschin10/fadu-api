@@ -65,6 +65,7 @@ import { SubjectCountRequirement } from 'src/models/subjectCountRequirement.enti
 import { NewsletterLog } from 'src/models/newsletter-log.entity';
 import { NewsletterUnsubscribed } from 'src/models/newsletter-unsubscribed.entity';
 import { SiuImportUsage } from 'src/models/siuImportUsage.entity';
+import { AiPublicUsage } from 'src/models/aiPublicUsage.entity';
 
 export const databaseProviders = [
   {
@@ -355,6 +356,11 @@ export const databaseProviders = [
   {
     provide: 'AI_USAGE_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(AiUsage),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'AI_PUBLIC_USAGE_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(AiPublicUsage),
     inject: ['DbConnectionToken'],
   },
   {
