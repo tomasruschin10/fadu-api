@@ -27,6 +27,7 @@ type ChatBody = {
 type ChatPublicBody = {
   message: string;
   subjectId?: number;
+  subjectName?: string;
 };
 type SummarizeBody = {
   subjectTitle: string;
@@ -63,6 +64,10 @@ export class AiController {
         ? body.subjectId
         : undefined;
 
+    const subjectName = typeof body?.subjectName === "string"
+      ? body.subjectName.replace(/[\r\n]/g, " ").trim().slice(0, 150) || undefined
+      : undefined;
+
     // Capa 2: tope global diario
     const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD UTC
     const currentCount = await this.aiPublicUsageRepo.getCount(today);
@@ -74,7 +79,7 @@ export class AiController {
     }
 
     // Llamada a OpenAI
-    const { text } = await this.aiService.chatPublic(message, subjectId);
+    const { text } = await this.aiService.chatPublic(message, subjectId, subjectName);
 
     // Incremento inmediato post-éxito — antes de retornar
     try {

@@ -177,6 +177,7 @@ export class AiService {
   async chatPublic(
     message: string,
     subjectId?: number,
+    subjectName?: string,
   ): Promise<{ text: string }> {
     let opinionsBlock = "";
     if (subjectId) {
@@ -199,9 +200,13 @@ export class AiService {
       }
     }
 
+    const subjectContext = subjectName
+      ? `\nCONTEXTO: El usuario está consultando sobre la materia "${subjectName}". Cuando diga "esta materia" se refiere a esa.\n`
+      : "";
+
     const publicSystemPrompt =
       `${SYSTEM_BASE}\n\nKNOWLEDGE BASE:\n${AI_KNOWLEDGE_BASE}` +
-      `${opinionsBlock}\n\n` +
+      `${subjectContext}${opinionsBlock}\n\n` +
       `SOBRE PROFESORES Y CÁTEDRAS:\n` +
       `Las opiniones de contexto pueden mencionar nombres de cátedras o profesores.\n` +
       `Tu rol es informar, no juzgar. PROHIBIDO: emitir juicios de valor negativos\n` +
