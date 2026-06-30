@@ -5,7 +5,7 @@ export class CreateAiPublicUsage1780600000000 implements MigrationInterface {
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      "CREATE TABLE `ai_public_usage` (" +
+      "CREATE TABLE IF NOT EXISTS `ai_public_usage` (" +
         "`date` DATE NOT NULL, " +
         "`count` INT NOT NULL DEFAULT 0, " +
         "PRIMARY KEY (`date`)" +
