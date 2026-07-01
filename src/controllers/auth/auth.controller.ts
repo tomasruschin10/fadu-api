@@ -63,7 +63,7 @@ export class AuthController {
   ) {}
 
   @UseGuards(ThrottlerGuard, LocalAuthGuard)
-  @Throttle(5, 900)
+  @Throttle(30, 900)
   @Post("login")
   @ApiParam({ name: "userOrEmail", required: true })
   @ApiParam({ name: "password", required: true })
