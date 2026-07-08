@@ -171,7 +171,7 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
     }
 
     const now = new Date();
-    const expirationTime = 10 * 60 * 1000;
+    const expirationTime = 30 * 60 * 1000;
     if (now.getTime() - new Date(user.emailConfirmationCodeGeneratedAt).getTime() > expirationTime) {
       throw new BadRequestException('Confirmation code expired');
     }
