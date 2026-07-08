@@ -71,7 +71,7 @@ export class OpinionController {
     @Query() query: {
      tags: any, student_id: number, subject_id: number,
      limit: number, offset: number, search: string, career_id: number | null,
-     startDate?: string, endDate?: string,
+     professor?: string, startDate?: string, endDate?: string,
   }) {
     const faculty_id = req['facultyId'];
     const userId = req?.user?.userId || null;

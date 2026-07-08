@@ -240,7 +240,13 @@ export class OpinionRepository {
             query += `(o.description LIKE :search OR o.title LIKE :search)`;
             params.search = `%${data.search}%`;
         }
-    
+
+        if (data.professor) {
+            if (query !== "") query += ' AND ';
+            query += `LOWER(o.professor) = LOWER(:professor)`;
+            params.professor = data.professor;
+        }
+
         if (data.career_id && data.career_id.trim() !== '') {
             if (query !== "") query += ' AND ';
             query += `s.career_id = :careerId`;
