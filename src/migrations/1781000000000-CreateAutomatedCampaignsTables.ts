@@ -34,7 +34,7 @@ export class CreateAutomatedCampaignsTables1781000000000 implements MigrationInt
                 \`sent_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE KEY \`uq_campaign_user_channel\` (\`campaign_id\`, \`user_id\`, \`channel\`),
                 INDEX \`idx_user_channel_date\` (\`user_id\`, \`channel\`, \`sent_at\`),
-                FOREIGN KEY (\`campaign_id\`) REFERENCES \`automated_campaigns\`(\`id\`) ON DELETE CASCADE
+                INDEX \`idx_campaign_id\` (\`campaign_id\`)
             )
         `);
     }
