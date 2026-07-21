@@ -224,6 +224,8 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
         : 1;
 
       registerData.isConfirm = true; // Google Users are always confirmed
+      if (registerData.terms_accepted) registerData.terms_accepted_at = new Date();
+      if (registerData.marketing_consent) registerData.marketing_consent_at = new Date();
 
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
@@ -250,6 +252,8 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
         : 1;
 
       registerData.isConfirm = true; // Apple Users are always confirmed
+      if (registerData.terms_accepted) registerData.terms_accepted_at = new Date();
+      if (registerData.marketing_consent) registerData.marketing_consent_at = new Date();
 
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
@@ -278,6 +282,9 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
       registerData.image_id = image
         ? (await this.imageRepository.create(image)).id
         : 1;
+
+      if (registerData.terms_accepted) registerData.terms_accepted_at = new Date();
+      if (registerData.marketing_consent) registerData.marketing_consent_at = new Date();
 
       const user = await this.userRepository.register(registerData);
       await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);

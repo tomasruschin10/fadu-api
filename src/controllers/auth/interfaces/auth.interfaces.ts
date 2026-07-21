@@ -14,7 +14,10 @@ export interface IRegisterBody {
     google_user: boolean;
     apple_user: boolean;
     isConfirm: boolean;
-} 
+    terms_accepted_at?: string;
+    marketing_consent?: boolean;
+    marketing_consent_at?: string;
+}
 
 export interface IUpdateBody {
     username: string;

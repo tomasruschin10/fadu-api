@@ -66,6 +66,15 @@ export class User {
   @Column({ default: false })
   is_visible: boolean;
 
+  @Column({ type: 'timestamp', nullable: true })
+  terms_accepted_at: Date | null;
+
+  @Column({ default: false })
+  marketing_consent: boolean;
+
+  @Column({ type: 'timestamp', nullable: true })
+  marketing_consent_at: Date | null;
+
   @Column({ nullable: true })
   uid: string;
 

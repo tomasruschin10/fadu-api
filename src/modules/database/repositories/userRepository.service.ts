@@ -32,6 +32,8 @@ export interface IUserLogin {
   faculty_id?: number | null;
   career_id?: number | null;
   career?: { id: number; name?: string; faculty_id?: number | null } | null;
+  is_visible?: boolean;
+  birthdate?: string | null;
 }
 
 @Injectable()
@@ -176,6 +178,9 @@ export class UserRepository {
       emailConfirmationCode: request.emailConfirmationCode
         ? request.emailConfirmationCode
         : null,
+      terms_accepted_at: request.terms_accepted_at ?? null,
+      marketing_consent: request.marketing_consent ?? false,
+      marketing_consent_at: request.marketing_consent_at ?? null,
     });
 
     await this.usersRepository.save(user);

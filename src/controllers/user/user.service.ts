@@ -185,6 +185,10 @@ export class UserService {
     return User.sanitize(updated);
   }
 
+  async clearDeviceToken(userId: number): Promise<void> {
+    await this.userRepository.updateProfile(userId, { device_token: null } as any);
+  }
+
   async getCompanionsSummary(callerId: number): Promise<{
     total_count: number;
     subjects: { subject_id: number; name: string; count: number }[];

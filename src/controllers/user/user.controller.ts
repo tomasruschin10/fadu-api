@@ -169,6 +169,13 @@ export class UserController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Delete('device-token')
+    async removeDeviceToken(@Req() req) {
+      await this.userService.clearDeviceToken(req.user.userId);
+      return { message: 'Device token removed' };
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Delete(':id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse({status: 500, description: 'Server Error'})
