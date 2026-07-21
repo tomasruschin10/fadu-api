@@ -76,6 +76,8 @@ export class UserRepository {
       career: user.career
         ? { id: user.career.id, name: user.career.name, faculty_id: (user.career as any).faculty_id ?? null }
         : null,
+      is_visible: user.is_visible ?? false,
+      birthdate: user.birthdate ?? null,
     };
   }
   async findByEmail(email: string): Promise<User | null> {
