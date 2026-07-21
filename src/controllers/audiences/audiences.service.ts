@@ -167,7 +167,8 @@ export class AudiencesService {
     for (const user of firstBatch) {
       try {
         const unsubUrl = this.newsletterService.buildUnsubscribeUrl(user.email);
-        const personalizedHtml = dto.html_content.replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubUrl);
+        const optInUrl = this.newsletterService.buildOptInUrl(user.email);
+        const personalizedHtml = this.newsletterService.injectConsentLinks(dto.html_content, unsubUrl, optInUrl, dto.tipo);
         await this.newsletterService.sendEmail(user.email, user.name, dto.subject, personalizedHtml);
         sentNow++;
       } catch (e: any) {
@@ -241,7 +242,8 @@ export class AudiencesService {
       for (const recipient of batch) {
         try {
           const unsubUrl = this.newsletterService.buildUnsubscribeUrl(recipient.email);
-          const personalizedHtml = job.html_content.replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubUrl);
+          const optInUrl = this.newsletterService.buildOptInUrl(recipient.email);
+          const personalizedHtml = this.newsletterService.injectConsentLinks(job.html_content, unsubUrl, optInUrl, job.tipo);
           await this.newsletterService.sendEmail(recipient.email, recipient.name, job.subject, personalizedHtml);
           sentInBatch++;
         } catch (e: any) {

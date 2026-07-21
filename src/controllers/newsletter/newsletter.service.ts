@@ -314,6 +314,61 @@ IMPORTANTE: Copiá posts[] y topSubjects[] del input sin modificar ningún campo
     return `${API_BASE}/newsletter/unsubscribe?email=${encodeURIComponent(email)}&token=${token}`;
   }
 
+  buildOptInUrl(email: string): string {
+    const secret = this.getHmacSecret();
+    const token = crypto
+      .createHmac("sha256", secret)
+      .update(`optin:${email.toLowerCase().trim()}`)
+      .digest("hex");
+    return `${API_BASE}/consent/opt-in?email=${encodeURIComponent(email)}&token=${token}`;
+  }
+
+  buildOptOutUrl(email: string): string {
+    const secret = this.getHmacSecret();
+    const token = crypto
+      .createHmac("sha256", secret)
+      .update(`optout:${email.toLowerCase().trim()}`)
+      .digest("hex");
+    return `${API_BASE}/consent/opt-out?email=${encodeURIComponent(email)}&token=${token}`;
+  }
+
+  /** Verify a consent token (opt-in or opt-out). prefix = 'optin' | 'optout' */
+  verifyConsentToken(prefix: 'optin' | 'optout', email: string, token: string): boolean {
+    const secret = this.getHmacSecret();
+    const expected = crypto
+      .createHmac("sha256", secret)
+      .update(`${prefix}:${email.toLowerCase().trim()}`)
+      .digest("hex");
+    try {
+      return crypto.timingSafeEqual(
+        Buffer.from(token, "hex"),
+        Buffer.from(expected, "hex"),
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Replace {{UNSUBSCRIBE_URL}} and {{OPT_IN_URL}} placeholders.
+   * For 'servicio' tipo, auto-appends a footer if neither link is already in the HTML.
+   */
+  injectConsentLinks(html: string, unsubUrl: string, optInUrl: string, tipo: string): string {
+    let result = (html || '')
+      .replace(/\{\{UNSUBSCRIBE_URL\}\}/g, unsubUrl)
+      .replace(/\{\{OPT_IN_URL\}\}/g, optInUrl);
+
+    if (tipo === 'servicio' && !result.includes(unsubUrl) && !result.includes(optInUrl)) {
+      result += `
+<div style="margin-top:24px;padding:16px;text-align:center;font-size:12px;color:#9CA3AF;border-top:1px solid #f0f0f0;">
+  <a href="${optInUrl}" style="color:#DA673A;text-decoration:none;">Suscribirme a novedades</a>
+  &nbsp;·&nbsp;
+  <a href="${unsubUrl}" style="color:#9CA3AF;text-decoration:none;">Cancelar suscripción</a>
+</div>`;
+    }
+    return result;
+  }
+
   private verifyUnsubscribeToken(email: string, token: string): boolean {
     const secret = this.getHmacSecret();
     const expected = crypto
@@ -326,6 +381,14 @@ IMPORTANTE: Copiá posts[] y topSubjects[] del input sin modificar ningún campo
     );
   }
 
+  getHmacSecret(): string {
+    const secret =
+      (config.get("newsletter.hmacSecret") as string) ||
+      process.env.NEWSLETTER_HMAC_SECRET ||
+      "change-me-in-production";
+    return secret;
+  }
+
   private getBrevoKey(): string {
     const key =
       (config.get("brevo.apiKey") as string) || process.env.BREVO_API_KEY;
@@ -333,13 +396,6 @@ IMPORTANTE: Copiá posts[] y topSubjects[] del input sin modificar ningún campo
     return key;
   }
 
-  private getHmacSecret(): string {
-    const secret =
-      (config.get("newsletter.hmacSecret") as string) ||
-      process.env.NEWSLETTER_HMAC_SECRET ||
-      "change-me-in-production";
-    return secret;
-  }
 }
 
 interface NewsletterData {

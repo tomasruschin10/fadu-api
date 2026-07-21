@@ -70,6 +70,8 @@ import { SiuImportUsage } from 'src/models/siuImportUsage.entity';
 import { AiPublicUsage } from 'src/models/aiPublicUsage.entity';
 import { AudienceCampaign } from 'src/models/audience-campaign.entity';
 import { EmailQueue } from 'src/models/email-queue.entity';
+import { AutomatedCampaign } from 'src/models/automated-campaign.entity';
+import { CampaignSend } from 'src/models/campaign-send.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -141,6 +143,8 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       AiPublicUsage,
       AudienceCampaign,
       EmailQueue,
+      AutomatedCampaign,
+      CampaignSend,
     ],
     migrations: [__dirname + '/../../migrations/*.js'],
     migrationsRun: (process.env.NODE_ENV ?? 'development') === 'production',

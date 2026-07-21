@@ -57,6 +57,8 @@ import { SubjectCountRequirementModule } from "src/controllers/subjectCountRequi
 import { NewsletterModule } from "src/controllers/newsletter/newsletter.module";
 import { SiuImportModule } from "src/modules/siu-import/siu-import.module";
 import { AudiencesModule } from "src/controllers/audiences/audiences.module";
+import { AutomatedCampaignsModule } from "src/controllers/automated-campaigns/automated-campaigns.module";
+import { ConsentModule } from "src/controllers/consent/consent.module";
 
 export const controllers = [
   AuthModule,
@@ -118,4 +120,6 @@ export const controllers = [
   NewsletterModule,
   SiuImportModule,
   AudiencesModule,
+  AutomatedCampaignsModule,
+  ConsentModule,
 ];
