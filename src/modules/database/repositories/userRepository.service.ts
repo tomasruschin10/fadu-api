@@ -95,6 +95,10 @@ export class UserRepository {
     await this.usersRepository.update(id, { password: hashedPassword } as any);
   }
 
+  async updateLastLogin(userId: number): Promise<void> {
+    await this.usersRepository.update(userId, { last_login: new Date() } as any);
+  }
+
 
   async findUsername(uoe: string): Promise<User> {
     const param = (uoe || "").trim();

@@ -16,5 +16,6 @@ import { NewsletterController } from "./newsletter.controller";
   imports: [PassportModule, SharedModule, AiModule],
   controllers: [NewsletterController],
   providers: [NewsletterService, NewsletterCronService],
+  exports: [NewsletterService],
 })
 export class NewsletterModule {}

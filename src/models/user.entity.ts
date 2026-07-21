@@ -75,6 +75,9 @@ export class User {
   @Column({ type: 'timestamp', nullable: true })
   marketing_consent_at: Date | null;
 
+  @Column({ type: 'timestamp', nullable: true })
+  last_login: Date | null;
+
   @Column({ nullable: true })
   uid: string;
 

@@ -93,6 +93,8 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
       throw e;
     }
 
+    await this.userRepository.updateLastLogin(user.id);
+
     this.logInfo('login', 'User logged in successfully', {
       userId: user.id,
       email: user.email
@@ -234,6 +236,7 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
         await this.update(user.id, { uid: user.id }, null);
       }
 
+      await this.userRepository.updateLastLogin(user.id);
       return await this.userRepository.findById(user.id);
 
     } else if (registerData.apple_user) {
@@ -261,6 +264,7 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
       if (!registerData.uid) {
         await this.update(user.id, { uid: user.id }, null);
       }
+      await this.userRepository.updateLastLogin(user.id);
       return await this.userRepository.findById(user.id);
 
     } else {
@@ -293,6 +297,7 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
         await this.update(user.id, { uid: user.id }, null);
       }
 
+      await this.userRepository.updateLastLogin(user.id);
       return await this.userRepository.findById(user.id);
     }
   }

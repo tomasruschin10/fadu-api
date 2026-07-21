@@ -59,7 +59,8 @@
     "model": "gpt-4o-mini"
   },
   "brevo": {
-    "apiKey": ""
+    "apiKey": "",
+    "dailyLimit": 300
   },
   "newsletter": {
     "hmacSecret": ""

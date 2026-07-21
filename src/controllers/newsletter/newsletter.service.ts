@@ -17,7 +17,7 @@ import { buildNewsletterHTML } from "./newsletter.template";
 const SENDER_EMAIL = "hola@muyapp.com";
 const SENDER_NAME = "Muy App";
 const TEST_EMAIL = "hola@muyapp.com";
-const AUDIENCE_LIMIT = 300;
+const DEFAULT_AUDIENCE_LIMIT = 300;
 const SEND_DELAY_MS = 250;
 const WEB_BASE = "https://muyapp.com";
 const API_BASE = "https://api.masfadu.com";
@@ -277,14 +277,14 @@ IMPORTANTE: Copiá posts[] y topSubjects[] del input sin modificar ningún campo
          ${placeholders}
        GROUP BY u.id, u.email, u.name
        ORDER BY MAX(ua.created_at) DESC
-       LIMIT ${AUDIENCE_LIMIT}`,
+       LIMIT ${config.has('brevo.dailyLimit') ? (config.get('brevo.dailyLimit') as number) : DEFAULT_AUDIENCE_LIMIT}`,
       unsubEmails,
     );
 
     return rows;
   }
 
-  private async sendEmail(
+  async sendEmail(
     toEmail: string,
     toName: string,
     subject: string,

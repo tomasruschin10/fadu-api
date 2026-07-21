@@ -56,6 +56,7 @@ import { ChairSuggestionModule } from "src/controllers/chairSuggestion/chair-sug
 import { SubjectCountRequirementModule } from "src/controllers/subjectCountRequirement/subject-count-requirement.module";
 import { NewsletterModule } from "src/controllers/newsletter/newsletter.module";
 import { SiuImportModule } from "src/modules/siu-import/siu-import.module";
+import { AudiencesModule } from "src/controllers/audiences/audiences.module";
 
 export const controllers = [
   AuthModule,
@@ -116,4 +117,5 @@ export const controllers = [
   SubjectCountRequirementModule,
   NewsletterModule,
   SiuImportModule,
+  AudiencesModule,
 ];

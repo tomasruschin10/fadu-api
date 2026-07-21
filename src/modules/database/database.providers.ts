@@ -68,6 +68,8 @@ import { NewsletterLog } from 'src/models/newsletter-log.entity';
 import { NewsletterUnsubscribed } from 'src/models/newsletter-unsubscribed.entity';
 import { SiuImportUsage } from 'src/models/siuImportUsage.entity';
 import { AiPublicUsage } from 'src/models/aiPublicUsage.entity';
+import { AudienceCampaign } from 'src/models/audience-campaign.entity';
+import { EmailQueue } from 'src/models/email-queue.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -137,6 +139,8 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       NewsletterUnsubscribed,
       SiuImportUsage,
       AiPublicUsage,
+      AudienceCampaign,
+      EmailQueue,
     ],
     migrations: [__dirname + '/../../migrations/*.js'],
     migrationsRun: (process.env.NODE_ENV ?? 'development') === 'production',
