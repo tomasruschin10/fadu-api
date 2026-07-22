@@ -7,6 +7,7 @@ import {
 import { WinstonLogger } from "@payk/nestjs-winston";
 import { UserRepository } from "src/modules/database/repositories/userRepository.service";
 import * as bcrytp from "bcrypt";
+import * as admin from "firebase-admin";
 import * as config from "config";
 import { IRegisterBody, IUpdateBody } from "./interfaces/auth.interfaces";
 import { UserRoleRepository } from "src/modules/database/repositories/userRoleRepository.service";
@@ -102,6 +103,42 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
 
     return user;
   }
+  async loginWithGoogle(firebaseIdToken: string) {
+    let decodedToken: admin.auth.DecodedIdToken;
+    try {
+      decodedToken = await admin.auth().verifyIdToken(firebaseIdToken);
+    } catch (e) {
+      throw new HttpException('Invalid Firebase token', HttpStatus.UNAUTHORIZED);
+    }
+
+    const { email, email_verified, uid: firebaseUid } = decodedToken;
+
+    if (!email_verified) {
+      throw new HttpException('Google email not verified', HttpStatus.FORBIDDEN);
+    }
+
+    if (!email) {
+      throw new HttpException('No email in Google token', HttpStatus.UNPROCESSABLE_ENTITY);
+    }
+
+    const user = await this.userRepository.findByEmail(email);
+
+    if (!user) {
+      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (user.google_user === false) {
+      // Auto-link: password account gets linked to Google
+      await this.userRepository.update(user.id, { google_user: true, uid: firebaseUid, isConfirm: true });
+    } else if (user.google_user === true && user.uid !== firebaseUid) {
+      // Sync uid if it changed
+      await this.userRepository.update(user.id, { uid: firebaseUid });
+    }
+
+    await this.userRepository.updateLastLogin(user.id);
+    return await this.userRepository.findById(user.id);
+  }
+
   async loginUsername(userOrEmail: string) {
     const user = await this.userRepository.findForLogin(userOrEmail);
     if (!!user) {
