@@ -213,6 +213,17 @@ export class AudiencesService {
     return { dry_run: false, recipient_count: users.length, sent_now: sentNow, queued: remainder.length };
   }
 
+  // ─── Email queue purge ───────────────────────────────────────────────────────
+
+  async purgeEmailQueue(): Promise<{ cancelled: number }> {
+    const result = await this.emailQueueRepo.manager.query(
+      `UPDATE email_queue SET status = 'cancelled' WHERE status = 'pending'`,
+    );
+    const cancelled = result?.affectedRows ?? result?.[0]?.affectedRows ?? 0;
+    this.logger.warn(`purgeEmailQueue: cancelled ${cancelled} pending job(s)`);
+    return { cancelled };
+  }
+
   // ─── Email queue processor ───────────────────────────────────────────────────
 
   async processEmailQueue(): Promise<void> {

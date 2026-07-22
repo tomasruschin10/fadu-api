@@ -20,8 +20,8 @@ export class EmailQueue {
   @Column({ default: 300 })
   batch_size: number;
 
-  @Column({ type: 'enum', enum: ['pending', 'completed', 'failed'], default: 'pending' })
-  status: 'pending' | 'completed' | 'failed';
+  @Column({ type: 'enum', enum: ['pending', 'completed', 'failed', 'cancelled'], default: 'pending' })
+  status: 'pending' | 'completed' | 'failed' | 'cancelled';
 
   @Column({ nullable: true })
   created_by: number;

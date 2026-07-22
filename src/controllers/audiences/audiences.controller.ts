@@ -25,4 +25,9 @@ export class AudiencesController {
   async sendEmail(@Body() dto: SendEmailDto, @Req() req: any) {
     return this.audiencesService.sendEmail(dto, req.user?.userId);
   }
+
+  @Post('email/queue/purge')
+  async purgeEmailQueue() {
+    return this.audiencesService.purgeEmailQueue();
+  }
 }
