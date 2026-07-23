@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Post, Req, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/controllers/auth/jwt-auth.guard';
 import { AdminGuard } from 'src/controllers/auth/admin.guard';
 import { AudiencesService } from './audiences.service';
@@ -7,6 +7,7 @@ import { SendPushDto } from './dto/send-push.dto';
 import { SendEmailDto } from './dto/send-email.dto';
 
 @UseGuards(JwtAuthGuard, AdminGuard)
+@UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
 @Controller('audiences')
 export class AudiencesController {
   constructor(private readonly audiencesService: AudiencesService) {}
