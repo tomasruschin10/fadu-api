@@ -293,16 +293,28 @@ IMPORTANTE: Copiá posts[] y topSubjects[] del input sin modificar ningún campo
     const apiKey = this.getBrevoKey();
     const client = new BrevoClient({ apiKey });
 
-    await client.transactionalEmails.sendTransacEmail({
-      sender: { email: SENDER_EMAIL, name: SENDER_NAME },
-      to: [{ email: toEmail, name: toName || toEmail }],
-      subject,
-      htmlContent: html,
-      headers: {
-        "List-Unsubscribe": `<${this.buildUnsubscribeUrl(toEmail)}>`,
-        "X-Mailer": "MuyApp Newsletter",
-      },
-    });
+    this.logger.debug(`[Brevo] sending to ${toEmail} | subject: "${subject}"`);
+    try {
+      const result = await client.transactionalEmails.sendTransacEmail({
+        sender: { email: SENDER_EMAIL, name: SENDER_NAME },
+        to: [{ email: toEmail, name: toName || toEmail }],
+        subject,
+        htmlContent: html,
+        headers: {
+          "List-Unsubscribe": `<${this.buildUnsubscribeUrl(toEmail)}>`,
+          "X-Mailer": "MuyApp Newsletter",
+        },
+      });
+      this.logger.debug(`[Brevo] accepted for ${toEmail} | messageId: ${(result as any)?.body?.messageId ?? 'n/a'}`);
+    } catch (err: any) {
+      const status = err?.statusCode ?? err?.response?.statusCode ?? err?.status ?? 'unknown';
+      const body = err?.body ?? err?.response?.body ?? err?.response?.data;
+      this.logger.error(
+        `[Brevo] API error sending to ${toEmail} | HTTP ${status} | ${JSON.stringify(body)}`,
+        err?.stack,
+      );
+      throw err;
+    }
   }
 
   buildUnsubscribeUrl(email: string): string {
