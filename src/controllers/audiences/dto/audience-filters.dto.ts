@@ -1,4 +1,4 @@
-import { IsArray, IsBoolean, IsDateString, IsInt, IsOptional } from 'class-validator';
+import { IsArray, IsBoolean, IsDateString, IsEmail, IsInt, IsOptional } from 'class-validator';
 
 export class AudienceFiltersDto {
   @IsOptional()
@@ -38,4 +38,9 @@ export class AudienceFiltersDto {
   @IsOptional()
   @IsDateString()
   created_at_to?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsEmail({}, { each: true })
+  email_in?: string[];
 }

@@ -332,6 +332,11 @@ export class AudiencesService {
       params.push(filters.created_at_to);
     }
 
+    if (filters.email_in && filters.email_in.length > 0) {
+      conditions.push(`u.email IN (${filters.email_in.map(() => '?').join(',')})`);
+      params.push(...filters.email_in);
+    }
+
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const rows: AudienceUser[] = await this.campaignRepo.manager.query(
