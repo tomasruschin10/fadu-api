@@ -24,7 +24,7 @@ export class OpinionRepository {
 
     // proximamente mas de un tag
     //
-    async getAll(data: any, faculty_id: number | null): Promise<Opinion[] | any> {
+    async getAll(data: any, faculty_id: number | null, blockedUserIds: number[] = []): Promise<Opinion[] | any> {
         const { query, params } = this.makeQuery(data);
 
         let sqlQueryBuilder = this.opinionRepository.createQueryBuilder('o')
@@ -36,10 +36,14 @@ export class OpinionRepository {
             .orderBy('o.id', 'DESC')
             .limit(data.limit)
             .offset(data.offset);
-        
+
         // Skip faculty filter when querying across faculties (CBC unification)
         if (faculty_id !== null && faculty_id !== undefined && !data.subject_ids) {
             sqlQueryBuilder.andWhere('s.faculty_id = :facultyId', { facultyId: faculty_id });
+        }
+
+        if (blockedUserIds.length > 0) {
+            sqlQueryBuilder.andWhere('s.id NOT IN (:...blockedUserIds)', { blockedUserIds });
         }
         
         let sql = await sqlQueryBuilder.getMany();

@@ -4,6 +4,7 @@ import { WinstonLogger } from '@payk/nestjs-winston';
 import { ReferralHistoryRepository } from 'src/modules/database/repositories/referralHistoryRepository.service';
 import { UserRepository } from 'src/modules/database/repositories/userRepository.service';
 import { UserSubjectRepository } from 'src/modules/database/repositories/userSubjectRepository.service';
+import { UserBlockRepository } from 'src/modules/database/repositories/userBlockRepository.service';
 import { FirestorageService } from '../firestorage/firestorage.service';
 import { SharedService } from 'src/modules/shared/shared.service';
 import { userDto } from 'src/controllers/user/dto/UserDto.dto';
@@ -22,6 +23,7 @@ export class UserService {
       private sharedService: SharedService,
       private readonly userActionService: UserActionService,
       private readonly userSubjectRepository: UserSubjectRepository,
+      private readonly userBlockRepository: UserBlockRepository,
     ) {}
 
     async getAll(id: number, page: string, per_page: string, search: string, faculty_id: number | null, startDate?: string, endDate?: string):Promise<PaginationResponseDto<User[]>>{
@@ -197,6 +199,23 @@ export class UserService {
     const total_count = rows.length > 0 ? rows[0].total_count : 0;
     const subjects = rows.map(({ subject_id, name, count }) => ({ subject_id, name, count }));
     return { total_count, subjects };
+  }
+
+  async blockUser(blockerId: number, blockedId: number): Promise<{ message: string }> {
+    if (blockerId === blockedId) {
+      throw new BadRequestException('No podés bloquearte a vos mismo.');
+    }
+    await this.userBlockRepository.block(blockerId, blockedId);
+    return { message: 'Usuario bloqueado.' };
+  }
+
+  async unblockUser(blockerId: number, blockedId: number): Promise<{ message: string }> {
+    await this.userBlockRepository.unblock(blockerId, blockedId);
+    return { message: 'Usuario desbloqueado.' };
+  }
+
+  async getBlockedUsers(userId: number): Promise<{ blocked_id: number; created_at: Date }[]> {
+    return this.userBlockRepository.getBlocksCreatedBy(userId);
   }
 
   async getCompanions(callerId: number, subjectId: number): Promise<{

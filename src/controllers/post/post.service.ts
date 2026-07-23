@@ -10,6 +10,7 @@ import { ImageRepository } from 'src/modules/database/repositories/imageReposito
 import { UserActionService } from '../userAction/userAction.service';
 import { ThreadRepository } from '@/modules/database/repositories/threadRepository.service';
 import { CareerRepository } from '@/modules/database/repositories/careerRepository.service';
+import { UserBlockRepository } from 'src/modules/database/repositories/userBlockRepository.service';
 
 @Injectable()
 export class PostService {
@@ -22,6 +23,7 @@ export class PostService {
     private readonly userActionService: UserActionService,
     private readonly threadRepository: ThreadRepository,
     private readonly careerRepository: CareerRepository,
+    private readonly userBlockRepository: UserBlockRepository,
   ) {}
 
   private logInfo(method: string, message: string, data?: any) {
@@ -61,9 +63,12 @@ export class PostService {
     }
   }
 
-  async getAllPosts(page:string, per_page:string, showDeleted:boolean, showUnpublished: boolean, faculty_id: number | null): Promise<PaginationResponseDto<PostResponseDto[]>> {
+  async getAllPosts(page:string, per_page:string, showDeleted:boolean, showUnpublished: boolean, faculty_id: number | null, userId: number | null = null): Promise<PaginationResponseDto<PostResponseDto[]>> {
     try {
-      const posts = await this.postRepository.getAll(page, per_page, showDeleted, showUnpublished, faculty_id);
+      const blockedUserIds = userId
+        ? await this.userBlockRepository.getMutuallyBlockedIds(userId)
+        : [];
+      const posts = await this.postRepository.getAll(page, per_page, showDeleted, showUnpublished, faculty_id, blockedUserIds);
       this.logInfo('getAllPosts', `Retrieved ${posts.data.length} posts`);
       return posts;
     } catch (error) {

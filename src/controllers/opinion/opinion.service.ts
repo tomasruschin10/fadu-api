@@ -11,6 +11,7 @@ import { TagRepository } from "src/modules/database/repositories/tagRepository.s
 import { OpinionRepository } from "../../modules/database/repositories/opinionRepository.service";
 import { OpinionReportRepository } from "../../modules/database/repositories/opinionReportRepository.service";
 import { OpinionUsefulRepository } from "../../modules/database/repositories/opinionUsefulRepository.service";
+import { UserBlockRepository } from "src/modules/database/repositories/userBlockRepository.service";
 import { UserActionService } from "../userAction/userAction.service";
 import { PaginationResponseDto } from "src/modules/shared/dto/response-pagination.dto";
 import { Opinion } from "src/models/opinion.entity";
@@ -38,6 +39,7 @@ export class OpinionService {
     private readonly opinionReportRepository: OpinionReportRepository,
     private readonly opinionUsefulRepository: OpinionUsefulRepository,
     private readonly notifications: NotificationService,
+    private readonly userBlockRepository: UserBlockRepository,
   ) {}
 
   async toggleUseful(opinionId: number, userId: number) {
@@ -211,7 +213,10 @@ export class OpinionService {
       } catch {}
     }
 
-    let opinions = await this.opinionRepository.getAll(data, faculty_id);
+    const blockedUserIds = userId
+      ? await this.userBlockRepository.getMutuallyBlockedIds(userId)
+      : [];
+    let opinions = await this.opinionRepository.getAll(data, faculty_id, blockedUserIds);
     if (opinions && opinions.length > 0) {
       const ids = opinions.map((o: any) => o.id);
       const counts = await this.opinionUsefulRepository.countByOpinionIds(ids);

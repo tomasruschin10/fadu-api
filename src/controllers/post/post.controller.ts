@@ -38,7 +38,7 @@ export class PostController {
     @Req() req
   ): Promise<PaginationResponseDto<PostResponseDto[]>> {
     const faculty_id = req['facultyId'];
-    return this.postService.getAllPosts(page, per_page, Boolean(showDeleted && showDeleted !== 'false'), showUnpublished, faculty_id || null);
+    return this.postService.getAllPosts(page, per_page, Boolean(showDeleted && showDeleted !== 'false'), showUnpublished, faculty_id || null, req.user?.userId || null);
   }
 
   @Get('recent')

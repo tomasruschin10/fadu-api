@@ -66,6 +66,7 @@ import { NewsletterLog } from 'src/models/newsletter-log.entity';
 import { NewsletterUnsubscribed } from 'src/models/newsletter-unsubscribed.entity';
 import { SiuImportUsage } from 'src/models/siuImportUsage.entity';
 import { AiPublicUsage } from 'src/models/aiPublicUsage.entity';
+import { UserBlock } from 'src/models/user-block.entity';
 
 export const databaseProviders = [
   {
@@ -396,6 +397,11 @@ export const databaseProviders = [
   {
     provide: 'SIU_IMPORT_USAGE_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(SiuImportUsage),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'USER_BLOCK_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(UserBlock),
     inject: ['DbConnectionToken'],
   },
 ];

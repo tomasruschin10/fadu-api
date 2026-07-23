@@ -128,6 +128,24 @@ export class UserController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Get('blocks')
+    async getBlockedUsers(@Req() req) {
+      return this.userService.getBlockedUsers(req.user.userId);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post(':id/block')
+    async blockUser(@Req() req, @Param('id', ParseIntPipe) id: number) {
+      return this.userService.blockUser(req.user.userId, id);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Delete(':id/block')
+    async unblockUser(@Req() req, @Param('id', ParseIntPipe) id: number) {
+      return this.userService.unblockUser(req.user.userId, id);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Get('companions-summary')
     async getCompanionsSummary(@Req() req) {
       return this.userService.getCompanionsSummary(req.user.userId);

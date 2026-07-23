@@ -30,6 +30,7 @@ export class PostRepository {
         showDeleted: boolean = false,
         showUnpublished: boolean = false,
         faculty_id: number | null,
+        blockedUserIds: number[] = [],
     ): Promise<PaginationResponseDto<PostResponseDto[]>> {
         const offset = (parseInt(page) - 1) * parseInt(per_page);
         const query = this.postRepository.createQueryBuilder('t')
@@ -61,6 +62,10 @@ export class PostRepository {
 
         if (filtersQueries.length > 0) {
             query.where(filtersQueries.join(' AND '), filtersValues);
+        }
+
+        if (blockedUserIds.length > 0) {
+            query.andWhere('t.user_id NOT IN (:...blockedUserIds)', { blockedUserIds });
         }
 
         const queryResult = await query.getMany();
