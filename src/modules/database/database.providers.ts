@@ -68,6 +68,7 @@ import { NewsletterLog } from 'src/models/newsletter-log.entity';
 import { NewsletterUnsubscribed } from 'src/models/newsletter-unsubscribed.entity';
 import { SiuImportUsage } from 'src/models/siuImportUsage.entity';
 import { AiPublicUsage } from 'src/models/aiPublicUsage.entity';
+import { UserBlock } from 'src/models/user-block.entity';
 import { AudienceCampaign } from 'src/models/audience-campaign.entity';
 import { EmailQueue } from 'src/models/email-queue.entity';
 import { AutomatedCampaign } from 'src/models/automated-campaign.entity';
@@ -141,6 +142,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       NewsletterUnsubscribed,
       SiuImportUsage,
       AiPublicUsage,
+      UserBlock,
       AudienceCampaign,
       EmailQueue,
       AutomatedCampaign,
