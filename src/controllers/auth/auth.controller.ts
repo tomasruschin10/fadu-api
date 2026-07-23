@@ -38,6 +38,7 @@ import {
 import { JwtAuthGuard } from "./jwt-auth.guard";
 import { LocalAuthGuard } from "./local-auth.guard";
 import { IRegisterBody, IUpdateBody } from "./interfaces/auth.interfaces";
+import { UpdateDeviceTokenDto } from "./dto/update-device-token.dto";
 import { ExtractJwt } from "passport-jwt";
 import {
   TokenDto,
@@ -192,10 +193,8 @@ export class AuthController {
   @ApiResponse({ status: 500, description: "Server Error" })
   @ApiResponse({ status: 400, description: "Incorrect Data" })
   @ApiResponse({ status: 200, description: "Success" })
-  async updateDeviceToken(@Param("id") id: number, @Body() req) {
-    if (!req.token)
-      throw new BadRequestException(["token is required and can not be empty"]);
-    return await this.authService.updateDeviceToken(id, req.token);
+  async updateDeviceToken(@Param("id") id: number, @Body() dto: UpdateDeviceTokenDto) {
+    return await this.authService.updateDeviceToken(id, dto.token);
   }
 
   @UseGuards(ThrottlerGuard)
