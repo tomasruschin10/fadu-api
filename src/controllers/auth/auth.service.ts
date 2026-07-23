@@ -8,6 +8,7 @@ import { WinstonLogger } from "@payk/nestjs-winston";
 import { UserRepository } from "src/modules/database/repositories/userRepository.service";
 import * as bcrytp from "bcrypt";
 import * as admin from "firebase-admin";
+import { OAuth2Client } from "google-auth-library";
 import * as config from "config";
 import { IRegisterBody, IUpdateBody } from "./interfaces/auth.interfaces";
 import { UserRoleRepository } from "src/modules/database/repositories/userRoleRepository.service";
@@ -103,16 +104,30 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
 
     return user;
   }
-  async loginWithGoogle(firebaseIdToken: string) {
-    let decodedToken: admin.auth.DecodedIdToken;
+  async loginWithGoogle(googleIdToken: string) {
+    // Verify Google ID token directly — no Firebase Web SDK involved.
+    // All three client IDs are valid audiences (web, android, ios).
+    const GOOGLE_CLIENT_IDS = [
+      '1044573282337-t0too7vkon8iaf2dhulhsbcrrmq59vt9.apps.googleusercontent.com', // web
+      '1044573282337-clqfcumlk8g4ih4hplta6v88lcn72cks.apps.googleusercontent.com', // android
+      '1044573282337-l2n519m10p7bp6aka5eusa0gomh9u720.apps.googleusercontent.com', // ios
+    ];
+
+    const oauthClient = new OAuth2Client();
+    let payload: any;
     try {
-      decodedToken = await admin.auth().verifyIdToken(firebaseIdToken);
+      const ticket = await oauthClient.verifyIdToken({
+        idToken: googleIdToken,
+        audience: GOOGLE_CLIENT_IDS,
+      });
+      payload = ticket.getPayload();
     } catch (e) {
-      throw new HttpException('Invalid Firebase token', HttpStatus.UNAUTHORIZED);
+      throw new HttpException('Invalid Google token', HttpStatus.UNAUTHORIZED);
     }
 
-    const { email, email_verified, uid: firebaseUid } = decodedToken;
+    const { email, email_verified, sub: googleSub } = payload;
 
+    // Google accounts always have email_verified=true, but guard anyway
     if (!email_verified) {
       throw new HttpException('Google email not verified', HttpStatus.FORBIDDEN);
     }
@@ -129,10 +144,10 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
 
     if (user.google_user === false) {
       // Auto-link: password account gets linked to Google
-      await this.userRepository.update(user.id, { google_user: true, uid: firebaseUid, isConfirm: true });
-    } else if (user.google_user === true && user.uid !== firebaseUid) {
+      await this.userRepository.update(user.id, { google_user: true, uid: googleSub, isConfirm: true });
+    } else if (user.google_user === true && user.uid !== googleSub) {
       // Sync uid if it changed
-      await this.userRepository.update(user.id, { uid: firebaseUid });
+      await this.userRepository.update(user.id, { uid: googleSub });
     }
 
     await this.userRepository.updateLastLogin(user.id);

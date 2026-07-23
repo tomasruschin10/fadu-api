@@ -86,11 +86,11 @@ export class AuthController {
   @Throttle(10, 3600)
   @Post('google-login')
   @ApiResponse({ status: 200, description: 'Authenticated via Google' })
-  @ApiResponse({ status: 401, description: 'Invalid Firebase token' })
+  @ApiResponse({ status: 401, description: 'Invalid Google token' })
   @ApiResponse({ status: 403, description: 'Email not verified' })
   @ApiResponse({ status: 404, description: 'User not found — registration needed' })
-  async googleLogin(@Body() body: { firebase_id_token: string }, @Response() res) {
-    const user = await this.authService.loginWithGoogle(body.firebase_id_token);
+  async googleLogin(@Body() body: { google_id_token: string }, @Response() res) {
+    const user = await this.authService.loginWithGoogle(body.google_id_token);
     const token = await this.generateToken(user);
     let refreshToken: string | undefined;
     try { refreshToken = await this.authService.createRefreshToken(user.id); } catch {}
