@@ -221,6 +221,7 @@ export class UserService {
   async getCompanions(callerId: number, subjectId: number): Promise<{
     subject_year: number | null;
     companions: {
+      id: number;
       name: string;
       lastname_initial: string | null;
       image: string | null;
@@ -240,6 +241,7 @@ export class UserService {
 
     const companions = await Promise.all(
       rows.map(async (r: any) => ({
+        id: Number(r.id),
         name: r.name ?? null,
         lastname_initial: r.lastname_initial ?? null,
         image: r.image_name ? await FirestorageService.getFileUrl(r.image_name) : null,

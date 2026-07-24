@@ -113,6 +113,7 @@ export class UserSubjectRepository {
   async getCompanions(subjectId: number, requestingUserId: number): Promise<any[]> {
     return this.userSubjectsRepository.manager.query(`
       SELECT
+        u.id,
         u.name,
         LEFT(u.lastname, 1)   AS lastname_initial,
         u.instagram,
