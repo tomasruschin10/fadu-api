@@ -73,6 +73,7 @@ import { AudienceCampaign } from 'src/models/audience-campaign.entity';
 import { EmailQueue } from 'src/models/email-queue.entity';
 import { AutomatedCampaign } from 'src/models/automated-campaign.entity';
 import { CampaignSend } from 'src/models/campaign-send.entity';
+import { ContentReport } from 'src/models/contentReport.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -147,6 +148,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       EmailQueue,
       AutomatedCampaign,
       CampaignSend,
+      ContentReport,
     ],
     migrations: [__dirname + '/../../migrations/*.js'],
     migrationsRun: (process.env.NODE_ENV ?? 'development') === 'production',

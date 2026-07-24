@@ -125,6 +125,13 @@ export class PostController {
     return this.postService.getPostsByUserId(userId);
   }
 
+  @Post(':id/report')
+  @ApiOperation({ summary: 'Report a post' })
+  @ApiParam({ name: 'id', type: 'number' })
+  async reportPost(@Param('id') id: number, @Body() body: { reason?: string }, @Req() req): Promise<{ message: string }> {
+    return this.postService.reportPost(+id, req.user.userId, body?.reason);
+  }
+
   @Get('thread/:threadId')
   @ApiOperation({ summary: 'Get posts by thread id' })
   @ApiParam({ name: 'threadId', type: 'number' })

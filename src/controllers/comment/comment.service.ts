@@ -6,6 +6,7 @@ import { CommentResponseDto } from './dto/response-comment.dto';
 import { plainToClass } from 'class-transformer';
 import { PostRepository } from 'src/modules/database/repositories/postRepository.service';
 import { UserActionService } from '../userAction/userAction.service';
+import { ContentReportRepository } from 'src/modules/database/repositories/contentReportRepository.service';
 
 @Injectable()
 export class CommentService {
@@ -13,6 +14,7 @@ export class CommentService {
     private commentRepository: CommentRepository,
     private postRepository: PostRepository,
     private readonly userActionService: UserActionService,
+    private readonly contentReportRepository: ContentReportRepository,
   ) {}
 
   async create(commentData: PayloadComment): Promise<CommentResponseDto> {
@@ -94,6 +96,11 @@ export class CommentService {
   async getRecentComments(limit: number = 10): Promise<CommentResponseDto[]> {
     const comments = await this.commentRepository.getRecentComments(limit);
     return comments;
+  }
+
+  async reportComment(commentId: number, reporterId: number, reason?: string): Promise<{ message: string }> {
+    await this.contentReportRepository.create(reporterId, 'comment', commentId, reason);
+    return { message: 'Reporte recibido.' };
   }
 
   private toResponseDto(comment: Comment): CommentResponseDto {

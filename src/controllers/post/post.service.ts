@@ -11,6 +11,7 @@ import { UserActionService } from '../userAction/userAction.service';
 import { ThreadRepository } from '@/modules/database/repositories/threadRepository.service';
 import { CareerRepository } from '@/modules/database/repositories/careerRepository.service';
 import { UserBlockRepository } from 'src/modules/database/repositories/userBlockRepository.service';
+import { ContentReportRepository } from 'src/modules/database/repositories/contentReportRepository.service';
 
 @Injectable()
 export class PostService {
@@ -24,6 +25,7 @@ export class PostService {
     private readonly threadRepository: ThreadRepository,
     private readonly careerRepository: CareerRepository,
     private readonly userBlockRepository: UserBlockRepository,
+    private readonly contentReportRepository: ContentReportRepository,
   ) {}
 
   private logInfo(method: string, message: string, data?: any) {
@@ -231,5 +233,10 @@ export class PostService {
       return null;
     }
     return careerId;
+  }
+
+  async reportPost(postId: number, reporterId: number, reason?: string): Promise<{ message: string }> {
+    await this.contentReportRepository.create(reporterId, 'post', postId, reason);
+    return { message: 'Reporte recibido.' };
   }
 }

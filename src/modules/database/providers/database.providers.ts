@@ -67,6 +67,7 @@ import { NewsletterUnsubscribed } from 'src/models/newsletter-unsubscribed.entit
 import { SiuImportUsage } from 'src/models/siuImportUsage.entity';
 import { AiPublicUsage } from 'src/models/aiPublicUsage.entity';
 import { UserBlock } from 'src/models/user-block.entity';
+import { ContentReport } from 'src/models/contentReport.entity';
 
 export const databaseProviders = [
   {
@@ -402,6 +403,11 @@ export const databaseProviders = [
   {
     provide: 'USER_BLOCK_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(UserBlock),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'CONTENT_REPORT_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(ContentReport),
     inject: ['DbConnectionToken'],
   },
 ];

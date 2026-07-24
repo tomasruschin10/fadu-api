@@ -69,6 +69,13 @@ export class CommentController {
     return this.commentService.softDelete(id);
   }
 
+  @Post(':id/report')
+  @ApiOperation({ summary: 'Report a comment' })
+  @ApiParam({ name: 'id', type: 'number' })
+  async reportComment(@Param('id', ParseIntPipe) id: number, @Body() body: { reason?: string }, @Req() req): Promise<{ message: string }> {
+    return this.commentService.reportComment(id, req.user.userId, body?.reason);
+  }
+
   @Get('post/:postId')
   @ApiOperation({ summary: 'Get comments by post id' })
   @ApiParam({ name: 'postId', type: 'number' })

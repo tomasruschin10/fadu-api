@@ -61,6 +61,7 @@ import { OpinionReportRepository } from 'src/modules/database/repositories/opini
 import { OpinionUsefulRepository } from 'src/modules/database/repositories/opinionUsefulRepository.service';
 import { AiPublicUsageRepository } from 'src/modules/database/repositories/aiPublicUsageRepository.service';
 import { UserBlockRepository } from 'src/modules/database/repositories/userBlockRepository.service';
+import { ContentReportRepository } from 'src/modules/database/repositories/contentReportRepository.service';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -124,4 +125,5 @@ export const repositories = [
     OpinionUsefulRepository,
     AiPublicUsageRepository,
     UserBlockRepository,
+    ContentReportRepository,
 ]
