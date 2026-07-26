@@ -59,6 +59,7 @@ import { SiuImportModule } from "src/modules/siu-import/siu-import.module";
 import { AudiencesModule } from "src/controllers/audiences/audiences.module";
 import { AutomatedCampaignsModule } from "src/controllers/automated-campaigns/automated-campaigns.module";
 import { ConsentModule } from "src/controllers/consent/consent.module";
+import { StudyGroupsModule } from "src/controllers/study-groups/study-groups.module";
 
 export const controllers = [
   AuthModule,
@@ -122,4 +123,5 @@ export const controllers = [
   AudiencesModule,
   AutomatedCampaignsModule,
   ConsentModule,
+  StudyGroupsModule,
 ];

@@ -3,6 +3,7 @@ import { SubjectParentRepository } from 'src/modules/database/repositories/subje
 import { SubjectRepository } from 'src/modules/database/repositories/subjectRepository.service';
 import { UserSubjectRepository } from '../../modules/database/repositories/userSubjectRepository.service';
 import { UserActionService } from '../userAction/userAction.service';
+import { StudyGroupsService } from '../study-groups/study-groups.service';
 @Injectable()
 export class UserSubjectService {
 
@@ -11,6 +12,7 @@ export class UserSubjectService {
       private readonly subjectRepository: SubjectRepository,
       private readonly subjectParentRepository: SubjectParentRepository,
       private readonly userActionService: UserActionService,
+      private readonly studyGroupsService: StudyGroupsService,
 
    ) { }
 
@@ -28,6 +30,9 @@ export class UserSubjectService {
       if (request.status === 'approved') {
          await this.userActionService.checkAndCreateAction("ADD_SUBJECT_NOTE", userSubject.user_id, userSubject.subject_id)
          await this.userActionService.checkIfYearIsCompleteAndCreateAction(userSubject.user_id, userSubject.subject_id)
+      }
+      if (request.status === 'in_progress') {
+        this.studyGroupsService.joinGroup(userSubject.subject_id, userSubject.user_id).catch(() => {});
       }
       return userSubject;
    }
