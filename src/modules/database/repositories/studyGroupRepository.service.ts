@@ -68,10 +68,6 @@ export class StudyGroupRepository {
     const rows: any[] = await this.memberRepo.query(
       `SELECT
          sgm.user_id,
-         sgm.joined_at,
-         u.username,
-         u.name,
-         u.avatar,
          (
            SELECT COUNT(*) > 0
            FROM user_subjects us
@@ -80,9 +76,8 @@ export class StudyGroupRepository {
              AND us.status = 'in_progress'
          ) AS cursing
        FROM study_group_members sgm
-       INNER JOIN users u ON u.id = sgm.user_id
        WHERE sgm.group_id = ?
-       ORDER BY sgm.joined_at ASC`,
+       ORDER BY sgm.user_id ASC`,
       [subjectId, group.id],
     );
 
@@ -94,11 +89,7 @@ export class StudyGroupRepository {
       semester: group.semester,
       members: rows.map((r) => ({
         user_id: Number(r.user_id),
-        username: r.username,
-        name: r.name,
-        avatar: r.avatar || null,
         cursing: Boolean(Number(r.cursing)),
-        joined_at: r.joined_at,
       })),
     };
   }
