@@ -54,11 +54,7 @@ export class StudyGroupRepository {
     semester: string;
     members: Array<{
       user_id: number;
-      username: string;
-      name: string;
-      avatar: string | null;
       cursing: boolean;
-      joined_at: Date;
     }>;
   } | null> {
     const semester = currentSemester();
