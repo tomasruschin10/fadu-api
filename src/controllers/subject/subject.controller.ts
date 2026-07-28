@@ -82,9 +82,16 @@ export class SubjectController {
      * NO borrar ni renombrar sin actualizar ssr-api.ts en faduweb primero.
      */
     @Get('meta/chair-stats-list')
-    @ApiResponse({ status: 200, description: 'Chair pairs ≥3 opinions for sitemap — excluye ghost professors' })
+    @ApiResponse({ status: 200, description: 'Chair pairs ≥1 opinion for sitemap — excluye ghost professors' })
     async getChairsForSitemap() {
       return this.subjectService.getChairsForSitemap();
+    }
+
+    @Get('meta/correlatives/:id')
+    @ApiParam({ name: 'id', required: true, description: 'Subject ID' })
+    @ApiResponse({ status: 200, description: 'Prerequisite subjects for this subject (correlativas)' })
+    async getCorrelatives(@Param('id', ParseIntPipe) id: number) {
+      return this.subjectService.getCorrelatives(id);
     }
 
     // TODO-TEMPORAL: borrar después de usar las URLs para Search Console

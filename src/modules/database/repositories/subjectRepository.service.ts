@@ -162,6 +162,7 @@ export class SubjectRepository {
      * ⚠️ PERMANENTE — el sitemap de faduweb depende de este método.
      * faduweb/src/lib/ssr-api.ts → fetchChairsForSitemap() → GET /subject/meta/chair-stats-list
      * NO borrar sin migrar ssr-api.ts en faduweb primero.
+     * Umbral: ≥1 opinión — alineado con el umbral de noindex en [slug].astro.
      */
     async getChairsForSitemap(): Promise<{ subject_id: number; subject_name: string; professor: string; opinion_count: number }[]> {
         return this.subjectsRepository.manager.query(`
@@ -176,9 +177,24 @@ export class SubjectRepository {
               AND o.professor != ''
               AND LOWER(o.professor) NOT LIKE '%no estoy segur%'
             GROUP BY o.subject_id, s.name, o.professor
-            HAVING COUNT(*) >= 3
+            HAVING COUNT(*) >= 1
             ORDER BY opinion_count DESC
         `);
+    }
+
+    /**
+     * GET /subject/meta/correlatives/:id — retorna las correlativas (prerrequisitos)
+     * de una materia como array de { id, name }. Usado por faduweb/catedra/[id]/[slug].astro.
+     */
+    async getCorrelatives(subjectId: number): Promise<{ id: number; name: string }[]> {
+        const rows: { id: number; name: string }[] = await this.subjectsRepository.manager.query(`
+            SELECT sp.subject_parent_id AS id, s.name
+            FROM subject_parents sp
+            JOIN subjects s ON s.id = sp.subject_parent_id
+            WHERE sp.subject_id = ?
+            ORDER BY s.name ASC
+        `, [subjectId]);
+        return rows;
     }
 
 }

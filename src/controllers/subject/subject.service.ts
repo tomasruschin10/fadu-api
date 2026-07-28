@@ -187,6 +187,10 @@ export class SubjectService {
     return this.subjectRepository.getChairsForSitemap();
   }
 
+  async getCorrelatives(subjectId: number) {
+    return this.subjectRepository.getCorrelatives(subjectId);
+  }
+
   // TODO-TEMPORAL: borrar una vez extraídas las URLs para Search Console
   async getTopChairs() {
     // Slugify replicada exactamente desde faduweb/src/lib/faculty-slug.ts → slugify()
