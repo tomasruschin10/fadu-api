@@ -76,6 +76,7 @@ import { CampaignSend } from 'src/models/campaign-send.entity';
 import { ContentReport } from 'src/models/contentReport.entity';
 import { StudyGroup } from 'src/models/studyGroup.entity';
 import { StudyGroupMember } from 'src/models/studyGroupMember.entity';
+import { ResourceReport } from 'src/models/resourceReport.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -153,6 +154,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       ContentReport,
       StudyGroup,
       StudyGroupMember,
+      ResourceReport,
     ],
     migrations: [__dirname + '/../../migrations/*.js'],
     migrationsRun: (process.env.NODE_ENV ?? 'development') === 'production',
