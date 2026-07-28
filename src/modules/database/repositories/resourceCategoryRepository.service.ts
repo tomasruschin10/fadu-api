@@ -20,20 +20,26 @@ export class ResourceCategoryRepository {
         return resourceCategory
     }
 
-    async getAll(data): Promise<ResourceCategory[] | string> {
-        let query = ''
-        data.subject ? query += `rr.subject_id = ${data.subject}` : ''
-        if (data.search) {
-            query != "" ? query += ' AND ' : ''
-            query += `rr.name LIKE '%${data.search}%'`
+    async getAll(data: { subject?: number | string; subject_id?: number | string; search?: string }): Promise<ResourceCategory[]> {
+        const subjectId = data.subject_id ?? data.subject;
+
+        // Build the JOIN condition so active filtering happens at the join level,
+        // keeping all categories in the result even when they have no matching resources.
+        let joinCondition = 'rr.active = :active';
+        const joinParams: Record<string, any> = { active: true };
+
+        if (subjectId) {
+            joinCondition += ' AND rr.subject_id = :subjectId';
+            joinParams.subjectId = Number(subjectId);
         }
-        return await this.resourceCategorysRepository.createQueryBuilder('r')
-            .leftJoinAndSelect('r.resources', 'rr')
+
+        const qb = this.resourceCategorysRepository.createQueryBuilder('r')
+            .leftJoinAndSelect('r.resources', 'rr', joinCondition, joinParams)
             .leftJoinAndSelect('rr.user', 'rru')
             .leftJoinAndSelect('rr.image', 'rri')
-            .where(query)
-            .orderBy('r.id', 'DESC')
-            .getMany()
+            .orderBy('r.id', 'DESC');
+
+        return qb.getMany();
     }
 
 

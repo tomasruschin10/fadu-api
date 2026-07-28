@@ -70,6 +70,7 @@ import { UserBlock } from 'src/models/user-block.entity';
 import { ContentReport } from 'src/models/contentReport.entity';
 import { StudyGroup } from 'src/models/studyGroup.entity';
 import { StudyGroupMember } from 'src/models/studyGroupMember.entity';
+import { ResourceReport } from 'src/models/resourceReport.entity';
 
 export const databaseProviders = [
   {
@@ -420,6 +421,11 @@ export const databaseProviders = [
   {
     provide: 'STUDY_GROUP_MEMBER_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(StudyGroupMember),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'RESOURCE_REPORT_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(ResourceReport),
     inject: ['DbConnectionToken'],
   },
 ];

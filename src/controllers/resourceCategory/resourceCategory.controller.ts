@@ -1,4 +1,4 @@
-import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, Query, Headers} from '@nestjs/common';
+import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, Query, Headers, DefaultValuePipe} from '@nestjs/common';
 
 import { ResourceCategoryService } from './resourceCategory.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -28,7 +28,7 @@ export class ResourceCategoryController {
     @Get('all/')
     @ApiResponse ({status: 500, description: 'Server Error'})
     @ApiResponse({status: 200, description: 'Correct', type: resourceCategoryDto})
-    async getAll(@Query() data: {subject: number,search: string}) {
+    async getAll(@Query() data: { subject?: number; subject_id?: number; search?: string }) {
       return await this.resourceCategoryService.getAll(data);
     }
 

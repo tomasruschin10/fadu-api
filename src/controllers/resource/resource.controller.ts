@@ -1,4 +1,4 @@
-import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Patch} from '@nestjs/common';
+import {Body, Controller, Get, HttpException, HttpStatus, Post, Request, Response, Res, UseGuards, Put, Param, ParseIntPipe, Delete, UseInterceptors, UploadedFile, BadRequestException, Patch, Req} from '@nestjs/common';
 
 import { ResourceService } from './resource.service';
 import { ApiTags, ApiParam, ApiResponse } from '@nestjs/swagger';
@@ -93,6 +93,36 @@ export class ResourceController {
     @ApiResponse({status: 200, description: 'Record Removed', type: resourceDto})
     async delete(@Param('id', ParseIntPipe) id: number) {
       return await this.resourceService.delete(id);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Get('reports')
+    @ApiResponse({ status: 200, description: 'Aggregated resource reports' })
+    async listReports() {
+      return await this.resourceService.listReports();
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Delete('reports/:resourceId')
+    @ApiParam({ name: 'resourceId', required: true })
+    @ApiResponse({ status: 200, description: 'Reports dismissed' })
+    async dismissReports(@Param('resourceId', ParseIntPipe) resourceId: number) {
+      return await this.resourceService.dismissReports(resourceId);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Post(':id/report')
+    @ApiParam({ name: 'id', required: true, description: 'Resource id' })
+    @ApiResponse({ status: 201, description: 'Report registered' })
+    @ApiResponse({ status: 400, description: 'Invalid reason' })
+    @ApiResponse({ status: 404, description: 'Resource not found' })
+    async report(
+      @Param('id', ParseIntPipe) id: number,
+      @Body() body: { reason: string },
+      @Req() req: any,
+    ) {
+      const userId = req.user.userId;
+      return await this.resourceService.report(id, userId, body?.reason);
     }
 
     async uploadFile(file) {

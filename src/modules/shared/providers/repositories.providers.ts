@@ -63,6 +63,7 @@ import { AiPublicUsageRepository } from 'src/modules/database/repositories/aiPub
 import { UserBlockRepository } from 'src/modules/database/repositories/userBlockRepository.service';
 import { ContentReportRepository } from 'src/modules/database/repositories/contentReportRepository.service';
 import { StudyGroupRepository } from 'src/modules/database/repositories/studyGroupRepository.service';
+import { ResourceReportRepository } from 'src/modules/database/repositories/resourceReportRepository.service';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -128,4 +129,5 @@ export const repositories = [
     UserBlockRepository,
     ContentReportRepository,
     StudyGroupRepository,
+    ResourceReportRepository,
 ]
