@@ -5,9 +5,11 @@ import { StudyGroupMember } from 'src/models/studyGroupMember.entity';
 
 function currentSemester(): string {
   const now = new Date();
-  const month = now.getMonth() + 1; // 1-12
   const year = now.getFullYear();
-  return month <= 7 ? `${year}-1` : `${year}-2`;
+  const month = now.getMonth() + 1; // 1-12
+  // Cuatrimestre 2: julio–diciembre (pre-inscripción arranca en julio, clases el 10-ago).
+  // Cuatrimestre 1: enero–junio.
+  return month >= 7 ? `${year}-2` : `${year}-1`;
 }
 
 @Injectable()
