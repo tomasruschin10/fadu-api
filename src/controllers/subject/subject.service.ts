@@ -212,11 +212,14 @@ export class SubjectService {
     }));
   }
 
-  async getCursandoCount(ids: number[]): Promise<{ total: number }> {
-    if (ids.length === 0) return { total: 0 };
+  async getCursandoCount(ids: number[]): Promise<Record<number, number>> {
+    if (ids.length === 0) return {};
     const rows = await this.subjectRepository.getCursandoCountBatch(ids);
-    const total = rows.reduce((sum, r) => sum + Number(r.count), 0);
-    return { total };
+    const result: Record<number, number> = {};
+    for (const r of rows) {
+      result[r.subject_id] = Number(r.count);
+    }
+    return result;
   }
 
 }
