@@ -281,8 +281,11 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
       if (registerData.terms_accepted) registerData.terms_accepted_at = new Date();
       if (registerData.marketing_consent) registerData.marketing_consent_at = new Date();
 
-      const user = await this.userRepository.register(registerData);
-      await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
+      const user = await this.userRepository.runInTransaction(async (manager) => {
+        const u = await this.userRepository.registerWithManager(registerData, manager);
+        await this.userRoleRepository.saveUserRoleWithManager(u.id, registerData.role_id, manager);
+        return u;
+      });
 
       if (!registerData.uid) {
         await this.update(user.id, { uid: user.id }, null);
@@ -310,8 +313,11 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
       if (registerData.terms_accepted) registerData.terms_accepted_at = new Date();
       if (registerData.marketing_consent) registerData.marketing_consent_at = new Date();
 
-      const user = await this.userRepository.register(registerData);
-      await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
+      const user = await this.userRepository.runInTransaction(async (manager) => {
+        const u = await this.userRepository.registerWithManager(registerData, manager);
+        await this.userRoleRepository.saveUserRoleWithManager(u.id, registerData.role_id, manager);
+        return u;
+      });
 
       if (!registerData.uid) {
         await this.update(user.id, { uid: user.id }, null);
@@ -342,8 +348,11 @@ ${data ? `Data: ${JSON.stringify(data, null, 2)}` : ''}
       if (registerData.terms_accepted) registerData.terms_accepted_at = new Date();
       if (registerData.marketing_consent) registerData.marketing_consent_at = new Date();
 
-      const user = await this.userRepository.register(registerData);
-      await this.userRoleRepository.saveUserRole(user.id, registerData.role_id);
+      const user = await this.userRepository.runInTransaction(async (manager) => {
+        const u = await this.userRepository.registerWithManager(registerData, manager);
+        await this.userRoleRepository.saveUserRoleWithManager(u.id, registerData.role_id, manager);
+        return u;
+      });
 
       if (!registerData.uid) {
         await this.update(user.id, { uid: user.id }, null);

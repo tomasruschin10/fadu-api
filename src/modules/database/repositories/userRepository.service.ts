@@ -5,7 +5,7 @@ import {
   HttpException,
   BadRequestException,
 } from "@nestjs/common";
-import { Brackets, Repository } from "typeorm";
+import { Brackets, EntityManager, Repository } from "typeorm";
 import { User } from "../../../models/user.entity";
 import * as bcrypt from "bcrypt";
 import { RewardsRequestStatus } from "src/controllers/rewards-requests/enum/status.enum";
@@ -160,6 +160,40 @@ export class UserRepository {
     return this.usersRepository.save(user);
   }
 
+  runInTransaction<T>(work: (manager: EntityManager) => Promise<T>): Promise<T> {
+    return this.usersRepository.manager.transaction(work);
+  }
+
+  async registerWithManager(request: any, manager: EntityManager): Promise<User> {
+    const hash = await bcrypt.hash(request.password, 12);
+    const user = manager.create(User, {
+      username: request.username,
+      email: request.email,
+      password: hash,
+      name: request.name ? request.name : null,
+      lastname: request.lastname ? request.lastname : null,
+      phone: request.phone ? request.phone : null,
+      instagram: request.instagram ? request.instagram : null,
+      web: request.web ? request.web : null,
+      active: request.active,
+      uid: request.uid ? request.uid : null,
+      career_id: request.career_id ? request.career_id : null,
+      image_id: request.image_id,
+      google_user: request.google_user ? request.google_user : false,
+      apple_user: request.apple_user ? request.apple_user : false,
+      device_token: request.device_token ? request.device_token : null,
+      isConfirm: request.isConfirm ? request.isConfirm : false,
+      emailConfirmationCode: request.emailConfirmationCode
+        ? request.emailConfirmationCode
+        : null,
+      terms_accepted_at: request.terms_accepted_at ?? null,
+      marketing_consent: request.marketing_consent ?? false,
+      marketing_consent_at: request.marketing_consent_at ?? null,
+    });
+    await manager.save(user);
+    return user;
+  }
+
   async register(request) {
     const hash = await bcrypt.hash(request.password, 12);
     const user = this.usersRepository.create({
@@ -206,6 +240,7 @@ export class UserRepository {
       .leftJoinAndSelect("u.userRole", "ur")
       .innerJoinAndSelect("ur.role", "r")
       .leftJoinAndSelect("u.career", "uc")
+      .leftJoinAndSelect("u.faculty", "uf")
       .leftJoinAndSelect("u.image", "ui")
       .where(id ? `ur.role_id = :roleId` : "1=1", id ? { roleId: id } : {})
       .andWhere(
@@ -254,6 +289,7 @@ export class UserRepository {
       .leftJoinAndSelect("u.userRole", "ur")
       .innerJoinAndSelect("ur.role", "r")
       .leftJoinAndSelect("u.career", "uc")
+      .leftJoinAndSelect("u.faculty", "uf")
       .leftJoinAndSelect("u.image", "ui")
       .where(id ? `ur.role_id = :roleId` : "1=1", id ? { roleId: id } : {})
       .andWhere(
