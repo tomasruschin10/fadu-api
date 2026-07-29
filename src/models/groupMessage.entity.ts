@@ -22,6 +22,9 @@ export class GroupMessage {
   @Column({ type: 'varchar', length: 2000 })
   body: string;
 
+  @Column({ type: 'tinyint', default: 0 })
+  hidden: number;
+
   @CreateDateColumn({ type: 'timestamp', precision: 6 })
   created_at: Date;
 }

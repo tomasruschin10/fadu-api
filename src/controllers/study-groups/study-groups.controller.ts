@@ -11,6 +11,12 @@ class PostMessageDto {
   body: string;
 }
 
+class ReportMessageDto {
+  @IsString()
+  @MinLength(1)
+  reason: string;
+}
+
 @ApiTags('StudyGroups')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
@@ -64,5 +70,19 @@ export class StudyGroupsController {
   ) {
     const afterIdNum = afterId != null ? parseInt(afterId, 10) : undefined;
     return this.studyGroupsService.getMessages(groupId, req.user.userId, afterIdNum);
+  }
+
+  @Post(':groupId/messages/:messageId/report')
+  @ApiOperation({ summary: 'Report a message. Auto-hides at 3 reports. Valid reasons: spam, offensive, false_info, copyright, other.' })
+  @ApiParam({ name: 'groupId', type: 'number' })
+  @ApiParam({ name: 'messageId', type: 'number' })
+  @HttpCode(HttpStatus.CREATED)
+  async reportMessage(
+    @Param('groupId', ParseIntPipe) groupId: number,
+    @Param('messageId', ParseIntPipe) messageId: number,
+    @Body() dto: ReportMessageDto,
+    @Req() req,
+  ) {
+    return this.studyGroupsService.reportMessage(groupId, messageId, req.user.userId, dto.reason);
   }
 }

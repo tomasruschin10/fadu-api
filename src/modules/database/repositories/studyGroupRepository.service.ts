@@ -3,8 +3,11 @@ import { Repository } from 'typeorm';
 import { StudyGroup } from 'src/models/studyGroup.entity';
 import { StudyGroupMember } from 'src/models/studyGroupMember.entity';
 import { GroupMessage } from 'src/models/groupMessage.entity';
+import { GroupMessageReport } from 'src/models/groupMessageReport.entity';
 
-const CHAT_PAGE_SIZE = 50; // mensajes por carga inicial
+const CHAT_PAGE_SIZE = 50;
+const AUTO_HIDE_THRESHOLD = 3;
+const VALID_REPORT_REASONS = new Set(['spam', 'offensive', 'false_info', 'copyright', 'other']);
 
 function formatDisplayName(name: string | null, lastname: string | null, email: string): string {
   const firstName = (name ?? '').trim().split(/\s+/)[0] || email.split('@')[0];
@@ -30,6 +33,8 @@ export class StudyGroupRepository {
     private readonly memberRepo: Repository<StudyGroupMember>,
     @Inject('GROUP_MESSAGE_REPOSITORY')
     private readonly messageRepo: Repository<GroupMessage>,
+    @Inject('GROUP_MESSAGE_REPORT_REPOSITORY')
+    private readonly reportRepo: Repository<GroupMessageReport>,
   ) {}
 
   getSemester(): string {
@@ -145,26 +150,24 @@ export class StudyGroupRepository {
     let rows: any[];
 
     if (afterId != null) {
-      // Polling incremental: mensajes con id > afterId (entero, sin ambigüedad de precisión)
       rows = await this.messageRepo.query(
         `SELECT gm.id, gm.group_id, gm.user_id, gm.body, gm.created_at,
                 u.name, u.lastname, u.email
          FROM group_messages gm
          JOIN users u ON u.id = gm.user_id
-         WHERE gm.group_id = ? AND gm.id > ?
+         WHERE gm.group_id = ? AND gm.id > ? AND gm.hidden = 0
          ORDER BY gm.id ASC
          LIMIT 200`,
         [groupId, afterId],
       );
     } else {
-      // Carga inicial: últimos N mensajes en orden cronológico
       rows = await this.messageRepo.query(
         `SELECT * FROM (
            SELECT gm.id, gm.group_id, gm.user_id, gm.body, gm.created_at,
                   u.name, u.lastname, u.email
            FROM group_messages gm
            JOIN users u ON u.id = gm.user_id
-           WHERE gm.group_id = ?
+           WHERE gm.group_id = ? AND gm.hidden = 0
            ORDER BY gm.id DESC
            LIMIT ?
          ) sub
@@ -181,5 +184,41 @@ export class StudyGroupRepository {
       body: r.body,
       created_at: r.created_at,
     }));
+  }
+
+  async getGroupMemberIds(groupId: number): Promise<number[]> {
+    const rows = await this.memberRepo.find({ where: { group_id: groupId } });
+    return rows.map((r) => r.user_id);
+  }
+
+  async reportMessage(
+    groupId: number,
+    messageId: number,
+    userId: number,
+    reason: string,
+  ): Promise<{ already_reported: boolean; auto_hidden: boolean; total_reports: number }> {
+    if (!VALID_REPORT_REASONS.has(reason)) {
+      throw new Error('invalid_reason');
+    }
+
+    // El mensaje debe pertenecer al grupo (evitar reportes cross-group)
+    const msg = await this.messageRepo.findOne({ where: { id: messageId, group_id: groupId } });
+    if (!msg) throw new Error('not_found');
+
+    const existing = await this.reportRepo.findOne({ where: { message_id: messageId, user_id: userId } });
+    if (existing) return { already_reported: true, auto_hidden: false, total_reports: 0 };
+
+    const report = this.reportRepo.create({ message_id: messageId, user_id: userId, reason });
+    await this.reportRepo.save(report);
+
+    const totalReports = await this.reportRepo.count({ where: { message_id: messageId } });
+
+    let autoHidden = false;
+    if (totalReports >= AUTO_HIDE_THRESHOLD && !msg.hidden) {
+      await this.messageRepo.update(messageId, { hidden: 1 });
+      autoHidden = true;
+    }
+
+    return { already_reported: false, auto_hidden: autoHidden, total_reports: totalReports };
   }
 }
