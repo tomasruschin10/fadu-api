@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ForbiddenException } from '@nestjs/common';
 import { StudyGroupRepository } from 'src/modules/database/repositories/studyGroupRepository.service';
 
 @Injectable()
@@ -16,5 +16,17 @@ export class StudyGroupsService {
 
   async getGroup(subjectId: number) {
     return this.studyGroupRepository.getGroupWithMembers(subjectId);
+  }
+
+  async postMessage(groupId: number, userId: number, body: string) {
+    const isMember = await this.studyGroupRepository.isMember(groupId, userId);
+    if (!isMember) throw new ForbiddenException('No sos miembro de este grupo.');
+    return this.studyGroupRepository.postMessage(groupId, userId, body);
+  }
+
+  async getMessages(groupId: number, userId: number, since?: Date) {
+    const isMember = await this.studyGroupRepository.isMember(groupId, userId);
+    if (!isMember) throw new ForbiddenException('No sos miembro de este grupo.');
+    return this.studyGroupRepository.getMessages(groupId, since);
   }
 }

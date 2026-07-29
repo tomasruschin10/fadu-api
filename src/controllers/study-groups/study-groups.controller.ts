@@ -1,7 +1,15 @@
-import { Controller, Get, Post, Delete, Param, ParseIntPipe, Req, UseGuards, HttpCode, HttpStatus, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Param, ParseIntPipe, Req, UseGuards, HttpCode, HttpStatus, NotFoundException, Body, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
+import { IsString, MaxLength, MinLength } from 'class-validator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { StudyGroupsService } from './study-groups.service';
+
+class PostMessageDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(2000)
+  body: string;
+}
 
 @ApiTags('StudyGroups')
 @ApiBearerAuth()
@@ -33,5 +41,28 @@ export class StudyGroupsController {
     const group = await this.studyGroupsService.getGroup(subjectId);
     if (!group) throw new NotFoundException('No hay grupo de estudio activo para esta materia.');
     return group;
+  }
+
+  @Post(':groupId/messages')
+  @ApiOperation({ summary: 'Post a message to a study group chat (members only).' })
+  @ApiParam({ name: 'groupId', type: 'number' })
+  async postMessage(
+    @Param('groupId', ParseIntPipe) groupId: number,
+    @Body() dto: PostMessageDto,
+    @Req() req,
+  ) {
+    return this.studyGroupsService.postMessage(groupId, req.user.userId, dto.body.trim());
+  }
+
+  @Get(':groupId/messages')
+  @ApiOperation({ summary: 'Poll messages for a study group. Pass ?since=<ISO timestamp> for incremental updates. Returns last 50 on first load.' })
+  @ApiParam({ name: 'groupId', type: 'number' })
+  async getMessages(
+    @Param('groupId', ParseIntPipe) groupId: number,
+    @Query('since') since: string | undefined,
+    @Req() req,
+  ) {
+    const sinceDate = since ? new Date(since) : undefined;
+    return this.studyGroupsService.getMessages(groupId, req.user.userId, sinceDate);
   }
 }

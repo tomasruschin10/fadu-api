@@ -2,6 +2,15 @@ import { Injectable, Inject } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { StudyGroup } from 'src/models/studyGroup.entity';
 import { StudyGroupMember } from 'src/models/studyGroupMember.entity';
+import { GroupMessage } from 'src/models/groupMessage.entity';
+
+const CHAT_PAGE_SIZE = 50; // mensajes por carga inicial
+
+function formatDisplayName(name: string | null, lastname: string | null, email: string): string {
+  const firstName = (name ?? '').trim().split(/\s+/)[0] || email.split('@')[0];
+  const lastInitial = (lastname ?? '').trim().split(/\s+/)[0]?.[0] ?? '';
+  return lastInitial ? `${firstName} ${lastInitial}.` : firstName;
+}
 
 function currentSemester(): string {
   const now = new Date();
@@ -19,6 +28,8 @@ export class StudyGroupRepository {
     private readonly groupRepo: Repository<StudyGroup>,
     @Inject('STUDY_GROUP_MEMBER_REPOSITORY')
     private readonly memberRepo: Repository<StudyGroupMember>,
+    @Inject('GROUP_MESSAGE_REPOSITORY')
+    private readonly messageRepo: Repository<GroupMessage>,
   ) {}
 
   getSemester(): string {
@@ -90,5 +101,84 @@ export class StudyGroupRepository {
         cursing: Boolean(Number(r.cursing)),
       })),
     };
+  }
+
+  async isMember(groupId: number, userId: number): Promise<boolean> {
+    const row = await this.memberRepo.findOne({ where: { group_id: groupId, user_id: userId } });
+    return !!row;
+  }
+
+  async postMessage(groupId: number, userId: number, body: string): Promise<{
+    id: number;
+    group_id: number;
+    user_id: number;
+    display_name: string;
+    body: string;
+    created_at: Date;
+  }> {
+    const msg = this.messageRepo.create({ group_id: groupId, user_id: userId, body });
+    const saved = await this.messageRepo.save(msg);
+
+    const rows: any[] = await this.messageRepo.query(
+      'SELECT name, lastname, email FROM users WHERE id = ? LIMIT 1',
+      [userId],
+    );
+    const u = rows[0] ?? {};
+    return {
+      id: saved.id,
+      group_id: saved.group_id,
+      user_id: saved.user_id,
+      display_name: formatDisplayName(u.name ?? null, u.lastname ?? null, u.email ?? ''),
+      body: saved.body,
+      created_at: saved.created_at,
+    };
+  }
+
+  async getMessages(groupId: number, since?: Date): Promise<Array<{
+    id: number;
+    group_id: number;
+    user_id: number;
+    display_name: string;
+    body: string;
+    created_at: Date;
+  }>> {
+    let rows: any[];
+
+    if (since) {
+      rows = await this.messageRepo.query(
+        `SELECT gm.id, gm.group_id, gm.user_id, gm.body, gm.created_at,
+                u.name, u.lastname, u.email
+         FROM group_messages gm
+         JOIN users u ON u.id = gm.user_id
+         WHERE gm.group_id = ? AND gm.created_at > ?
+         ORDER BY gm.created_at ASC
+         LIMIT 200`,
+        [groupId, since],
+      );
+    } else {
+      // Carga inicial: últimos N mensajes, devueltos en orden cronológico
+      rows = await this.messageRepo.query(
+        `SELECT * FROM (
+           SELECT gm.id, gm.group_id, gm.user_id, gm.body, gm.created_at,
+                  u.name, u.lastname, u.email
+           FROM group_messages gm
+           JOIN users u ON u.id = gm.user_id
+           WHERE gm.group_id = ?
+           ORDER BY gm.created_at DESC
+           LIMIT ?
+         ) sub
+         ORDER BY sub.created_at ASC`,
+        [groupId, CHAT_PAGE_SIZE],
+      );
+    }
+
+    return rows.map((r) => ({
+      id: Number(r.id),
+      group_id: Number(r.group_id),
+      user_id: Number(r.user_id),
+      display_name: formatDisplayName(r.name ?? null, r.lastname ?? null, r.email ?? ''),
+      body: r.body,
+      created_at: r.created_at,
+    }));
   }
 }
