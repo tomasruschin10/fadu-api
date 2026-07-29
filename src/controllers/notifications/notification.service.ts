@@ -161,6 +161,19 @@ export class NotificationService {
     return rows.map((r) => r.id);
   }
 
+  /**
+   * From userIds, returns only those who do NOT have an unread in-app
+   * notification of the given type+referenceId. Used to deduplicate burst
+   * notifications (e.g. chat: only first message notifies until user reads).
+   */
+  async filterUsersWithoutUnread(
+    userIds: number[],
+    type: InAppNotificationType,
+    referenceId: number,
+  ): Promise<number[]> {
+    return this.inApp.filterUsersWithoutUnread(userIds, type, referenceId);
+  }
+
   async getAllActiveUserIds(): Promise<number[]> {
     const rows = await this.userRepo
       .createQueryBuilder("u")

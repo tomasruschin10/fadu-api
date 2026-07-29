@@ -37,7 +37,7 @@ export class StudyGroupsService {
     const message = await this.studyGroupRepository.postMessage(groupId, userId, body);
 
     // Fire-and-forget: notificar a los demás miembros del grupo
-    this.notifyGroupMembers(groupId, userId, message.display_name, body, message.id).catch((e) =>
+    this.notifyGroupMembers(groupId, userId, message.display_name, body).catch((e) =>
       this.logger.warn(`chat notify failed: ${e?.message}`),
     );
 
@@ -77,10 +77,18 @@ export class StudyGroupsService {
     senderUserId: number,
     displayName: string,
     body: string,
-    messageId: number,
   ): Promise<void> {
     const allMembers = await this.studyGroupRepository.getGroupMemberIds(groupId);
-    const recipients = allMembers.filter((id) => id !== senderUserId);
+    const candidates = allMembers.filter((id) => id !== senderUserId);
+    if (candidates.length === 0) return;
+
+    // Solo notificar a quienes aún no tienen una notificación no leída de este
+    // grupo — así el primer mensaje despierta, los siguientes no acumulan.
+    const recipients = await this.notifications.filterUsersWithoutUnread(
+      candidates,
+      'personal',
+      groupId,
+    );
     if (recipients.length === 0) return;
 
     const preview = body.length > 60 ? body.slice(0, 57) + '...' : body;
@@ -89,7 +97,7 @@ export class StudyGroupsService {
       displayName,
       preview,
       'personal',
-      messageId,
+      groupId,
       'in_app_only',
     );
   }

@@ -81,4 +81,27 @@ export class InAppNotificationRepository {
   async markAllRead(userId: number): Promise<void> {
     await this.repo.update({ user_id: userId, read: 0 }, { read: 1 });
   }
+
+  /**
+   * Returns the subset of userIds that do NOT already have an unread
+   * notification of the given type+referenceId. Used to deduplicate chat
+   * notifications: only the first message in a burst wakes up each member.
+   */
+  async filterUsersWithoutUnread(
+    userIds: number[],
+    type: InAppNotificationType,
+    referenceId: number,
+  ): Promise<number[]> {
+    if (userIds.length === 0) return [];
+    const rows = await this.repo
+      .createQueryBuilder('n')
+      .select('n.user_id', 'user_id')
+      .where('n.user_id IN (:...ids)', { ids: userIds })
+      .andWhere('n.type = :type', { type })
+      .andWhere('n.reference_id = :ref', { ref: referenceId })
+      .andWhere('n.read = 0')
+      .getRawMany<{ user_id: number }>();
+    const alreadyNotified = new Set(rows.map((r) => Number(r.user_id)));
+    return userIds.filter((id) => !alreadyNotified.has(id));
+  }
 }
