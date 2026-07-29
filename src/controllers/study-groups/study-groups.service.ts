@@ -24,9 +24,9 @@ export class StudyGroupsService {
     return this.studyGroupRepository.postMessage(groupId, userId, body);
   }
 
-  async getMessages(groupId: number, userId: number, since?: Date) {
+  async getMessages(groupId: number, userId: number, afterId?: number) {
     const isMember = await this.studyGroupRepository.isMember(groupId, userId);
     if (!isMember) throw new ForbiddenException('No sos miembro de este grupo.');
-    return this.studyGroupRepository.getMessages(groupId, since);
+    return this.studyGroupRepository.getMessages(groupId, afterId);
   }
 }

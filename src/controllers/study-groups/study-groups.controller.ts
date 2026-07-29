@@ -55,14 +55,14 @@ export class StudyGroupsController {
   }
 
   @Get(':groupId/messages')
-  @ApiOperation({ summary: 'Poll messages for a study group. Pass ?since=<ISO timestamp> for incremental updates. Returns last 50 on first load.' })
+  @ApiOperation({ summary: 'Poll messages. Pass ?after_id=<last_id> for incremental updates. Returns last 50 on first load.' })
   @ApiParam({ name: 'groupId', type: 'number' })
   async getMessages(
     @Param('groupId', ParseIntPipe) groupId: number,
-    @Query('since') since: string | undefined,
+    @Query('after_id') afterId: string | undefined,
     @Req() req,
   ) {
-    const sinceDate = since ? new Date(since) : undefined;
-    return this.studyGroupsService.getMessages(groupId, req.user.userId, sinceDate);
+    const afterIdNum = afterId != null ? parseInt(afterId, 10) : undefined;
+    return this.studyGroupsService.getMessages(groupId, req.user.userId, afterIdNum);
   }
 }

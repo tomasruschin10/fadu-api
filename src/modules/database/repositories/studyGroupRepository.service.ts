@@ -134,7 +134,7 @@ export class StudyGroupRepository {
     };
   }
 
-  async getMessages(groupId: number, since?: Date): Promise<Array<{
+  async getMessages(groupId: number, afterId?: number): Promise<Array<{
     id: number;
     group_id: number;
     user_id: number;
@@ -144,19 +144,20 @@ export class StudyGroupRepository {
   }>> {
     let rows: any[];
 
-    if (since) {
+    if (afterId != null) {
+      // Polling incremental: mensajes con id > afterId (entero, sin ambigüedad de precisión)
       rows = await this.messageRepo.query(
         `SELECT gm.id, gm.group_id, gm.user_id, gm.body, gm.created_at,
                 u.name, u.lastname, u.email
          FROM group_messages gm
          JOIN users u ON u.id = gm.user_id
-         WHERE gm.group_id = ? AND gm.created_at > ?
-         ORDER BY gm.created_at ASC
+         WHERE gm.group_id = ? AND gm.id > ?
+         ORDER BY gm.id ASC
          LIMIT 200`,
-        [groupId, since],
+        [groupId, afterId],
       );
     } else {
-      // Carga inicial: últimos N mensajes, devueltos en orden cronológico
+      // Carga inicial: últimos N mensajes en orden cronológico
       rows = await this.messageRepo.query(
         `SELECT * FROM (
            SELECT gm.id, gm.group_id, gm.user_id, gm.body, gm.created_at,
@@ -164,10 +165,10 @@ export class StudyGroupRepository {
            FROM group_messages gm
            JOIN users u ON u.id = gm.user_id
            WHERE gm.group_id = ?
-           ORDER BY gm.created_at DESC
+           ORDER BY gm.id DESC
            LIMIT ?
          ) sub
-         ORDER BY sub.created_at ASC`,
+         ORDER BY sub.id ASC`,
         [groupId, CHAT_PAGE_SIZE],
       );
     }
