@@ -90,10 +90,22 @@ export class SubjectRepository {
         return subject;
     }
 
+    async getStats(subjectId: number): Promise<{ approved_count: number; average_score: number; mode_score: number } | null> {
+        const rows: { score: number; cnt: string }[] = await this.subjectsRepository.manager.query(
+            `SELECT score, COUNT(*) as cnt FROM user_subjects WHERE subject_id = ? AND score > 0 AND score IS NOT NULL GROUP BY score`,
+            [subjectId],
+        );
+        const total = rows.reduce((s, r) => s + Number(r.cnt), 0);
+        if (total < 5) return null;
+        const avg = rows.reduce((s, r) => s + r.score * Number(r.cnt), 0) / total;
+        const mode = rows.slice().sort((a, b) => Number(b.cnt) - Number(a.cnt))[0].score;
+        return { approved_count: total, average_score: Math.round(avg * 10) / 10, mode_score: mode };
+    }
+
     async delete(id): Promise<any> {
         const subject = await this.subjectsRepository.findOne(id);
         if (!subject)
-            throw new HttpException('error! record not found',HttpStatus.NOT_FOUND); 
+            throw new HttpException('error! record not found',HttpStatus.NOT_FOUND);
         await this.subjectsRepository.delete(subject.id);
 
         return subject;

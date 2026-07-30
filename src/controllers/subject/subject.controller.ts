@@ -149,6 +149,14 @@ export class SubjectController {
     }
     
     @UseGuards(JwtAuthGuard)
+    @Get(':id/stats')
+    @ApiParam({name: 'id', required: true, description: 'Subject ID'})
+    @ApiResponse({status: 200, description: 'Subject approval stats or null if fewer than 5 records'})
+    async getStats(@Param('id', ParseIntPipe) id: number) {
+      return await this.subjectService.getStats(id);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Get(':id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse ({status: 500, description: 'Server Error'})

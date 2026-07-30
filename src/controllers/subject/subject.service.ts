@@ -104,6 +104,10 @@ export class SubjectService {
     return subject;
   }
 
+  async getStats(subjectId: number) {
+    return this.subjectRepository.getStats(subjectId);
+  }
+
   async update(request: any) {
     const created: any[] = [];
     
