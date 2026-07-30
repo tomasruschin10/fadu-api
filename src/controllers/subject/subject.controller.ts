@@ -24,16 +24,6 @@ import { ING_COUNT_REQUIREMENTS } from './ing-count-requirements-data';
 import { CORRELATIVES_TO_DELETE, LABEL_FIXES, TYPO_FIXES } from './cleanup-data-quality-2026-04-21';
 import { Subject as SubjectEntity } from 'src/models/subject.entity';
 
-/** Returns true if `version` >= `min` (semver major.minor.patch). */
-function semverAtLeast(version: string, min: string): boolean {
-  const parse = (v: string) => v.split('.').map(s => parseInt(s, 10) || 0);
-  const [ma, mi, pa] = parse(version);
-  const [na, nb, nc] = parse(min);
-  if (ma !== na) return ma > na;
-  if (mi !== nb) return mi > nb;
-  return pa >= nc;
-}
-
 @ApiTags('Subject')
 @Controller('subject')
 export class SubjectController {
@@ -138,10 +128,7 @@ export class SubjectController {
     @UseGuards(JwtAuthGuard)
     @Get('cursando-count')
     @ApiResponse({ status: 200, description: '{ [subjectId]: count } of students currently in_progress per subject' })
-    async getCursandoCount(@Query('ids') idsParam: string, @Headers('x-app-version') appVersion?: string) {
-      // Gate: clients < 1.3.1 don't have the StudyGroup route in the binary.
-      // Returning {} prevents the cursando banner from appearing and crashing on tap.
-      if (!appVersion || !semverAtLeast(appVersion, '1.3.1')) return {};
+    async getCursandoCount(@Query('ids') idsParam: string) {
       if (!idsParam) return {};
       const ids = idsParam
         .split(',')
