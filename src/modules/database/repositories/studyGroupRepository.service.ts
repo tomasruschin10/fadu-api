@@ -70,6 +70,7 @@ export class StudyGroupRepository {
     group_id: number;
     subject_id: number;
     semester: string;
+    last_message_at: Date | null;
     members: Array<{
       user_id: number;
       cursing: boolean;
@@ -79,21 +80,27 @@ export class StudyGroupRepository {
     const group = await this.groupRepo.findOne({ where: { subject_id: subjectId, semester } });
     if (!group) return null;
 
-    const rows: any[] = await this.memberRepo.query(
-      `SELECT
-         sgm.user_id,
-         (
-           SELECT COUNT(*) > 0
-           FROM user_subjects us
-           WHERE us.user_id = sgm.user_id
-             AND us.subject_id = ?
-             AND us.status = 'in_progress'
-         ) AS cursing
-       FROM study_group_members sgm
-       WHERE sgm.group_id = ?
-       ORDER BY sgm.user_id ASC`,
-      [subjectId, group.id],
-    );
+    const [rows, lastMsgRows]: [any[], any[]] = await Promise.all([
+      this.memberRepo.query(
+        `SELECT
+           sgm.user_id,
+           (
+             SELECT COUNT(*) > 0
+             FROM user_subjects us
+             WHERE us.user_id = sgm.user_id
+               AND us.subject_id = ?
+               AND us.status = 'in_progress'
+           ) AS cursing
+         FROM study_group_members sgm
+         WHERE sgm.group_id = ?
+         ORDER BY sgm.user_id ASC`,
+        [subjectId, group.id],
+      ),
+      this.memberRepo.query(
+        `SELECT MAX(created_at) AS last_message_at FROM group_messages WHERE group_id = ? AND hidden = 0`,
+        [group.id],
+      ),
+    ]);
 
     if (rows.length < 2) return null;
 
@@ -101,6 +108,7 @@ export class StudyGroupRepository {
       group_id: group.id,
       subject_id: group.subject_id,
       semester: group.semester,
+      last_message_at: lastMsgRows[0]?.last_message_at ?? null,
       members: rows.map((r) => ({
         user_id: Number(r.user_id),
         cursing: Boolean(Number(r.cursing)),
