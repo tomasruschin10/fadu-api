@@ -107,29 +107,22 @@ export class SubjectRepository {
         const avg = scoreRows.reduce((s, r) => s + r.score * Number(r.cnt), 0) / total;
         const mode = scoreRows.slice().sort((a, b) => Number(b.cnt) - Number(a.cnt))[0].score;
 
-        // ── Promedio de valoraciones: elegir la fuente con más datos ──
+        // ── Promedio de valoraciones (user_subjects: qualityOfTeachers, practicalJobs, requirement, cost) ──
+        // opinions no tiene columna rating — solo usamos user_subjects
         const [usRating] = await this.subjectsRepository.manager.query(
-            `SELECT COUNT(*) as cnt, AVG((qualityOfTeachers + practicalJobs + requirement + cost) / 4.0) as avg_r
-             FROM user_subjects WHERE subject_id = ? AND qualityOfTeachers > 0`,
-            [subjectId],
-        ) as { cnt: string; avg_r: string | null }[];
-
-        const [opRating] = await this.subjectsRepository.manager.query(
-            `SELECT COUNT(*) as cnt, AVG(rating) as avg_r
-             FROM opinions WHERE subject_id = ? AND rating > 0`,
+            `SELECT COUNT(*) as cnt,
+                    AVG((qualityOfTeachers + practicalJobs + requirement + cost) / 4.0) as avg_r
+             FROM user_subjects
+             WHERE subject_id = ? AND qualityOfTeachers > 0`,
             [subjectId],
         ) as { cnt: string; avg_r: string | null }[];
 
         let rating_avg: number | null = null;
         let rating_count = 0;
         const usCnt = Number(usRating.cnt);
-        const opCnt = Number(opRating.cnt);
-        if (usCnt >= opCnt && usCnt > 0) {
+        if (usCnt > 0 && usRating.avg_r !== null) {
             rating_avg = Math.round(Number(usRating.avg_r) * 10) / 10;
             rating_count = usCnt;
-        } else if (opCnt > 0) {
-            rating_avg = Math.round(Number(opRating.avg_r) * 10) / 10;
-            rating_count = opCnt;
         }
 
         return {
