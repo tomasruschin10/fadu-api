@@ -129,6 +129,21 @@ export class UserService {
     return this.userRepository.getOpinionPoints(id);
   }
 
+  async getProfileStats(userId: number): Promise<{
+    approved_count: number;
+    points: number;
+    groups_count: number;
+    resources_count: number;
+    opinions_count: number;
+    active_weeks: number;
+  }> {
+    const [stats, points] = await Promise.all([
+      this.userRepository.getProfileStats(userId),
+      this.userRepository.getOpinionPoints(userId).catch(() => 0),
+    ]);
+    return { ...stats, points };
+  }
+
   private readonly URL_RE = /^https?:\/\/.{3,}/;
 
   private validateUrl(field: string, value: string | undefined): string | null | undefined {

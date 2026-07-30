@@ -495,6 +495,51 @@ export class UserRepository {
 
     return total;
   }
+
+  async getProfileStats(userId: number): Promise<{
+    approved_count: number;
+    groups_count: number;
+    resources_count: number;
+    opinions_count: number;
+    active_weeks: number;
+  }> {
+    const [approvedRows, groupRows, resourceRows, opinionRows, weekRows]: any[][] = await Promise.all([
+      this.usersRepository.manager.query(
+        `SELECT COUNT(*) AS cnt FROM user_subjects WHERE user_id = ? AND score > 0`,
+        [userId],
+      ),
+      this.usersRepository.manager.query(
+        `SELECT COUNT(*) AS cnt FROM study_group_members WHERE user_id = ?`,
+        [userId],
+      ),
+      this.usersRepository.manager.query(
+        `SELECT COUNT(*) AS cnt FROM resources WHERE user_id = ?`,
+        [userId],
+      ),
+      this.usersRepository.manager.query(
+        `SELECT COUNT(*) AS cnt FROM opinions WHERE user_id = ?`,
+        [userId],
+      ),
+      this.usersRepository.manager.query(
+        `SELECT COUNT(DISTINCT YEARWEEK(created_at, 1)) AS cnt
+         FROM (
+           SELECT created_at FROM opinions WHERE user_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 12 WEEK)
+           UNION ALL
+           SELECT created_at FROM resources WHERE user_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 12 WEEK)
+         ) t`,
+        [userId, userId],
+      ),
+    ]);
+
+    return {
+      approved_count: Number(approvedRows[0]?.cnt ?? 0),
+      groups_count: Number(groupRows[0]?.cnt ?? 0),
+      resources_count: Number(resourceRows[0]?.cnt ?? 0),
+      opinions_count: Number(opinionRows[0]?.cnt ?? 0),
+      active_weeks: Number(weekRows[0]?.cnt ?? 0),
+    };
+  }
+
   async getUsersRankedByPoints(
     page: number = 1,
     per_page: number = 10,

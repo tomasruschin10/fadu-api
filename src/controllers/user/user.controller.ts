@@ -152,6 +152,14 @@ export class UserController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Get(':id/profile-stats')
+    @ApiParam({ name: 'id', required: true, description: 'User id' })
+    @ApiResponse({ status: 200, description: 'Profile stats' })
+    async getProfileStats(@Param('id', ParseIntPipe) id: number) {
+      return this.userService.getProfileStats(id);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Get(':id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
     @ApiResponse({status: 500, description: 'Server Error'})
