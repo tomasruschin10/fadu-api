@@ -24,6 +24,12 @@ class ReportMessageDto {
 export class StudyGroupsController {
   constructor(private readonly studyGroupsService: StudyGroupsService) {}
 
+  @Get('my-groups')
+  @ApiOperation({ summary: 'Get study groups the user belongs to this semester with 2+ members.' })
+  async getMyGroups(@Req() req) {
+    return this.studyGroupsService.getMyGroups(req.user.userId);
+  }
+
   @Post('subject/:subjectId/join')
   @ApiOperation({ summary: 'Join the study group for a subject (current semester)' })
   @ApiParam({ name: 'subjectId', type: 'number' })

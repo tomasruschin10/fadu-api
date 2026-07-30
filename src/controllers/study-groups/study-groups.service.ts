@@ -30,6 +30,10 @@ export class StudyGroupsService {
     return this.studyGroupRepository.getGroupWithMembers(subjectId);
   }
 
+  async getMyGroups(userId: number) {
+    return this.studyGroupRepository.getMyGroups(userId);
+  }
+
   async postMessage(groupId: number, userId: number, body: string) {
     const isMember = await this.studyGroupRepository.isMember(groupId, userId);
     if (!isMember) throw new ForbiddenException('No sos miembro de este grupo.');

@@ -191,6 +191,39 @@ export class StudyGroupRepository {
     return rows.map((r) => r.user_id);
   }
 
+  async getMyGroups(userId: number): Promise<Array<{
+    group_id: number;
+    subject_id: number;
+    subject_name: string;
+    member_count: number;
+  }>> {
+    const semester = currentSemester();
+    const rows: any[] = await this.memberRepo.query(
+      `SELECT
+         sg.id        AS group_id,
+         sg.subject_id,
+         s.name       AS subject_name,
+         COUNT(m2.id) AS member_count
+       FROM study_group_members m1
+       JOIN study_groups sg          ON sg.id  = m1.group_id
+       JOIN subjects s               ON s.id   = sg.subject_id
+       JOIN study_group_members m2   ON m2.group_id = sg.id
+       WHERE m1.user_id = ?
+         AND sg.semester = ?
+       GROUP BY sg.id, sg.subject_id, s.name
+       HAVING member_count >= 2
+       ORDER BY sg.id ASC`,
+      [userId, semester],
+    );
+
+    return rows.map((r) => ({
+      group_id: Number(r.group_id),
+      subject_id: Number(r.subject_id),
+      subject_name: String(r.subject_name),
+      member_count: Number(r.member_count),
+    }));
+  }
+
   async reportMessage(
     groupId: number,
     messageId: number,
