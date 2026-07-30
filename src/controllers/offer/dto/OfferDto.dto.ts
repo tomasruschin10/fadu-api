@@ -10,10 +10,13 @@ export class offerCreateDto {
   title: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsNumber()
   point: number;
 
   @ApiProperty()
   @IsNotEmpty()
+  @IsNumber()
   offer_category_id: number;
 
   @ApiProperty({ required: false, nullable: true })
@@ -29,64 +32,100 @@ export class offerCreateDto {
   faculty_id?: number | null;
 
   @ApiProperty()
+  @IsOptional()
   @IsString()
   description: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   url: string;
 
   @ApiProperty()
+  @IsOptional()
   images: Express.Multer.File[];
 
   @ApiProperty()
+  @IsOptional()
   approved: boolean;
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   name?: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   company?: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   phone?: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   start_date?: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   end_date?: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsNumber()
   order?: number;
 }
 
 export class offerUpdateDto {
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   title: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsNumber()
   point: number;
 
   @ApiProperty()
+  @IsOptional()
+  @IsNumber()
   offer_category_id: number;
 
   @ApiProperty()
+  @IsOptional()
+  @IsNumber()
   career_id: number;
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   description: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   url: string;
 
   @ApiProperty()
+  @IsOptional()
   images: Express.Multer.File[];
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   name?: string;
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   company?: string;
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   phone?: string;
 }
 

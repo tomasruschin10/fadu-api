@@ -1,8 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsNotEmpty, IsString } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class lostObjectCreateDto {
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     user_id:number;
 
     @ApiProperty()
@@ -16,19 +18,25 @@ export class lostObjectCreateDto {
     description: string;
 
     @ApiProperty()
+    @IsOptional()
     image: Express.Multer.File;
 }
 
 export class lostObjectUpdateDto {
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     title: string;
 
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     description: string;
 
     @ApiProperty()
+    @IsOptional()
     image: Express.Multer.File;
-} 
+}
 
 export class lostObjectDto {
     @ApiProperty()

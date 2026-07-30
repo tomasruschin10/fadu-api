@@ -33,6 +33,8 @@ export class advertisementCreateDto {
   url: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   key: string;
 
   @ApiPropertyOptional()
@@ -56,6 +58,7 @@ export class advertisementCreateDto {
 
 export class advertisementUpdateDto {
   @ApiProperty()
+  @IsOptional()
   image: Express.Multer.File;
 
   @ApiPropertyOptional()
@@ -68,21 +71,33 @@ export class advertisementUpdateDto {
   story_image_id?: number;
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   url: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsString()
   key: string;
 
   @ApiProperty()
+  @IsOptional()
+  @IsNumber()
   career_id: number;
 
   @ApiProperty()
+  @IsOptional()
+  @IsNumber()
   partner_id: number;
 
   @ApiProperty()
+  @IsOptional()
+  @IsDateString()
   date_start: Date;
 
   @ApiProperty()
+  @IsOptional()
+  @IsDateString()
   date_end: Date;
 }
 

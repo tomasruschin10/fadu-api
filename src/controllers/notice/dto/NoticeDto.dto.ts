@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
-import { IsDateString, IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class noticeCreateDto {
     @ApiProperty()
@@ -9,6 +9,7 @@ export class noticeCreateDto {
     name: string
 
     @ApiProperty()
+    @IsOptional()
     image: Express.Multer.File
 
     @ApiProperty()
@@ -20,21 +21,28 @@ export class noticeCreateDto {
     @IsNotEmpty()
     @IsDateString()
     date_end: Date;
-} 
+}
 
 export class noticeUpdateDto {
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     name: string
 
     @ApiProperty()
+    @IsOptional()
     image: Express.Multer.File
 
     @ApiProperty()
+    @IsOptional()
+    @IsDateString()
     date_start: Date;
 
     @ApiProperty()
+    @IsOptional()
+    @IsDateString()
     date_end: Date;
-} 
+}
 
 export class noticeDto {
     @ApiProperty()

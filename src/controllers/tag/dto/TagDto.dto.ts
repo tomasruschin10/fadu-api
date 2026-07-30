@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class tagCreateDto {
     @ApiProperty()
@@ -10,8 +10,10 @@ export class tagCreateDto {
 
 export class tagUpdateDto {
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     name: string;
-} 
+}
 
 export class tagDto {
     @ApiProperty()

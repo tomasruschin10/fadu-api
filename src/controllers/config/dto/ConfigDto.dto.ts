@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class configCreateDto {
     @ApiProperty()
@@ -8,13 +8,15 @@ export class configCreateDto {
     key: string
 
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     name: string
 
     @ApiProperty()
     @IsNotEmpty()
     @IsString()
     value: string
-} 
+}
 
 export class configDto {
     @ApiProperty()

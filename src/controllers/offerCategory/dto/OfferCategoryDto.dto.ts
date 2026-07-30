@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class offerCategoryCreateDto {
     @ApiProperty()
@@ -11,15 +11,17 @@ export class offerCategoryCreateDto {
     // @IsNotEmpty()
     // @IsNumber()
     // career_id: number;
-} 
+}
 
 export class offerCategoryUpdateDto {
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     name: string
 
     // @ApiProperty()
     // career_id: number;
-} 
+}
 
 export class offerCategoryDto {
     @ApiProperty()
