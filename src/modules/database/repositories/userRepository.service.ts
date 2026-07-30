@@ -517,13 +517,13 @@ export class UserRepository {
         [userId],
       ),
       this.usersRepository.manager.query(
-        `SELECT COUNT(*) AS cnt FROM opinions WHERE user_id = ?`,
+        `SELECT COUNT(*) AS cnt FROM opinions WHERE student_id = ?`,
         [userId],
       ),
       this.usersRepository.manager.query(
         `SELECT COUNT(DISTINCT YEARWEEK(created_at, 1)) AS cnt
          FROM (
-           SELECT created_at FROM opinions WHERE user_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 12 WEEK)
+           SELECT created_at FROM opinions WHERE student_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 12 WEEK)
            UNION ALL
            SELECT created_at FROM resources WHERE user_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 12 WEEK)
          ) t`,
