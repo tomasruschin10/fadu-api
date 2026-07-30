@@ -203,11 +203,17 @@ export class StatisticsService {
         "totalCursando",
       ),
       this.safe(
-        this.userSubjectRepository
-          .createQueryBuilder("us")
-          .select("AVG(us.score)", "avg")
-          .where("us.score IS NOT NULL AND us.score > 0")
-          .getRawOne(),
+        this.userSubjectRepository.manager
+          .query(
+            `SELECT AVG(best.score) AS avg
+             FROM (
+               SELECT MAX(score) AS score
+               FROM user_subjects
+               WHERE score IS NOT NULL AND score > 0
+               GROUP BY user_id, subject_id
+             ) best`,
+          )
+          .then((rows: any[]) => rows[0] ?? { avg: 0 }),
         { avg: 0 },
         "avgGrade",
       ),

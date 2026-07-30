@@ -24,14 +24,32 @@ export class UserSubjectService {
          // No score and no explicit status — treat as in_progress
          request.status = 'in_progress'
       }
-      const userSubject = await this.userSubjectRepository.create(request)
+
+      // Upsert: if a row already exists for (user_id, subject_id), update it instead of inserting
+      let existing: any = null;
+      if (request.user_id && request.subject_id) {
+        const rows = await this.userSubjectRepository
+          .checkIdsAndUser(+request.user_id, [+request.subject_id])
+          .catch(() => []);
+        // Pick the most recent row (highest id) in case there are pre-existing duplicates
+        if (rows.length > 0) {
+          existing = rows.sort((a: any, b: any) => b.id - a.id)[0];
+        }
+      }
+
+      let userSubject: any;
+      if (existing) {
+        userSubject = await this.userSubjectRepository.update(existing.id, request);
+      } else {
+        userSubject = await this.userSubjectRepository.create(request);
+      }
       if (!userSubject) throw new BadRequestException(['incorrect data'])
 
       if (request.status === 'approved') {
          await this.userActionService.checkAndCreateAction("ADD_SUBJECT_NOTE", userSubject.user_id, userSubject.subject_id)
          await this.userActionService.checkIfYearIsCompleteAndCreateAction(userSubject.user_id, userSubject.subject_id)
       }
-      if (request.status === 'in_progress') {
+      if (request.status === 'in_progress' && !existing) {
         this.studyGroupsService.joinGroup(userSubject.subject_id, userSubject.user_id).catch(() => {});
       }
       return userSubject;

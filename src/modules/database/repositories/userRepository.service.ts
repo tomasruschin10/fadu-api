@@ -505,7 +505,7 @@ export class UserRepository {
   }> {
     const [approvedRows, groupRows, resourceRows, opinionRows, weekRows]: any[][] = await Promise.all([
       this.usersRepository.manager.query(
-        `SELECT COUNT(*) AS cnt FROM user_subjects WHERE user_id = ? AND score > 0`,
+        `SELECT COUNT(DISTINCT subject_id) AS cnt FROM user_subjects WHERE user_id = ? AND score > 0`,
         [userId],
       ),
       this.usersRepository.manager.query(
