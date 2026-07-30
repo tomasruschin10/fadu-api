@@ -48,15 +48,13 @@ export class StudyGroupsService {
     return message;
   }
 
-  async getMessages(groupId: number, userId: number, afterId?: number) {
-    const isMember = await this.studyGroupRepository.isMember(groupId, userId);
-    if (!isMember) throw new ForbiddenException('No sos miembro de este grupo.');
+  async getMessages(groupId: number, _userId: number, afterId?: number) {
+    // Membership not required — everyone can read the chat in read-only mode.
     return this.studyGroupRepository.getMessages(groupId, afterId);
   }
 
   async reportMessage(groupId: number, messageId: number, userId: number, reason: string) {
-    const isMember = await this.studyGroupRepository.isMember(groupId, userId);
-    if (!isMember) throw new ForbiddenException('No sos miembro de este grupo.');
+    // Membership not required — anyone authenticated can report a message.
 
     let result: { already_reported: boolean; auto_hidden: boolean; total_reports: number };
     try {
