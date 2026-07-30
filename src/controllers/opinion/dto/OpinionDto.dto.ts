@@ -13,6 +13,8 @@ export class opinionCreateDto {
     title: string;
 
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     anonymous: number;
 
     @ApiProperty()
@@ -21,42 +23,60 @@ export class opinionCreateDto {
     description: string;
 
     @ApiProperty()
+    @IsOptional()
     @IsString()
     currentSchoolYear: string;
 
     @ApiProperty()
     @IsNotEmpty()
+    @IsNumber()
     subject_id: number;
 
     @ApiProperty()
+    @IsOptional()
     @IsArray()
     tags: [];
 
     @ApiProperty()
+    @IsOptional()
     @IsString()
     professor: string;
 }
 
 export class opinionUpdateDto {
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     title: string;
 
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     anonymous: number;
 
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     description: string;
 
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     currentSchoolYear: string;
 
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     subject_id: number;
 
     @ApiProperty()
+    @IsOptional()
+    @IsArray()
     tags: [];
 
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     professor: string;
 }
 

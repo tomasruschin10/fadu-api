@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsNotEmpty, IsString } from 'class-validator';
+import { IsBoolean, IsDateString, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class resourceCreateDto {
     @ApiProperty()
@@ -9,51 +9,74 @@ export class resourceCreateDto {
 
     @ApiProperty()
     @IsNotEmpty()
+    @IsNumber()
     user_id: number;
 
     @ApiProperty()
     @IsNotEmpty()
+    @IsNumber()
     subject_id: number;
 
     @ApiProperty()
     @IsNotEmpty()
+    @IsNumber()
     resource_category_id: number;
 
     @ApiProperty()
+    @IsOptional()
     image: Express.Multer.File
 
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     url?: string;
 
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     html?: string;
 }
 
 export class resourceUpdateDto {
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     name?: string;
 
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     user_id: number;
 
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     subject_id?: number;
 
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     resource_category_id?: number;
 
     @ApiProperty()
+    @IsOptional()
     image: Express.Multer.File
-    
+
     @ApiProperty()
+    @IsOptional()
+    @IsBoolean()
     active?: boolean
 
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     url?: string;
 
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     html?: string;
-} 
+}
 
 export class resourceDto {
     @ApiProperty()

@@ -13,29 +13,38 @@ export class userSubjectCreateDto {
     subject_id: number;
 
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     score: number;
 
     @ApiProperty()
+    @IsOptional()
     @IsString()
     chair: string;
 
     @ApiProperty()
+    @IsOptional()
     @IsNumber()
     requirement: number;
 
     @ApiProperty()
+    @IsOptional()
     @IsNumber()
     qualityOfTeachers: number;
 
     @ApiProperty()
+    @IsOptional()
     @IsNumber()
     practicalJobs: number;
 
     @ApiProperty()
+    @IsOptional()
     @IsNumber()
     cost: number;
 
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     finish: number;
 
     @ApiProperty({ required: false, description: "approved | in_progress" })
@@ -46,12 +55,18 @@ export class userSubjectCreateDto {
 
 export class userSubjectUpdateDto {
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     user_id: number;
 
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     subject_id: number;
 
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     score: number;
 
     @ApiProperty({ required: false })
@@ -80,6 +95,8 @@ export class userSubjectUpdateDto {
     cost: number;
 
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     finish: number;
 
     @ApiProperty({ required: false })

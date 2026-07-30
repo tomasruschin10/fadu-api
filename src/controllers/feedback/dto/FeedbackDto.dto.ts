@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class feedbackCreateDto {
     @ApiProperty()
@@ -11,15 +11,19 @@ export class feedbackCreateDto {
     @IsNotEmpty()
     @IsString()
     description: string
-} 
+}
 
 export class feedbackUpdateDto {
     @ApiProperty()
+    @IsOptional()
+    @IsNumber()
     user_id: number
 
     @ApiProperty()
+    @IsOptional()
+    @IsString()
     description: string
-} 
+}
 
 export class feedbackDto {
     @ApiProperty()
