@@ -108,55 +108,6 @@ export class AcademicEventController {
     }
   }
 
-  // Eventos de FADU (faculty_id=1) — no estaban en ningún seed previo.
-  // Llamar una vez post-deploy: POST /academic-events/seed-fadu-2026
-  @UseGuards(JwtAuthGuard)
-  @Post("seed-fadu-2026")
-  @HttpCode(200)
-  async seedFadu() {
-    const FADU_EVENTS = [
-      {
-        faculty_id: 1,
-        title: "Inicio de clases – 1er cuatrimestre",
-        event_type: "classes_start",
-        start_date: "2026-03-09",
-        end_date: null,
-        description: "Inicio del período de clases del 1er cuatrimestre 2026",
-        source_url: null,
-      },
-      {
-        faculty_id: 1,
-        title: "Inicio de clases – 2do cuatrimestre",
-        event_type: "classes_start",
-        start_date: "2026-08-10",
-        end_date: null,
-        description: "Inicio del período de clases del 2do cuatrimestre 2026",
-        source_url: null,
-      },
-    ];
-    const qr = (this.academicEventRepository as any).academicEventRepository.manager.connection.createQueryRunner();
-    await qr.connect();
-    let created = 0, skipped = 0;
-    try {
-      for (const ev of FADU_EVENTS) {
-        const exists = await qr.query(
-          'SELECT id FROM academic_events WHERE faculty_id = ? AND title = ? AND start_date = ? LIMIT 1',
-          [ev.faculty_id, ev.title, ev.start_date],
-        );
-        if (exists.length > 0) { skipped++; continue; }
-        await qr.query(
-          `INSERT INTO academic_events (faculty_id, title, event_type, start_date, end_date, description, source_url, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, NOW())`,
-          [ev.faculty_id, ev.title, ev.event_type, ev.start_date, ev.end_date, ev.description, ev.source_url],
-        );
-        created++;
-      }
-      return { statusCode: 200, created, skipped };
-    } finally {
-      await qr.release();
-    }
-  }
-
   @UseGuards(JwtAuthGuard)
   @Get(":facultyId")
   @ApiParam({ name: "facultyId", required: true, type: Number })
