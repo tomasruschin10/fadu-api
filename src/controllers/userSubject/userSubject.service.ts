@@ -58,8 +58,12 @@ export class UserSubjectService {
    }
 
    async delete(id: number) {
-      const userSubject = await this.userSubjectRepository.delete(id)
-      return { statusCode: 200, message: 'removed' }
+      const userSubject = await this.userSubjectRepository.delete(id);
+      // Fire-and-forget: sacar al usuario del grupo de estudio al desmarcar la materia
+      if (userSubject?.subject_id && userSubject?.user_id) {
+        this.studyGroupsService.leaveGroup(userSubject.subject_id, userSubject.user_id).catch(() => {});
+      }
+      return { statusCode: 200, message: 'removed' };
    }
 
   async checkParent(user_id: number, subject_id: number) {
