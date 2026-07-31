@@ -140,6 +140,20 @@ export class SubjectController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Get('opinion-count')
+    @ApiResponse({ status: 200, description: '{ [subjectId]: count } of opinions per subject' })
+    async getOpinionCount(@Query('ids') idsParam: string) {
+      if (!idsParam) return {};
+      const ids = idsParam
+        .split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => Number.isInteger(n) && n > 0)
+        .slice(0, 100);
+      if (ids.length === 0) return {};
+      return this.subjectService.getOpinionCount(ids);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Get('career/:id')
     @ApiResponse ({status: 500, description: 'Server Error'})
     // @ApiResponse({status: 200, description: 'Correct', type: SubjectResponseDto})

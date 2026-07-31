@@ -226,4 +226,14 @@ export class SubjectService {
     return result;
   }
 
+  async getOpinionCount(ids: number[]): Promise<Record<number, number>> {
+    if (ids.length === 0) return {};
+    const rows = await this.subjectRepository.getOpinionCountBatch(ids);
+    const result: Record<number, number> = {};
+    for (const r of rows) {
+      result[r.subject_id] = Number(r.count);
+    }
+    return result;
+  }
+
 }
