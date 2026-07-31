@@ -74,7 +74,10 @@ export class SubjectCategoryService {
     
         for (let j = 0; j < cat.subject.length; j++) {
           let sub = cat.subject[j];
-          let userSub = userSubjects.find((a) => a.subject_id == sub.id);
+          // Among possible duplicate rows, prefer the one with score > 0 (approved);
+          // otherwise take the most recent (highest id). getAll already orders by id DESC.
+          const _candidates = userSubjects.filter((a) => a.subject_id == sub.id);
+          let userSub = _candidates.find((a) => a.score > 0) ?? _candidates[0] ?? null;
           let subjectCompleted = true;
           let subject = {
             id: sub.id,
