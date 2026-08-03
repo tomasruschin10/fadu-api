@@ -123,7 +123,7 @@ export class AuthController {
   }
 
   @UseGuards(ThrottlerGuard)
-  @Throttle(3, 3600)
+  @Throttle(10, 900)
   @Post("register")
   @ApiResponse({ status: 500, description: "Server Error" })
   @ApiResponse({ status: 401, description: "Not authenticated" })
