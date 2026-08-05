@@ -128,8 +128,23 @@ export class UserSubjectService {
       subject.parent.forEach(parent => acc.push(parent.id));
       return acc;
     }, []);
-    
-    await this.userSubjectRepository.deleteByIds(user_id, [...idsArray, subject_id])
+
+    const allSubjectIds = [...idsArray, subject_id];
+
+    // Fetch the user_subject rows before deleting so we have subject_id for leaveGroup
+    const rows = await this.userSubjectRepository
+      .checkIdsAndUser(user_id, allSubjectIds)
+      .catch(() => []);
+
+    await this.userSubjectRepository.deleteByIds(user_id, allSubjectIds);
+
+    // Fire-and-forget: leave study groups for every deleted subject
+    for (const row of rows) {
+      if (row.subject_id && row.user_id) {
+        this.studyGroupsService.leaveGroup(row.subject_id, row.user_id).catch(() => {});
+      }
+    }
+
     return { statusCode: 200, message: 'removed' };
   }
 
