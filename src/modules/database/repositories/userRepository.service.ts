@@ -178,6 +178,7 @@ export class UserRepository {
       active: request.active,
       uid: request.uid ? request.uid : null,
       career_id: request.career_id ? request.career_id : null,
+      faculty_id: request.faculty_id ?? null,
       image_id: request.image_id,
       google_user: request.google_user ? request.google_user : false,
       apple_user: request.apple_user ? request.apple_user : false,

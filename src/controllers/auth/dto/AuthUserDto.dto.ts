@@ -64,6 +64,11 @@ export class authRegisterDto {
 
     @ApiProperty()
     @IsOptional()
+    @IsNumber()
+    faculty_id: number;
+
+    @ApiProperty()
+    @IsOptional()
     image: Express.Multer.File;
 
     @ApiProperty()
