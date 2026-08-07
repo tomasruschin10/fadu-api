@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsBoolean, IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class authRegisterDto {
     @ApiProperty()
@@ -157,6 +158,7 @@ export class authUpdateDto {
 
     @ApiProperty()
     @IsOptional()
+    @Type(() => Number)
     @IsNumber()
     career_id: number;
 
@@ -180,9 +182,10 @@ export class authUpdateDto {
 
     @ApiProperty()
     @IsOptional()
+    @Type(() => Number)
     @IsNumber()
     faculty_id: number;
-} 
+}
 
 export class authUserDto {
     @ApiProperty()
