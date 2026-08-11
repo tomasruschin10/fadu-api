@@ -73,6 +73,22 @@ export class AdvertisementController {
     );
   }
 
+  @Get("all/public")
+  @ApiResponse({ status: 500, description: "Server Error" })
+  @ApiResponse({ status: 200, description: "Correct", type: advertisementDto })
+  async getAllPublic(
+    @Query("faculty_id") facultyIdParam: string,
+    @Query("key") key: string,
+  ) {
+    const facultyId = facultyIdParam ? +facultyIdParam : null;
+
+    if (key) {
+      return await this.advertisementService.getByKey(key, null, facultyId, "active");
+    }
+
+    return await this.advertisementService.getAll("active", null, facultyId);
+  }
+
   // @UseGuards(JwtAuthGuard)
   @UseGuards(JwtAuthGuard)
   @Get("all/:active?")
