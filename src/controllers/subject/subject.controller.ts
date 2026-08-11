@@ -167,6 +167,16 @@ export class SubjectController {
       return this.subjectService.getStatsBulk(ids);
     }
 
+    // Endpoint público para el planificador de carrera — sin autenticación.
+    // Devuelve la misma estructura que /subject/career/:id pero accesible sin JWT.
+    // Solo materias + correlativas + year_hint (subjectCategory.year); no incluye
+    // datos de usuario (available, completed, userSubject) porque no hay sesión.
+    @Get('career-public/:id')
+    @ApiResponse({ status: 200, description: 'Subjects with prerequisites for the career planner (public, no auth required)' })
+    async getByCareerPublic(@Param('id', ParseIntPipe) id: number) {
+      return await this.subjectService.getAll(id);
+    }
+
     @UseGuards(JwtAuthGuard)
     @Get('career/:id')
     @ApiResponse ({status: 500, description: 'Server Error'})
