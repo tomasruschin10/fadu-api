@@ -154,6 +154,20 @@ export class SubjectController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Get('stats-bulk')
+    @ApiResponse({ status: 200, description: '{ [subjectId]: { count, avg_quality, avg_practical, avg_requirement, avg_cost } } — solo materias con ≥5 calificaciones reales' })
+    async getStatsBulk(@Query('ids') idsParam: string) {
+      if (!idsParam) return {};
+      const ids = idsParam
+        .split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => Number.isInteger(n) && n > 0)
+        .slice(0, 100);
+      if (ids.length === 0) return {};
+      return this.subjectService.getStatsBulk(ids);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Get('career/:id')
     @ApiResponse ({status: 500, description: 'Server Error'})
     // @ApiResponse({status: 200, description: 'Correct', type: SubjectResponseDto})

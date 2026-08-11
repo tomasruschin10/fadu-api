@@ -236,4 +236,32 @@ export class SubjectService {
     return result;
   }
 
+  async getStatsBulk(ids: number[]): Promise<Record<number, {
+    count: number;
+    avg_quality: number;
+    avg_practical: number;
+    avg_requirement: number;
+    avg_cost: number;
+  }>> {
+    if (ids.length === 0) return {};
+    const rows = await this.subjectRepository.getStatsBulk(ids);
+    const result: Record<number, {
+      count: number;
+      avg_quality: number;
+      avg_practical: number;
+      avg_requirement: number;
+      avg_cost: number;
+    }> = {};
+    for (const r of rows) {
+      result[r.subject_id] = {
+        count:           Number(r.count),
+        avg_quality:     Number(r.avg_quality),
+        avg_practical:   Number(r.avg_practical),
+        avg_requirement: Number(r.avg_requirement),
+        avg_cost:        Number(r.avg_cost),
+      };
+    }
+    return result;
+  }
+
 }

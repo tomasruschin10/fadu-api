@@ -214,6 +214,45 @@ export class SubjectRepository {
         );
     }
 
+    async getStatsBulk(ids: number[]): Promise<{
+        subject_id: number;
+        count: number;
+        avg_quality: number;
+        avg_practical: number;
+        avg_requirement: number;
+        avg_cost: number;
+    }[]> {
+        if (ids.length === 0) return [];
+        const placeholders = ids.map(() => '?').join(', ');
+        // Deduplicamos por (user_id, subject_id) tomando el registro más reciente (MAX(id)).
+        // Filtramos ceros: el botón "Omitir" del flujo guarda los cuatro campos en 0 y no
+        // son calificaciones reales. Solo incluimos filas donde los cuatro campos son > 0.
+        // HAVING >= 5 para no mostrar promedios de muestras insignificantes.
+        return this.subjectsRepository.manager.query(
+            `SELECT
+               subject_id,
+               COUNT(*)                         AS count,
+               ROUND(AVG(qualityOfTeachers), 1) AS avg_quality,
+               ROUND(AVG(practicalJobs), 1)     AS avg_practical,
+               ROUND(AVG(requirement), 1)       AS avg_requirement,
+               ROUND(AVG(cost), 1)              AS avg_cost
+             FROM user_subjects
+             WHERE id IN (
+               SELECT MAX(id)
+               FROM user_subjects
+               WHERE subject_id IN (${placeholders})
+                 AND qualityOfTeachers > 0
+                 AND practicalJobs     > 0
+                 AND requirement       > 0
+                 AND cost              > 0
+               GROUP BY user_id, subject_id
+             )
+             GROUP BY subject_id
+             HAVING COUNT(*) >= 5`,
+            ids
+        );
+    }
+
     /**
      * ⚠️ PERMANENTE — el sitemap de faduweb depende de este método.
      * faduweb/src/lib/ssr-api.ts → fetchChairsForSitemap() → GET /subject/meta/chair-stats-list
