@@ -63,6 +63,10 @@ export class CareerService {
       return {statusCode: 200, message: 'removed'}
    }
 
+   async getWithCorrelatives() {
+      return this.careerRepository.getWithCorrelatives(5);
+   }
+
    async deleteFirebase(image_id) {
       let image = await this.imageRepository.getById(image_id)
 

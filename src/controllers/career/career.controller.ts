@@ -61,6 +61,15 @@ export class CareerController {
     }
 
     
+    // Endpoint público para el selector del planificador de carrera.
+    // Devuelve solo las carreras con ≥5 materias con correlativas cargadas.
+    // Si una carrera no aparece aquí, no tiene datos suficientes para planificar.
+    @Get('with-correlatives')
+    @ApiResponse({ status: 200, description: 'Careers with enough prerequisite data for the planner (public, no auth required)' })
+    async getWithCorrelatives() {
+      return this.careerService.getWithCorrelatives();
+    }
+
     // @UseGuards(JwtAuthGuard)
     @Get(':id')
     @ApiParam({name: 'id', required: true, description: 'Record Identifier'})
