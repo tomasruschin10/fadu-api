@@ -73,16 +73,16 @@ export class CareerRepository {
             `SELECT
                c.id                          AS id,
                c.name                        AS name,
-               f.name                        AS faculty_name,
+               f.title                       AS faculty_name,
                COUNT(DISTINCT sp.subject_id) AS subjects_with_correlatives
              FROM subject_parents sp
              JOIN subjects s           ON s.id  = sp.subject_id
              JOIN subject_categories sc ON sc.id = s.subject_category_id
              JOIN careers c            ON c.id  = sc.career_id
              JOIN faculties f          ON f.id  = c.faculty_id
-             GROUP BY c.id, c.name, f.name
+             GROUP BY c.id, c.name, f.title
              HAVING COUNT(DISTINCT sp.subject_id) >= ?
-             ORDER BY f.name, c.name`,
+             ORDER BY f.title, c.name`,
             [minSubjects]
         );
         return rows.map(r => ({
