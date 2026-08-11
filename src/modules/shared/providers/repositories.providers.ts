@@ -64,6 +64,7 @@ import { UserBlockRepository } from 'src/modules/database/repositories/userBlock
 import { ContentReportRepository } from 'src/modules/database/repositories/contentReportRepository.service';
 import { StudyGroupRepository } from 'src/modules/database/repositories/studyGroupRepository.service';
 import { ResourceReportRepository } from 'src/modules/database/repositories/resourceReportRepository.service';
+import { UserPlanRepository } from 'src/modules/database/repositories/userPlan.repository';
 export const repositories = [
     UserRepository,
     UserRoleRepository,
@@ -130,4 +131,5 @@ export const repositories = [
     ContentReportRepository,
     StudyGroupRepository,
     ResourceReportRepository,
+    UserPlanRepository,
 ]

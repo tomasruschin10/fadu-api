@@ -73,6 +73,7 @@ import { StudyGroupMember } from 'src/models/studyGroupMember.entity';
 import { ResourceReport } from 'src/models/resourceReport.entity';
 import { GroupMessage } from 'src/models/groupMessage.entity';
 import { GroupMessageReport } from 'src/models/groupMessageReport.entity';
+import { UserPlan } from 'src/models/userPlan.entity';
 
 export const databaseProviders = [
   {
@@ -438,6 +439,11 @@ export const databaseProviders = [
   {
     provide: 'GROUP_MESSAGE_REPORT_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(GroupMessageReport),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'USER_PLAN_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(UserPlan),
     inject: ['DbConnectionToken'],
   },
 ];

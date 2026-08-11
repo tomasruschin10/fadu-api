@@ -61,6 +61,7 @@ import { AutomatedCampaignsModule } from "src/controllers/automated-campaigns/au
 import { ConsentModule } from "src/controllers/consent/consent.module";
 import { StudyGroupsModule } from "src/controllers/study-groups/study-groups.module";
 import { AcademicPushModule } from "src/controllers/academic-push/academic-push.module";
+import { UserPlanModule } from "src/controllers/user-plan/user-plan.module";
 
 export const controllers = [
   AuthModule,
@@ -126,4 +127,5 @@ export const controllers = [
   ConsentModule,
   StudyGroupsModule,
   AcademicPushModule,
+  UserPlanModule,
 ];

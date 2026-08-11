@@ -79,6 +79,7 @@ import { StudyGroupMember } from 'src/models/studyGroupMember.entity';
 import { ResourceReport } from 'src/models/resourceReport.entity';
 import { GroupMessage } from 'src/models/groupMessage.entity';
 import { GroupMessageReport } from 'src/models/groupMessageReport.entity';
+import { UserPlan } from 'src/models/userPlan.entity';
 
 interface IEnvironmentConfig {
   db: IDBConfig;
@@ -159,6 +160,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       ResourceReport,
       GroupMessage,
       GroupMessageReport,
+      UserPlan,
     ],
     migrations: [__dirname + '/../../migrations/*.js'],
     migrationsRun: (process.env.NODE_ENV ?? 'development') === 'production',
