@@ -15,6 +15,7 @@ import { ApiTags, ApiQuery } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { BlogService } from "./blog.service";
 import { UbaScraperService } from "./uba-scraper.service";
+import { BlogAutopilotService } from "./blog-autopilot.service";
 import { UpdateBlogPostDto } from "./dto/BlogPostDto.dto";
 import { BlogPostRepository } from "src/modules/database/repositories/blogPostRepository.service";
 
@@ -31,6 +32,7 @@ export class AdminBlogController {
     private readonly service: BlogService,
     private readonly repo: BlogPostRepository,
     private readonly scraper: UbaScraperService,
+    private readonly autopilot: BlogAutopilotService,
   ) {}
 
   /** List every post (draft + published) ordered by most recent first. */
@@ -79,5 +81,11 @@ export class AdminBlogController {
   @Post("scrape/run")
   async forceScrape() {
     return this.scraper.runOnce("manual");
+  }
+
+  /** Publica ya la próxima nota del piloto automático. */
+  @Post("autopilot/run")
+  async forceAutopilot() {
+    return this.autopilot.runOnce("manual");
   }
 }
