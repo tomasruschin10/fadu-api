@@ -28,6 +28,12 @@ export class BlogAutopilotService {
     await this.runOnce("cron");
   }
 
+  /** Lanzamiento: una nota extra hoy 16/12 a las 17:00 UTC (18:00 España). */
+  @Cron("0 17 16 12 *")
+  async launchToday() {
+    await this.runOnce("cron");
+  }
+
   async runOnce(trigger: "cron" | "manual") {
     if (this.running) return { ok: false, reason: "already running" };
     this.running = true;
