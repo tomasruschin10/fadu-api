@@ -1,5 +1,4 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
 import axios from "axios";
 import * as cheerio from "cheerio";
 
@@ -53,8 +52,8 @@ export class UbaScraperService {
     private readonly ai: AiService,
   ) {}
 
-  /** 11:00 UTC = 08:00 America/Argentina/Buenos_Aires */
-  @Cron("0 11 * * *")
+  // Apagado (dic 2026): reemplazado por BlogAutopilotService.
+  // Se puede correr a mano con POST /admin/blog/scrape/run.
   async daily() {
     await this.runOnce("cron");
   }
