@@ -126,6 +126,15 @@ export class BlogAutopilotService {
           : "";
       return `- ${prof}${String(op.snippet).replace(/\s+/g, " ").slice(0, 170)}`;
     });
+    const perChair = new Map<string, number>();
+    for (const op of snippets) {
+      const k = (op.professor || "").trim();
+      if (k && k.toLowerCase() !== "no especificado") perChair.set(k, (perChair.get(k) || 0) + 1);
+    }
+    const chairCounts = Array.from(perChair.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, n]) => `${k}: ${n}`)
+      .join(", ");
     let ctx =
       `DATOS REALES DE MUY APP SOBRE ESTA MATERIA:\n` +
       `- Materia: ${subject.name}\n` +
@@ -138,8 +147,12 @@ export class BlogAutopilotService {
       `- Nada de juicios negativos sobre profesores o cátedras con nombre ("el peor", "no lo recomiendo"). Describí estilos y exigencias, no rankees.\n` +
       `- Hablale a alguien que está por anotarse o empezando a cursar: qué esperar, cuánto exige, consejos concretos.\n` +
       `- Si no sabés un dato (horarios, fechas, correlativas), no lo inventes.\n` +
+      `- NO pongas ningún link ni URL salvo exactamente https://muyapp.com/materia/${subject.id}. Nada de links de descarga ni placeholders.\n` +
+      `- Escribí los nombres de las cátedras tal cual aparecen en los datos.\n` +
+      `- Sé concreto: decí qué se repite en las opiniones (exigencia, carga de TPs, correcciones, ritmo) y usá las cantidades de abajo. Evitá frases vacías como "algunos estudiantes destacan".\n` +
+      (chairCounts ? `- Opiniones por cátedra en esta muestra: ${chairCounts}\n` : "") +
       `- Al final, una línea mencionando que en Muy App hay ${subject.opinion_count} opiniones de esta materia en https://muyapp.com/materia/${subject.id}`;
-    return ctx.slice(0, 5000);
+    return ctx.slice(0, 9000);
   }
 
   private async uniqueSlug(base: string): Promise<string> {
