@@ -189,6 +189,43 @@ export class SubjectRepository {
         `);
     }
 
+    // Ranking de cátedras por calidad, agrupado por facultad.
+    // Fuente: user_subjects (donde los estudiantes cargan ratings reales).
+    // Filtros: solo cátedras con al menos 10 ratings válidos (quality > 0, chair presente).
+    async getChairRankingByFaculty(): Promise<Array<{
+      faculty_id: number;
+      faculty_name: string;
+      subject_id: number;
+      subject_name: string;
+      chair: string;
+      ratings_count: number;
+      avg_quality: number;
+      avg_cost: number;
+    }>> {
+      return this.subjectsRepository.manager.query(`
+        SELECT
+          s.faculty_id,
+          f.name AS faculty_name,
+          us.subject_id,
+          s.name AS subject_name,
+          us.chair,
+          COUNT(*) AS ratings_count,
+          ROUND(AVG(us.qualityOfTeachers), 2) AS avg_quality,
+          ROUND(AVG(us.cost), 2) AS avg_cost
+        FROM user_subjects us
+        JOIN subjects s ON s.id = us.subject_id
+        JOIN faculties f ON f.id = s.faculty_id
+        WHERE us.chair IS NOT NULL
+          AND us.chair != ''
+          AND LOWER(us.chair) NOT LIKE '%no estoy segur%'
+          AND us.qualityOfTeachers > 0
+          AND us.practicalJobs > 0
+        GROUP BY s.faculty_id, f.name, us.subject_id, s.name, us.chair
+        HAVING COUNT(*) >= 10
+        ORDER BY s.faculty_id, avg_quality DESC
+      `);
+    }
+
     async getCursandoCountBatch(ids: number[]): Promise<{ subject_id: number; count: number }[]> {
         if (ids.length === 0) return [];
         const placeholders = ids.map(() => '?').join(', ');

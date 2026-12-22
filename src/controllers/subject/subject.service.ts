@@ -7,6 +7,16 @@ import { Subject } from "src/models/subject.entity";
 import { CreateSubjectDto } from "./dto/SubjectDto.dto";
 import { PayloadSubjectparent } from "./interfaces/subjectParent.interface";
 
+type ChairRankingRow = {
+  subject_id: number;
+  subject_name: string;
+  chair: string;
+  ratings_count: number;
+  avg_quality: number;
+  avg_cost: number;
+  url: string;
+};
+
 @Injectable()
 export class SubjectService {
   constructor(
@@ -214,6 +224,62 @@ export class SubjectService {
       opinion_count: Number(r.opinion_count),
       url:           `https://muyapp.com/catedra/${r.subject_id}/${slugify(r.professor)}`,
     }));
+  }
+
+  // Ranking público por facultad: TOP/BOTTOM 10 cátedras por calidad docente.
+  // Usado por la página /rankings/catedras-mejor-y-peor-2027 (linkable asset).
+  async getChairRankingByFaculty(): Promise<Array<{
+    faculty_id: number;
+    faculty_name: string;
+    top: Array<ChairRankingRow>;
+    bottom: Array<ChairRankingRow>;
+    total_rated_chairs: number;
+  }>> {
+    const slugify = (input: string): string =>
+      (input || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+
+    const rows = await this.subjectRepository.getChairRankingByFaculty();
+
+    // Agrupo por faculty_id
+    const byFaculty = new Map<number, {
+      faculty_name: string;
+      chairs: Array<ChairRankingRow>;
+    }>();
+
+    for (const r of rows) {
+      const facId = Number(r.faculty_id);
+      if (!byFaculty.has(facId)) {
+        byFaculty.set(facId, { faculty_name: r.faculty_name, chairs: [] });
+      }
+      byFaculty.get(facId)!.chairs.push({
+        subject_id:    Number(r.subject_id),
+        subject_name:  r.subject_name,
+        chair:         r.chair,
+        ratings_count: Number(r.ratings_count),
+        avg_quality:   Number(r.avg_quality),
+        avg_cost:      Number(r.avg_cost),
+        url:           `https://muyapp.com/catedra/${r.subject_id}/${slugify(r.chair)}`,
+      });
+    }
+
+    const result = [];
+    for (const [faculty_id, data] of byFaculty) {
+      const sorted = [...data.chairs].sort((a, b) => b.avg_quality - a.avg_quality);
+      result.push({
+        faculty_id,
+        faculty_name: data.faculty_name,
+        top:    sorted.slice(0, 10),
+        bottom: sorted.slice(-10).reverse(),
+        total_rated_chairs: data.chairs.length,
+      });
+    }
+    result.sort((a, b) => a.faculty_id - b.faculty_id);
+    return result;
   }
 
   async getCursandoCount(ids: number[]): Promise<Record<number, number>> {

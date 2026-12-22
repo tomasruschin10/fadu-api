@@ -101,6 +101,14 @@ export class SubjectController {
       return this.subjectService.getTopChairs();
     }
 
+    // Ranking público agrupado por facultad: TOP y BOTTOM 10 cátedras por calidad docente.
+    // Usado por la página /rankings/catedras-mejor-y-peor-2027 (linkable asset).
+    @Get('meta/ranking')
+    @ApiResponse({ status: 200, description: 'Rankings por facultad: TOP y BOTTOM 10 cátedras por avg quality (min 10 ratings)' })
+    async getRanking() {
+      return this.subjectService.getChairRankingByFaculty();
+    }
+
     @UseGuards(JwtAuthGuard, AdminGuard)
     @Post('seed-correlatives')
     @HttpCode(200)
