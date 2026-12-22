@@ -289,6 +289,31 @@ export class OpinionRepository {
         return await this.opinionRepository.findOne(id)
     }
 
+    /**
+     * Opinions whose description reaches `minLength` chars — good enough to
+     * carry an indexable page on its own. Returns id + subject_id + subject
+     * name + length so faduweb can build /opinion/:id canonical URLs and the
+     * sitemap. No PII, no body.
+     */
+    async getSitemapPublic(
+        minLength: number,
+    ): Promise<{ id: number; subject_id: number; subject_name: string; length: number }[]> {
+        const rows: any[] = await this.opinionRepository.manager.query(`
+            SELECT o.id, o.subject_id, s.name AS subject_name, CHAR_LENGTH(o.description) AS length
+            FROM opinions o
+            INNER JOIN subjects s ON s.id = o.subject_id
+            WHERE o.description IS NOT NULL
+              AND CHAR_LENGTH(o.description) >= ${minLength}
+            ORDER BY o.id DESC
+        `);
+        return rows.map((r) => ({
+            id: Number(r.id),
+            subject_id: Number(r.subject_id),
+            subject_name: String(r.subject_name ?? ''),
+            length: Number(r.length ?? 0),
+        }));
+    }
+
 
     async update(id: number, request): Promise<any> {
         let opinion = await this.opinionRepository.createQueryBuilder('o')

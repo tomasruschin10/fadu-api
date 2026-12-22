@@ -268,6 +268,10 @@ export class OpinionService {
     return opinion;
   }
 
+  async getSitemapPublic(minLength: number) {
+    return await this.opinionRepository.getSitemapPublic(minLength);
+  }
+
   async update(id: number, request: any) {
     let tags = request.tags;
     delete request.tags;

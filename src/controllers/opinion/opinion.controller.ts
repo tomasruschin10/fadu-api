@@ -81,8 +81,21 @@ export class OpinionController {
   @Get('all/web')
   @ApiResponse({ status: 500, description: 'Server Error' })
   @ApiResponse({ status: 200, description: 'Correct', type: OpinionDto })
-  async getAllForWeb(@Query() query: OpinionQueryParams) {    
+  async getAllForWeb(@Query() query: OpinionQueryParams) {
     return await this.opinionService.getAllForWeb(query);
+  }
+
+  /**
+   * Public sitemap feed: ids + subject slug data for every opinion long enough
+   * to be worth indexing as its own page. No auth, no PII.
+   */
+  @Get('sitemap/public')
+  @ApiResponse({ status: 200, description: 'Correct' })
+  async getSitemapPublic(
+    @Query('min_length') minLength?: string,
+  ) {
+    const min = Math.max(0, Math.min(2000, parseInt(minLength ?? '200', 10) || 0));
+    return await this.opinionService.getSitemapPublic(min);
   }
   @UseGuards(JwtAuthGuard)
   @Get('all/export')
