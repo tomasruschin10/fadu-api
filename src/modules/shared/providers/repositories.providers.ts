@@ -55,6 +55,7 @@ import { InAppNotificationRepository } from 'src/modules/database/repositories/i
 import { JobOfferRepository } from 'src/modules/database/repositories/jobOfferRepository.service';
 import { AiUpgradeInterestRepository } from 'src/modules/database/repositories/aiUpgradeInterestRepository.service';
 import { AndroidWaitlistRepository } from 'src/modules/database/repositories/androidWaitlistRepository.service';
+import { UniversityWaitlistRepository } from 'src/modules/database/repositories/universityWaitlistRepository.service';
 import { BlogPostRepository } from 'src/modules/database/repositories/blogPostRepository.service';
 import { AiUsageRepository } from 'src/modules/database/repositories/aiUsageRepository.service';
 import { OpinionReportRepository } from 'src/modules/database/repositories/opinionReportRepository.service';
@@ -122,6 +123,7 @@ export const repositories = [
     JobOfferRepository,
     AiUpgradeInterestRepository,
     AndroidWaitlistRepository,
+    UniversityWaitlistRepository,
     BlogPostRepository,
     AiUsageRepository,
     OpinionReportRepository,

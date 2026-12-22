@@ -50,6 +50,7 @@ import { NotificationModule } from "src/controllers/notifications/notification.m
 import { JobOffersModule } from "src/controllers/jobOffers/jobOffers.module";
 import { LinkModule } from "src/controllers/link/link.module";
 import { AndroidWaitlistModule } from "src/controllers/androidWaitlist/androidWaitlist.module";
+import { UniversityWaitlistModule } from "src/controllers/universityWaitlist/universityWaitlist.module";
 import { BlogModule } from "src/controllers/blog/blog.module";
 import { AiModule } from "src/controllers/ai/ai.module";
 import { ChairSuggestionModule } from "src/controllers/chairSuggestion/chair-suggestion.module";
@@ -116,6 +117,7 @@ export const controllers = [
   JobOffersModule,
   LinkModule,
   AndroidWaitlistModule,
+  UniversityWaitlistModule,
   BlogModule,
   AiModule,
   ChairSuggestionModule,

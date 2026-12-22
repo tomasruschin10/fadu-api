@@ -57,6 +57,7 @@ import { InAppNotification } from 'src/models/inAppNotification.entity';
 import { JobOffer } from 'src/models/jobOffer.entity';
 import { AiUpgradeInterest } from 'src/models/aiUpgradeInterest.entity';
 import { AndroidWaitlist } from 'src/models/androidWaitlist.entity';
+import { UniversityWaitlist } from 'src/models/universityWaitlist.entity';
 import { BlogPost } from 'src/models/blogPost.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
@@ -140,7 +141,7 @@ export function extendDatabaseConfig(source: IEnvironmentConfig) {
       Faculty, PaidBanner, FacultyChangeRequest,
       AcademicEvent, UserEvent,
       WeeklyPushLog, NotificationLog, InAppNotification,
-      JobOffer, AiUpgradeInterest, AndroidWaitlist, BlogPost,
+      JobOffer, AiUpgradeInterest, AndroidWaitlist, UniversityWaitlist, BlogPost,
       AiUsage, OpinionReport, OpinionUseful,
       ChairSuggestion,
       SubjectCountRequirement,

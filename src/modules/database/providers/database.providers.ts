@@ -56,6 +56,7 @@ import { InAppNotification } from 'src/models/inAppNotification.entity';
 import { JobOffer } from 'src/models/jobOffer.entity';
 import { AiUpgradeInterest } from 'src/models/aiUpgradeInterest.entity';
 import { AndroidWaitlist } from 'src/models/androidWaitlist.entity';
+import { UniversityWaitlist } from 'src/models/universityWaitlist.entity';
 import { BlogPost } from 'src/models/blogPost.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
@@ -354,6 +355,11 @@ export const databaseProviders = [
   {
     provide: 'ANDROID_WAITLIST_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(AndroidWaitlist),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'UNIVERSITY_WAITLIST_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(UniversityWaitlist),
     inject: ['DbConnectionToken'],
   },
   {
