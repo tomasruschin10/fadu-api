@@ -39,6 +39,7 @@ export class UniversityWaitlistController {
     // Fire-and-forget mail notifications (no bloquea la respuesta).
     if (created) {
       this.notifySignup(email, universitySlug, total).catch(() => {});
+      this.welcomeUser(email, universitySlug, total).catch(() => {});
       if (total === WAITLIST_TARGET) {
         this.notifyMilestone(universitySlug, total).catch(() => {});
       }
@@ -85,6 +86,50 @@ export class UniversityWaitlistController {
             <p><strong>Universidad:</strong> ${uniLabel}</p>
             <p><strong>Total anotados:</strong> ${total} de ${WAITLIST_TARGET} (${percent}%)</p>
             <p><a href="https://muyapp.com/universidad/${uni}">Ver landing</a></p>
+          </body>
+        </html>
+      `,
+    };
+    await this.emailService.sendEmail(mailOptions);
+  }
+
+  private async welcomeUser(email: string, uni: string, total: number): Promise<void> {
+    const uniLabel = uni.toUpperCase();
+    const percent = Math.min(100, Math.round((total / WAITLIST_TARGET) * 100));
+    const falt = Math.max(0, WAITLIST_TARGET - total);
+    const shareText = encodeURIComponent(
+      `Vamos a tener opiniones de cátedras, correlativas y materias para ${uniLabel}. Sumate a la lista: https://muyapp.com/universidad/${uni}`
+    );
+    const waLink = `https://wa.me/?text=${shareText}`;
+    const mailOptions = {
+      from: FromEmails.NoReply,
+      to: email,
+      subject: `Te anotaste en Muy App para ${uniLabel} 🎉`,
+      html: `
+        <html>
+          <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; max-width: 560px; margin: 0 auto; padding: 24px;">
+            <div style="text-align: center; margin-bottom: 24px;">
+              <img src="https://muyapp.com/new-logo.png" alt="Muy App" style="width: 64px; height: 64px; border-radius: 12px;" />
+            </div>
+            <h2 style="color: #EB5E29; margin-top: 0;">Gracias por sumarte</h2>
+            <p>Ya estás en la lista de Muy App para <strong>${uniLabel}</strong>.</p>
+            <p style="background: #fff5f0; padding: 16px; border-radius: 12px; margin: 20px 0;">
+              Vamos ${total}/${WAITLIST_TARGET} personas. ${falt > 0 ? `Faltan <strong>${falt}</strong> para que arranquemos a construir la versión de ${uniLabel}.` : 'Llegamos a la meta. Estamos arrancando el desarrollo.'}
+            </p>
+            <h3>¿Qué vas a tener cuando lancemos?</h3>
+            <ul>
+              <li>Opiniones reales de cátedras escritas por estudiantes</li>
+              <li>Todas las materias con correlatividades</li>
+              <li>Ranking de cátedras mejor y peor evaluadas</li>
+              <li>Ofertas laborales y descuentos para estudiantes</li>
+              <li>Comunidad de estudiantes de ${uniLabel}</li>
+            </ul>
+            <p><strong>Si querés acelerar el lanzamiento</strong>, compartilo con amigos que estudien en ${uniLabel}:</p>
+            <p style="margin: 20px 0;">
+              <a href="${waLink}" style="display: inline-block; background: #EB5E29; color: white; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: 600;">Compartir por WhatsApp</a>
+            </p>
+            <p style="color: #666; font-size: 14px; margin-top: 32px;">Mientras tanto, Muy App ya funciona para los 20 mil estudiantes de la UBA.<br/><a href="https://muyapp.com/facultades" style="color: #EB5E29;">Ver cómo es →</a></p>
+            <p style="color: #999; font-size: 12px; border-top: 1px solid #eee; padding-top: 16px; margin-top: 32px;">Si no fuiste vos, ignorá este mail. Nunca spam.</p>
           </body>
         </html>
       `,
