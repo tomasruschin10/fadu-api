@@ -44,4 +44,19 @@ export class HistoriaRepository {
   async unpublish(id: number): Promise<void> {
     await this.repo.update({ id }, { published: false });
   }
+
+  async remove(id: number): Promise<void> {
+    await this.repo.delete({ id });
+  }
+
+  async listAll(status: "pending" | "published" | "all" = "all"): Promise<Historia[]> {
+    const where: Partial<Historia> = {};
+    if (status === "pending") where.published = false;
+    if (status === "published") where.published = true;
+    return this.repo.find({
+      where: Object.keys(where).length ? where : undefined,
+      order: { created_at: "DESC" },
+      take: 500,
+    });
+  }
 }

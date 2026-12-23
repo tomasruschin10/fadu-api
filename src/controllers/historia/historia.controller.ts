@@ -4,8 +4,14 @@ import {
   HttpCode,
   Post,
   Get,
+  Put,
+  Delete,
+  Param,
+  UseGuards,
+  Query,
 } from "@nestjs/common";
 import { ApiTags, ApiResponse } from "@nestjs/swagger";
+import { AuthGuard } from "@nestjs/passport";
 
 import { HistoriaRepository } from "src/modules/database/repositories/historiaRepository.service";
 import { SubmitHistoriaDto } from "./dto/HistoriaDto.dto";
@@ -70,6 +76,55 @@ export class HistoriaController {
         created_at: r.created_at.toISOString(),
       })),
     };
+  }
+
+  // ─── ADMIN ENDPOINTS (JWT required) ──────────────────────────────────────
+
+  /** Admin. Lista TODAS las historias (published y pending). */
+  @Get("admin/all")
+  @UseGuards(AuthGuard("jwt"))
+  async listAll(
+    @Query("status") status?: "pending" | "published" | "all",
+  ): Promise<{ items: Array<{
+    id: number; nombre: string; carrera: string; facultad: string | null;
+    email: string; historia: string; publicar: boolean; published: boolean;
+    created_at: string;
+  }> }> {
+    const rows = await this.repo.listAll(status || "all");
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        nombre: r.nombre,
+        carrera: r.carrera,
+        facultad: r.facultad,
+        email: r.email,
+        historia: r.historia,
+        publicar: r.publicar,
+        published: r.published,
+        created_at: r.created_at.toISOString(),
+      })),
+    };
+  }
+
+  @Put("admin/:id/publish")
+  @UseGuards(AuthGuard("jwt"))
+  async publish(@Param("id") id: string): Promise<{ ok: true }> {
+    await this.repo.publish(Number(id));
+    return { ok: true };
+  }
+
+  @Put("admin/:id/unpublish")
+  @UseGuards(AuthGuard("jwt"))
+  async unpublish(@Param("id") id: string): Promise<{ ok: true }> {
+    await this.repo.unpublish(Number(id));
+    return { ok: true };
+  }
+
+  @Delete("admin/:id")
+  @UseGuards(AuthGuard("jwt"))
+  async remove(@Param("id") id: string): Promise<{ ok: true }> {
+    await this.repo.remove(Number(id));
+    return { ok: true };
   }
 
   private async notifyAdmin(

@@ -58,6 +58,7 @@ import { AiUpgradeInterest } from 'src/models/aiUpgradeInterest.entity';
 import { AndroidWaitlist } from 'src/models/androidWaitlist.entity';
 import { UniversityWaitlist } from 'src/models/universityWaitlist.entity';
 import { Historia } from 'src/models/historia.entity';
+import { NewsletterSubscriber } from 'src/models/newsletterSubscriber.entity';
 import { BlogPost } from 'src/models/blogPost.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
@@ -366,6 +367,11 @@ export const databaseProviders = [
   {
     provide: 'HISTORIA_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(Historia),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'NEWSLETTER_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(NewsletterSubscriber),
     inject: ['DbConnectionToken'],
   },
   {
