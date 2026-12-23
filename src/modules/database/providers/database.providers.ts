@@ -57,6 +57,7 @@ import { JobOffer } from 'src/models/jobOffer.entity';
 import { AiUpgradeInterest } from 'src/models/aiUpgradeInterest.entity';
 import { AndroidWaitlist } from 'src/models/androidWaitlist.entity';
 import { UniversityWaitlist } from 'src/models/universityWaitlist.entity';
+import { Historia } from 'src/models/historia.entity';
 import { BlogPost } from 'src/models/blogPost.entity';
 import { AiUsage } from 'src/models/aiUsage.entity';
 import { OpinionReport } from 'src/models/opinionReport.entity';
@@ -360,6 +361,11 @@ export const databaseProviders = [
   {
     provide: 'UNIVERSITY_WAITLIST_REPOSITORY',
     useFactory: (connection: Connection) => connection.getRepository(UniversityWaitlist),
+    inject: ['DbConnectionToken'],
+  },
+  {
+    provide: 'HISTORIA_REPOSITORY',
+    useFactory: (connection: Connection) => connection.getRepository(Historia),
     inject: ['DbConnectionToken'],
   },
   {
