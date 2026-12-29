@@ -356,7 +356,7 @@ export class SubjectRepository {
         params.push(limit);
 
         return this.subjectsRepository.manager.query(`
-            SELECT s.id, s.name, s.faculty_id, f.name AS faculty
+            SELECT s.id, s.name, s.faculty_id, f.title AS faculty
             FROM subjects s
             LEFT JOIN faculties f ON f.id = s.faculty_id
             WHERE ${where}
