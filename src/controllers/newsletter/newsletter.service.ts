@@ -261,27 +261,55 @@ IMPORTANTE: Copiá posts[] y topSubjects[] del input sin modificar ningún campo
       return [{ email: TEST_EMAIL, name: "Equipo Muy App" }];
     }
 
+    const limit = config.has('brevo.dailyLimit')
+      ? (config.get('brevo.dailyLimit') as number)
+      : DEFAULT_AUDIENCE_LIMIT;
+
     const unsubscribed = await this.unsubRepo.find({ select: ["email"] });
     const unsubEmails = unsubscribed.map((u) => u.email.toLowerCase().trim());
 
-    const placeholders = unsubEmails.length > 0
-      ? `AND LOWER(u.email) NOT IN (${unsubEmails.map(() => "?").join(",")})`
-      : "";
+    const notInUnsub = (col: string) =>
+      unsubEmails.length > 0
+        ? `AND LOWER(${col}) NOT IN (${unsubEmails.map(() => "?").join(",")})`
+        : "";
 
-    const rows: { email: string; name: string }[] = await this.logRepo.manager.query(
+    // Suscriptores del popup de la web (se anotaron explicitamente)
+    const popupRows: { email: string; name: string }[] = await this.logRepo.manager.query(
+      `SELECT ns.email, '' AS name
+       FROM newsletter_subscribers ns
+       WHERE ns.active = 1
+         AND ns.email IS NOT NULL AND ns.email != ''
+         ${notInUnsub("ns.email")}
+       ORDER BY ns.created_at DESC`,
+      unsubEmails,
+    );
+
+    // Usuarios activos de la app (ultimos 30 dias)
+    const userRows: { email: string; name: string }[] = await this.logRepo.manager.query(
       `SELECT u.id, u.email, COALESCE(u.name, '') AS name
        FROM users u
        INNER JOIN user_actions ua ON ua.user_id = u.id
        WHERE ua.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
          AND u.email IS NOT NULL AND u.email != ''
-         ${placeholders}
+         ${notInUnsub("u.email")}
        GROUP BY u.id, u.email, u.name
        ORDER BY MAX(ua.created_at) DESC
-       LIMIT ${config.has('brevo.dailyLimit') ? (config.get('brevo.dailyLimit') as number) : DEFAULT_AUDIENCE_LIMIT}`,
+       LIMIT ${limit}`,
       unsubEmails,
     );
 
-    return rows;
+    // Merge con dedupe (prioridad a los del popup), tope en el limite diario
+    const seen = new Set<string>();
+    const audience: { email: string; name: string }[] = [];
+    for (const r of [...popupRows, ...userRows]) {
+      const key = (r.email || "").toLowerCase().trim();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      audience.push({ email: r.email, name: r.name || "" });
+      if (audience.length >= limit) break;
+    }
+
+    return audience;
   }
 
   async sendEmail(
