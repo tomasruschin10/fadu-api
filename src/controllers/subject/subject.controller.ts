@@ -101,6 +101,29 @@ export class SubjectController {
       return this.subjectService.getTopChairs();
     }
 
+    // Ranking de dificultad por materia — promedio de user_subjects.requirement,
+    // que es lo que los estudiantes puntúan en la app (1-5). Público, read-only.
+    // Lo consume faduweb para la página de materias más difíciles de la UBA.
+    @Get('meta/difficulty-ranking')
+    @ApiResponse({ status: 200, description: 'Ranking de materias por dificultad segun calificaciones de estudiantes' })
+    async getDifficultyRanking(@Request() req: any) {
+      const minRaw = parseInt(req?.query?.min, 10);
+      const min = Number.isFinite(minRaw) ? Math.max(1, Math.min(500, minRaw)) : 5;
+      const rows = await this.subjectRepo.manager.query(
+        `SELECT s.id AS id, s.name AS name, s.faculty_id AS faculty_id, f.title AS faculty,
+                ROUND(AVG(us.requirement), 2) AS difficulty, COUNT(*) AS votes
+         FROM user_subjects us
+         JOIN subjects s ON s.id = us.subject_id
+         LEFT JOIN faculties f ON f.id = s.faculty_id
+         WHERE us.requirement > 0
+         GROUP BY us.subject_id
+         HAVING COUNT(*) >= ?
+         ORDER BY difficulty DESC`,
+        [min],
+      );
+      return rows;
+    }
+
     // Ranking público agrupado por facultad: TOP y BOTTOM 10 cátedras por calidad docente.
     // Usado por la página /rankings/catedras-mejor-y-peor-2027 (linkable asset).
     @Get('meta/ranking')
