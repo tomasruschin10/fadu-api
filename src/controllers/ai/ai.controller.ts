@@ -28,6 +28,7 @@ type ChatPublicBody = {
   message: string;
   subjectId?: number;
   subjectName?: string;
+  history?: { role: "user" | "assistant"; content: string }[];
 };
 type SummarizeBody = {
   subjectTitle: string;
@@ -78,8 +79,18 @@ export class AiController {
       );
     }
 
-    // Llamada a OpenAI
-    const { text } = await this.aiService.chatPublic(message, subjectId, subjectName);
+    // Historial corto (solo para el asistente general; saneado)
+    const history = Array.isArray(body?.history)
+      ? body.history
+          .filter((h) => h && (h.role === "user" || h.role === "assistant") && typeof h.content === "string")
+          .slice(-6)
+          .map((h) => ({ role: h.role, content: h.content.slice(0, 1000) }))
+      : [];
+
+    // Llamada a OpenAI: con materia -> flujo simple; sin materia -> asistente inteligente con data real
+    const { text } = subjectId
+      ? await this.aiService.chatPublic(message, subjectId, subjectName)
+      : await this.aiService.chatPublicSmart(message, history);
 
     // Incremento inmediato post-éxito — antes de retornar
     try {

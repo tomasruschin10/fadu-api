@@ -8,6 +8,7 @@ import * as config from "config";
 import { AiUsageRepository } from "../../modules/database/repositories/aiUsageRepository.service";
 import { UserSubjectRepository } from "../../modules/database/repositories/userSubjectRepository.service";
 import { OpinionRepository } from "../../modules/database/repositories/opinionRepository.service";
+import { SubjectRepository } from "../../modules/database/repositories/subjectRepository.service";
 import { AI_KNOWLEDGE_BASE } from "./ai-knowledge";
 
 const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
@@ -92,6 +93,7 @@ export class AiService {
     private readonly aiUsageRepository: AiUsageRepository,
     private readonly userSubjectRepository: UserSubjectRepository,
     private readonly opinionRepository: OpinionRepository,
+    private readonly subjectRepository: SubjectRepository,
   ) {}
 
   async getRemaining(userId: number): Promise<number> {
@@ -217,6 +219,184 @@ export class AiService {
 
     const text = await this.callOpenAI(message, publicSystemPrompt, 512);
     return { text };
+  }
+
+  /**
+   * Asistente público "inteligente": el modelo tiene herramientas para traer data REAL
+   * de Muy (buscar materia, correlativas, calificaciones, opiniones) y razona sobre eso.
+   * Nunca inventa correlativas. Mantiene historial corto para preguntas de seguimiento.
+   * Si el tool-loop falla, cae al chatPublic simple.
+   */
+  async chatPublicSmart(
+    message: string,
+    history: { role: "user" | "assistant"; content: string }[] = [],
+  ): Promise<{ text: string }> {
+    const tools = [
+      {
+        type: "function",
+        function: {
+          name: "buscar_materia",
+          description:
+            "Busca materias de la UBA por nombre y devuelve su id. Usala SIEMPRE antes de responder sobre correlativas, opiniones o calificaciones de una materia concreta.",
+          parameters: {
+            type: "object",
+            properties: {
+              nombre: {
+                type: "string",
+                description: "Nombre o parte del nombre, ej 'Diseño 3', 'Anatomía'",
+              },
+            },
+            required: ["nombre"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "datos_materia",
+          description:
+            "Devuelve data REAL de una materia por su id: correlativas (prerrequisitos), promedios de calificación (dificultad, costo, docentes, práctica; escala 1-5) y opiniones de alumnos. Usala después de buscar_materia.",
+          parameters: {
+            type: "object",
+            properties: {
+              subjectId: {
+                type: "number",
+                description: "id de la materia obtenido de buscar_materia",
+              },
+            },
+            required: ["subjectId"],
+          },
+        },
+      },
+    ];
+
+    const systemPrompt =
+      `${SYSTEM_BASE}\n\nKNOWLEDGE BASE:\n${AI_KNOWLEDGE_BASE}\n\n` +
+      `HERRAMIENTAS DE DATA REAL:\n` +
+      `Tenés dos funciones para traer data real de Muy. REGLAS:\n` +
+      `- Para CUALQUIER pregunta sobre correlativas, opiniones, dificultad o calificaciones de una materia concreta, PRIMERO llamá a buscar_materia y después a datos_materia. Nunca respondas eso de memoria.\n` +
+      `- NUNCA inventes una correlativa, un número de calificación ni una opinión. Si datos_materia no trae correlativas, decí que en Muy no figuran correlativas cargadas para esa materia (no afirmes que no tiene).\n` +
+      `- Si buscar_materia devuelve varias materias parecidas en distintas facultades, preguntá de qué facultad; si es obvio, elegí la mejor coincidencia.\n` +
+      `- Si no la encontrás, decílo y ofrecé buscar con otro nombre.\n` +
+      `- Las calificaciones van de 1 a 5: explicá en palabras qué significan (ej dificultad 4.5 = muy exigente), no tires solo el número.\n` +
+      `- No cites las opiniones palabra por palabra: resumí lo que dicen los alumnos.`;
+
+    const messages: any[] = [
+      { role: "system", content: systemPrompt },
+      ...(Array.isArray(history) ? history : [])
+        .slice(-6)
+        .filter((h) => h && (h.role === "user" || h.role === "assistant") && h.content)
+        .map((h) => ({ role: h.role, content: String(h.content).slice(0, 1000) })),
+      { role: "user", content: message },
+    ];
+
+    try {
+      for (let i = 0; i < 4; i++) {
+        const msg = await this.callOpenAITools(messages, tools, 700);
+        if (msg?.tool_calls?.length) {
+          messages.push(msg);
+          for (const tc of msg.tool_calls) {
+            let result: any;
+            try {
+              const args = JSON.parse(tc.function?.arguments || "{}");
+              result = await this.runPublicTool(tc.function?.name, args);
+            } catch (e: any) {
+              result = { error: "No se pudo obtener el dato." };
+            }
+            messages.push({
+              role: "tool",
+              tool_call_id: tc.id,
+              content: JSON.stringify(result).slice(0, 4000),
+            });
+          }
+          continue;
+        }
+        const text = msg?.content;
+        if (typeof text === "string" && text.trim()) return { text };
+        break;
+      }
+    } catch (e: any) {
+      console.error("[ai] chatPublicSmart tool loop failed:", e?.message);
+    }
+
+    // Fallback: respuesta simple sin herramientas
+    return this.chatPublic(message);
+  }
+
+  private async runPublicTool(name: string, args: any): Promise<any> {
+    if (name === "buscar_materia") {
+      const list = await this.subjectRepository.searchByName(String(args?.nombre || ""), 8);
+      return { materias: list };
+    }
+    if (name === "datos_materia") {
+      const id = Number(args?.subjectId);
+      if (!id) return { error: "subjectId inválido" };
+      const [correlativas, calificaciones, opiniones] = await Promise.all([
+        this.subjectRepository.getCorrelatives(id),
+        this.subjectRepository.getRatingsSummary(id),
+        this.opinionRepository.getRecentBySubjectIds([id], 5),
+      ]);
+      return {
+        subjectId: id,
+        correlativas,
+        calificaciones,
+        opiniones: opiniones.map((o) => ({ catedra: o.professor, texto: o.snippet })),
+      };
+    }
+    return { error: "Función desconocida" };
+  }
+
+  /**
+   * Llama a OpenAI con soporte de tools y devuelve el mensaje del assistant crudo
+   * (puede traer tool_calls). Usado por chatPublicSmart.
+   */
+  private async callOpenAITools(
+    messages: any[],
+    tools: any[],
+    maxTokens = 700,
+  ): Promise<any> {
+    const apiKey = (config.get("openai.apiKey") as string) || process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      throw new InternalServerErrorException("AI service not configured");
+    }
+    const model = (config.get("openai.model") as string) || DEFAULT_MODEL;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30_000);
+    let response: Response;
+    try {
+      response = await fetch(OPENAI_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: maxTokens,
+          messages,
+          tools,
+          tool_choice: "auto",
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+    } catch (e: any) {
+      console.error("[ai] tools fetch network error:", e?.message);
+      throw new HttpException({ error: "AI_NETWORK_ERROR" }, HttpStatus.BAD_GATEWAY);
+    }
+
+    let data: any;
+    try {
+      data = await response.json();
+    } catch (e: any) {
+      throw new HttpException({ error: "AI_INVALID_RESPONSE" }, HttpStatus.BAD_GATEWAY);
+    }
+    if (!response.ok || data?.error) {
+      console.error(`[ai] tools openai error: status=${response.status}, message=${data?.error?.message}`);
+      throw new HttpException({ error: "AI_API_ERROR", details: data?.error?.message }, HttpStatus.BAD_GATEWAY);
+    }
+    return data?.choices?.[0]?.message;
   }
 
   async summarize(

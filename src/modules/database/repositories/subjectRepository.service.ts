@@ -329,4 +329,53 @@ export class SubjectRepository {
         return rows;
     }
 
+    /**
+     * Busca materias por nombre (parcial, case-insensitive). Usado por el asistente IA
+     * para resolver "Diseño 3" -> { id, name, faculty }. Prioriza coincidencias más cortas.
+     */
+    async searchByName(q: string, limit = 8): Promise<{ id: number; name: string; faculty_id: number; faculty: string }[]> {
+        const term = `%${(q || "").trim().toLowerCase()}%`;
+        if (!term || term === "%%") return [];
+        return this.subjectsRepository.manager.query(`
+            SELECT s.id, s.name, s.faculty_id, f.name AS faculty
+            FROM subjects s
+            LEFT JOIN faculties f ON f.id = s.faculty_id
+            WHERE LOWER(s.name) LIKE ?
+            ORDER BY CHAR_LENGTH(s.name) ASC, s.name ASC
+            LIMIT ?
+        `, [term, limit]);
+    }
+
+    /**
+     * Promedios de los 4 ejes de calificación de una materia (sobre user_subjects),
+     * con el total de votos. Usado por el asistente IA para dar "opiniones" cuantitativas.
+     * Escala 1-5. Devuelve null en un eje si no hay votos de ese eje.
+     */
+    async getRatingsSummary(subjectId: number): Promise<{
+        difficulty: number | null;
+        cost: number | null;
+        teachers: number | null;
+        practical: number | null;
+        votes: number;
+    }> {
+        const rows: any[] = await this.subjectsRepository.manager.query(`
+            SELECT
+              ROUND(AVG(NULLIF(us.requirement, 0)), 2)        AS difficulty,
+              ROUND(AVG(NULLIF(us.cost, 0)), 2)               AS cost,
+              ROUND(AVG(NULLIF(us.qualityOfTeachers, 0)), 2)  AS teachers,
+              ROUND(AVG(NULLIF(us.practicalJobs, 0)), 2)      AS practical,
+              COUNT(*)                                        AS votes
+            FROM user_subjects us
+            WHERE us.subject_id = ?
+        `, [subjectId]);
+        const r = rows?.[0] ?? {};
+        return {
+            difficulty: r.difficulty != null ? Number(r.difficulty) : null,
+            cost: r.cost != null ? Number(r.cost) : null,
+            teachers: r.teachers != null ? Number(r.teachers) : null,
+            practical: r.practical != null ? Number(r.practical) : null,
+            votes: Number(r.votes ?? 0),
+        };
+    }
+
 }
