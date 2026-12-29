@@ -397,4 +397,51 @@ export class SubjectRepository {
         };
     }
 
+    /**
+     * MOTOR AD-HOC: materias que este alumno tiene HABILITADAS para cursar.
+     * De su carrera (user_plans), las que todavía no hizo y cuyas correlativas están
+     * TODAS aprobadas. Incluye promedios de dificultad/docentes y votos para rankear.
+     * Verificado contra data real. Devuelve [] si el alumno no tiene carrera cargada.
+     */
+    async getEligibleSubjects(userId: number, limit = 40): Promise<{
+        id: number;
+        name: string;
+        difficulty: number | null;
+        teachers: number | null;
+        votes: number;
+    }[]> {
+        const rows: any[] = await this.subjectsRepository.manager.query(`
+            SELECT
+              s.id,
+              s.name,
+              ROUND(AVG(NULLIF(x.requirement, 0)), 2)       AS difficulty,
+              ROUND(AVG(NULLIF(x.qualityOfTeachers, 0)), 2) AS teachers,
+              COUNT(DISTINCT x.id)                          AS votes
+            FROM subjects s
+            JOIN subject_categories sc ON sc.id = s.subject_category_id
+            LEFT JOIN user_subjects x  ON x.subject_id = s.id
+            WHERE sc.career_id = (
+                SELECT career_id FROM user_plans WHERE user_id = ? ORDER BY id DESC LIMIT 1
+              )
+              AND s.id NOT IN (SELECT subject_id FROM user_subjects WHERE user_id = ?)
+              AND NOT EXISTS (
+                SELECT 1 FROM subject_parents sp
+                WHERE sp.subject_id = s.id
+                  AND sp.subject_parent_id NOT IN (
+                    SELECT subject_id FROM user_subjects WHERE user_id = ? AND status = 'approved'
+                  )
+              )
+            GROUP BY s.id, s.name
+            ORDER BY votes DESC, s.name ASC
+            LIMIT ?
+        `, [userId, userId, userId, limit]);
+        return rows.map((r) => ({
+            id: Number(r.id),
+            name: String(r.name),
+            difficulty: r.difficulty != null ? Number(r.difficulty) : null,
+            teachers: r.teachers != null ? Number(r.teachers) : null,
+            votes: Number(r.votes ?? 0),
+        }));
+    }
+
 }

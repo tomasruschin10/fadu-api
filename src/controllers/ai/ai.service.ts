@@ -167,10 +167,10 @@ export class AiService {
       );
     }
 
-    const { block: subjectsBlock, meta: contextMeta } =
+    const { meta: contextMeta } =
       await this.buildStudentSubjectsBlock(userId);
-    const systemPrompt = buildSystemPrompt(userContext, subjectsBlock);
-    const text = await this.callOpenAI(message, systemPrompt);
+    // Agente ad-hoc con herramientas sobre la data de este alumno.
+    const { text } = await this.chatStudentSmart(userId, message);
 
     const newCount = await this.aiUsageRepository.increment(userId);
     return { text, remaining: Math.max(0, FREE_QUESTIONS_LIMIT - newCount), contextMeta };
@@ -342,6 +342,134 @@ export class AiService {
         calificaciones,
         opiniones: opiniones.map((o) => ({ catedra: o.professor, texto: o.snippet })),
       };
+    }
+    return { error: "Función desconocida" };
+  }
+
+  /**
+   * Asistente AD-HOC del alumno logueado: el modelo tiene herramientas sobre LA DATA
+   * DE ESTE ALUMNO (su carrera, aprobadas, cursando, qué tiene habilitado, compañeros)
+   * y razona sobre eso. Es lo que no puede hacer ningún chatbot genérico.
+   */
+  async chatStudentSmart(
+    userId: number,
+    message: string,
+    history: { role: "user" | "assistant"; content: string }[] = [],
+  ): Promise<{ text: string }> {
+    const tools = [
+      {
+        type: "function",
+        function: {
+          name: "mi_estado",
+          description:
+            "Devuelve la carrera de este alumno, sus materias APROBADAS y las que está CURSANDO. Usala para cualquier respuesta personalizada.",
+          parameters: { type: "object", properties: {} },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "materias_habilitadas",
+          description:
+            "Devuelve las materias que este alumno YA PUEDE cursar (tiene todas las correlativas aprobadas y todavía no las hizo), con dificultad promedio y votos. Usala cuando pregunte qué cursar, qué le conviene o le pida armar el cuatrimestre.",
+          parameters: { type: "object", properties: {} },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "datos_materia",
+          description:
+            "Correlativas, calificaciones (1-5) y opiniones reales de una materia por su id. Si no tenés el id, mirá mi_estado o materias_habilitadas.",
+          parameters: {
+            type: "object",
+            properties: { subjectId: { type: "number" } },
+            required: ["subjectId"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "mis_companeros",
+          description:
+            "Devuelve, por materia que el alumno cursa, cuántos compañeros de Muy la están cursando (solo perfiles visibles y mayores de 18). Usala cuando pregunte con quién puede estudiar o conectarse.",
+          parameters: { type: "object", properties: {} },
+        },
+      },
+    ];
+
+    const systemPrompt =
+      `${SYSTEM_BASE}\n\nKNOWLEDGE BASE:\n${AI_KNOWLEDGE_BASE}\n\n` +
+      `SOS EL ASISTENTE PERSONAL DE ESTE ALUMNO. REGLAS:\n` +
+      `- Para todo lo personalizado (qué cursar, qué le conviene, cómo va, con quién estudiar) usá las herramientas; nunca lo supongas.\n` +
+      `- "Qué puedo cursar / qué me conviene / armame el cuatri" → materias_habilitadas (ya vienen filtradas por correlativas). Recomendá de ahí, priorizando bien rankeadas y no tan difíciles; si pide detalle de una, usá datos_materia.\n` +
+      `- NUNCA inventes correlativas ni calificaciones. Si materias_habilitadas vuelve vacío y el alumno tiene carrera, puede ser que ya cursó casi todo o que le falta cargar materias; decílo así.\n` +
+      `- Si mi_estado no trae carrera, pedile amablemente que cargue su carrera y sus materias en Muy para poder ayudarlo de verdad.\n` +
+      `- Cuando hablés de compañeros, usá mis_companeros y ofrecé conectarlo por los grupos de la materia; nunca des datos personales de nadie.\n` +
+      `- Las calificaciones van de 1 a 5: explicalas en palabras. Tono de compañero: directo, concreto, en argentino.`;
+
+    const messages: any[] = [
+      { role: "system", content: systemPrompt },
+      ...(Array.isArray(history) ? history : [])
+        .slice(-6)
+        .filter((h) => h && (h.role === "user" || h.role === "assistant") && h.content)
+        .map((h) => ({ role: h.role, content: String(h.content).slice(0, 1000) })),
+      { role: "user", content: message },
+    ];
+
+    try {
+      for (let i = 0; i < 5; i++) {
+        const msg = await this.callOpenAITools(messages, tools, 800);
+        if (msg?.tool_calls?.length) {
+          messages.push(msg);
+          for (const tc of msg.tool_calls) {
+            let result: any;
+            try {
+              const args = JSON.parse(tc.function?.arguments || "{}");
+              result = await this.runStudentTool(tc.function?.name, args, userId);
+            } catch (e: any) {
+              result = { error: "No se pudo obtener el dato." };
+            }
+            messages.push({
+              role: "tool",
+              tool_call_id: tc.id,
+              content: JSON.stringify(result).slice(0, 4000),
+            });
+          }
+          continue;
+        }
+        const text = msg?.content;
+        if (typeof text === "string" && text.trim()) return { text };
+        break;
+      }
+    } catch (e: any) {
+      console.error("[ai] chatStudentSmart tool loop failed:", e?.message);
+    }
+
+    // Fallback: respuesta básica sin herramientas
+    const text = await this.callOpenAI(
+      message,
+      `${SYSTEM_BASE}\n\nKNOWLEDGE BASE:\n${AI_KNOWLEDGE_BASE}`,
+      512,
+    );
+    return { text };
+  }
+
+  private async runStudentTool(name: string, args: any, userId: number): Promise<any> {
+    if (name === "mi_estado") {
+      return this.userSubjectRepository.getStudentOverview(userId);
+    }
+    if (name === "materias_habilitadas") {
+      const habilitadas = await this.subjectRepository.getEligibleSubjects(userId);
+      return { habilitadas };
+    }
+    if (name === "mis_companeros") {
+      const companeros = await this.userSubjectRepository.getCompanionsSummary(userId);
+      return { companeros };
+    }
+    if (name === "datos_materia") {
+      return this.runPublicTool("datos_materia", args);
     }
     return { error: "Función desconocida" };
   }

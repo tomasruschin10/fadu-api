@@ -205,4 +205,38 @@ export class UserSubjectRepository {
     }));
   }
 
+  /**
+   * Estado del alumno para el asistente ad-hoc: su carrera (de user_plans),
+   * las materias aprobadas y las que está cursando. Usado por el agente logueado.
+   */
+  async getStudentOverview(userId: number): Promise<{
+    careerId: number | null;
+    approved: { id: number; name: string }[];
+    inProgress: { id: number; name: string }[];
+  }> {
+    const careerRows: any[] = await this.userSubjectsRepository.manager.query(
+      `SELECT career_id FROM user_plans WHERE user_id = ? ORDER BY id DESC LIMIT 1`,
+      [userId],
+    );
+    const careerId = careerRows?.[0]?.career_id != null ? Number(careerRows[0].career_id) : null;
+
+    const subjRows: any[] = await this.userSubjectsRepository.manager.query(
+      `SELECT us.subject_id AS id, s.name AS name, us.status AS status
+       FROM user_subjects us
+       JOIN subjects s ON s.id = us.subject_id
+       WHERE us.user_id = ? AND us.status IN ('approved','in_progress')
+       ORDER BY s.name ASC`,
+      [userId],
+    );
+
+    const approved = subjRows
+      .filter((r) => r.status === 'approved')
+      .map((r) => ({ id: Number(r.id), name: String(r.name ?? '') }));
+    const inProgress = subjRows
+      .filter((r) => r.status === 'in_progress')
+      .map((r) => ({ id: Number(r.id), name: String(r.name ?? '') }));
+
+    return { careerId, approved, inProgress };
+  }
+
 }
