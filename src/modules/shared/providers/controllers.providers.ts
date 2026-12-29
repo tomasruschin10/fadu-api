@@ -57,7 +57,6 @@ import { BlogModule } from "src/controllers/blog/blog.module";
 import { AiModule } from "src/controllers/ai/ai.module";
 import { ChairSuggestionModule } from "src/controllers/chairSuggestion/chair-suggestion.module";
 import { SubjectCountRequirementModule } from "src/controllers/subjectCountRequirement/subject-count-requirement.module";
-import { NewsletterModule } from "src/controllers/newsletter/newsletter.module";
 import { SiuImportModule } from "src/modules/siu-import/siu-import.module";
 import { AudiencesModule } from "src/controllers/audiences/audiences.module";
 import { AutomatedCampaignsModule } from "src/controllers/automated-campaigns/automated-campaigns.module";
