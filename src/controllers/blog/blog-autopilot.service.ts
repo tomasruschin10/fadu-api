@@ -29,7 +29,7 @@ export class BlogAutopilotService {
   }
 
   /** Lanzamiento: una nota extra hoy 16/12 a las 17:00 UTC (18:00 España). */
-  @Cron("0 17 16 12 *")
+  @Cron("0 17 16 11 *")
   async launchToday() {
     await this.runOnce("cron");
   }
