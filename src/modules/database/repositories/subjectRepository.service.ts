@@ -334,16 +334,35 @@ export class SubjectRepository {
      * para resolver "Diseño 3" -> { id, name, faculty }. Prioriza coincidencias más cortas.
      */
     async searchByName(q: string, limit = 8): Promise<{ id: number; name: string; faculty_id: number; faculty: string }[]> {
-        const term = `%${(q || "").trim().toLowerCase()}%`;
-        if (!term || term === "%%") return [];
+        const raw = (q || "").trim().toLowerCase().replace(/\s+/g, " ");
+        if (!raw) return [];
+
+        // Los alumnos escriben "Diseño 2" pero la base suele tener "Diseño II" (y viceversa).
+        // Generamos variantes del numeral final para matchear igual.
+        const ROMAN: Record<string, string> = { i: "1", ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8", ix: "9", x: "10" };
+        const ARABIC: Record<string, string> = { "1": "i", "2": "ii", "3": "iii", "4": "iv", "5": "v", "6": "vi", "7": "vii", "8": "viii", "9": "ix", "10": "x" };
+        const variants = new Set<string>([raw]);
+        const m = raw.match(/^(.*?)\s*(\b[ivx]+\b|\d+)$/);
+        if (m) {
+            const base = m[1].trim();
+            const num = m[2];
+            if (ROMAN[num]) variants.add(`${base} ${ROMAN[num]}`);
+            if (ARABIC[num]) variants.add(`${base} ${ARABIC[num]}`);
+        }
+
+        const list = Array.from(variants);
+        const where = list.map(() => "LOWER(s.name) LIKE ?").join(" OR ");
+        const params: any[] = list.map((v) => `%${v}%`);
+        params.push(limit);
+
         return this.subjectsRepository.manager.query(`
             SELECT s.id, s.name, s.faculty_id, f.name AS faculty
             FROM subjects s
             LEFT JOIN faculties f ON f.id = s.faculty_id
-            WHERE LOWER(s.name) LIKE ?
+            WHERE ${where}
             ORDER BY CHAR_LENGTH(s.name) ASC, s.name ASC
             LIMIT ?
-        `, [term, limit]);
+        `, params);
     }
 
     /**
