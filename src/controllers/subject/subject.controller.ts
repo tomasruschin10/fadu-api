@@ -124,6 +124,38 @@ export class SubjectController {
       return rows;
     }
 
+    // Ranking público genérico por eje de calificación de estudiantes.
+    // metric ∈ {difficulty, cost, teachers, practical}. La columna sale de un
+    // whitelist fijo (no es inyectable). Lo consumen las páginas de faduweb
+    // (materias más caras, mejores docentes, más prácticas).
+    @Get('meta/subject-ranking')
+    @ApiResponse({ status: 200, description: 'Ranking de materias por un eje de calificacion de estudiantes' })
+    async getSubjectRanking(@Request() req: any) {
+      const COLS: { [k: string]: string } = {
+        difficulty: 'requirement',
+        cost: 'cost',
+        teachers: 'qualityOfTeachers',
+        practical: 'practicalJobs',
+      };
+      const metric = String(req?.query?.metric || 'difficulty');
+      const col = COLS[metric] || 'requirement';
+      const minRaw = parseInt(req?.query?.min, 10);
+      const min = Number.isFinite(minRaw) ? Math.max(1, Math.min(500, minRaw)) : 5;
+      const rows = await this.subjectRepo.manager.query(
+        `SELECT s.id AS id, s.name AS name, s.faculty_id AS faculty_id, f.title AS faculty,
+                ROUND(AVG(us.\`${col}\`), 2) AS score, COUNT(*) AS votes
+         FROM user_subjects us
+         JOIN subjects s ON s.id = us.subject_id
+         LEFT JOIN faculties f ON f.id = s.faculty_id
+         WHERE us.\`${col}\` > 0
+         GROUP BY us.subject_id
+         HAVING COUNT(*) >= ?
+         ORDER BY score DESC`,
+        [min],
+      );
+      return rows;
+    }
+
     // Ranking público agrupado por facultad: TOP y BOTTOM 10 cátedras por calidad docente.
     // Usado por la página /rankings/catedras-mejor-y-peor-2027 (linkable asset).
     @Get('meta/ranking')
