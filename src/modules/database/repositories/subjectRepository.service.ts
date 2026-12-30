@@ -421,7 +421,11 @@ export class SubjectRepository {
             JOIN subject_categories sc ON sc.id = s.subject_category_id
             LEFT JOIN user_subjects x  ON x.subject_id = s.id
             WHERE sc.career_id = (
-                SELECT career_id FROM user_plans WHERE user_id = ? ORDER BY id DESC LIMIT 1
+                SELECT COALESCE(
+                  u.career_id,
+                  (SELECT up.career_id FROM user_plans up WHERE up.user_id = u.id ORDER BY up.id DESC LIMIT 1)
+                )
+                FROM users u WHERE u.id = ?
               )
               AND s.id NOT IN (SELECT subject_id FROM user_subjects WHERE user_id = ?)
               AND NOT EXISTS (

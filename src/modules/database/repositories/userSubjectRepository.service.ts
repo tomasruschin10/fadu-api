@@ -215,7 +215,11 @@ export class UserSubjectRepository {
     inProgress: { id: number; name: string }[];
   }> {
     const careerRows: any[] = await this.userSubjectsRepository.manager.query(
-      `SELECT career_id FROM user_plans WHERE user_id = ? ORDER BY id DESC LIMIT 1`,
+      `SELECT COALESCE(
+         u.career_id,
+         (SELECT up.career_id FROM user_plans up WHERE up.user_id = u.id ORDER BY up.id DESC LIMIT 1)
+       ) AS career_id
+       FROM users u WHERE u.id = ?`,
       [userId],
     );
     const careerId = careerRows?.[0]?.career_id != null ? Number(careerRows[0].career_id) : null;
