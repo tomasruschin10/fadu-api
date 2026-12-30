@@ -230,6 +230,7 @@ export class AiService {
   async chatPublicSmart(
     message: string,
     history: { role: "user" | "assistant"; content: string }[] = [],
+    ctx?: { subjectId?: number; subjectName?: string },
   ): Promise<{ text: string }> {
     const tools = [
       {
@@ -298,7 +299,10 @@ export class AiService {
       `- Si buscar_materia devuelve varias materias parecidas en distintas facultades, preguntá de qué facultad; si es obvio, elegí la mejor coincidencia.\n` +
       `- Si no la encontrás, decílo y ofrecé buscar con otro nombre.\n` +
       `- Las calificaciones van de 1 a 5: explicá en palabras qué significan (ej dificultad 4.5 = muy exigente), no tires solo el número.\n` +
-      `- No cites las opiniones palabra por palabra: resumí lo que dicen los alumnos.`;
+      `- No cites las opiniones palabra por palabra: resumí lo que dicen los alumnos.` +
+      (ctx?.subjectId
+        ? `\n\nCONTEXTO: el usuario está viendo la página de la materia "${ctx.subjectName ?? ""}" (id ${ctx.subjectId}). Si pregunta algo sobre ESTA materia (qué cátedra conviene, dificultad, correlativas, opiniones), usá ese id ${ctx.subjectId} DIRECTO con datos_materia o catedras_materia; no hace falta llamar a buscar_materia. Si pregunta por OTRA materia, ahí sí buscá con buscar_materia.`
+        : "");
 
     const messages: any[] = [
       { role: "system", content: systemPrompt },

@@ -87,10 +87,13 @@ export class AiController {
           .map((h) => ({ role: h.role, content: h.content.slice(0, 1000) }))
       : [];
 
-    // Llamada a OpenAI: con materia -> flujo simple; sin materia -> asistente inteligente con data real
-    const { text } = subjectId
-      ? await this.aiService.chatPublic(message, subjectId, subjectName)
-      : await this.aiService.chatPublicSmart(message, history);
+    // Asistente inteligente con data real (tools). Si viene una materia, se la
+    // pasamos como contexto para que use ese id directo (cátedras, dificultad, etc).
+    const { text } = await this.aiService.chatPublicSmart(
+      message,
+      history,
+      subjectId ? { subjectId, subjectName } : undefined,
+    );
 
     // Incremento inmediato post-éxito — antes de retornar
     try {
