@@ -351,15 +351,18 @@ export class SubjectRepository {
         }
 
         const list = Array.from(variants);
-        const where = list.map(() => "LOWER(s.name) LIKE ?").join(" OR ");
+        const nameWhere = list.map(() => "LOWER(s.name) LIKE ?").join(" OR ");
         const params: any[] = list.map((v) => `%${v}%`);
+        // También matcheamos por prefijo exacto (ej "ICSE", "DG2"): los alumnos
+        // muchas veces escriben el código de la materia, no el nombre completo.
+        params.push(raw);
         params.push(limit);
 
         return this.subjectsRepository.manager.query(`
             SELECT s.id, s.name, s.faculty_id, f.title AS faculty
             FROM subjects s
             LEFT JOIN faculties f ON f.id = s.faculty_id
-            WHERE ${where}
+            WHERE (${nameWhere}) OR LOWER(s.prefix) = ?
             ORDER BY CHAR_LENGTH(s.name) ASC, s.name ASC
             LIMIT ?
         `, params);
