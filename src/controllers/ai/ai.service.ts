@@ -268,13 +268,32 @@ export class AiService {
           },
         },
       },
+      {
+        type: "function",
+        function: {
+          name: "catedras_materia",
+          description:
+            "Devuelve las CÁTEDRAS (profesores) de una materia por su id, con las opiniones de alumnos agrupadas por cátedra. Usala cuando pregunten qué cátedra elegir / cuál conviene / con qué profesor anotarse. Primero buscá el id con buscar_materia.",
+          parameters: {
+            type: "object",
+            properties: {
+              subjectId: {
+                type: "number",
+                description: "id de la materia obtenido de buscar_materia",
+              },
+            },
+            required: ["subjectId"],
+          },
+        },
+      },
     ];
 
     const systemPrompt =
       `${SYSTEM_BASE}\n\nKNOWLEDGE BASE:\n${AI_KNOWLEDGE_BASE}\n\n` +
       `HERRAMIENTAS DE DATA REAL:\n` +
-      `Tenés dos funciones para traer data real de Muy. REGLAS:\n` +
+      `Tenés funciones para traer data real de Muy. REGLAS:\n` +
       `- Para CUALQUIER pregunta sobre correlativas, opiniones, dificultad o calificaciones de una materia concreta, PRIMERO llamá a buscar_materia y después a datos_materia. Nunca respondas eso de memoria.\n` +
+      `- Si preguntan QUÉ CÁTEDRA elegir / cuál conviene / con qué profesor anotarse, llamá a buscar_materia y después a catedras_materia, y recomendá según lo que dicen las opiniones de cada cátedra. Si una cátedra no tiene opiniones, decílo (no inventes). Muy tiene las cátedras y las opiniones, pero NO los días ni horarios de cursada: si piden eso, aclaralo.\n` +
       `- NUNCA inventes una correlativa, un número de calificación ni una opinión. Si datos_materia no trae correlativas, decí que en Muy no figuran correlativas cargadas para esa materia (no afirmes que no tiene).\n` +
       `- Si buscar_materia devuelve varias materias parecidas en distintas facultades, preguntá de qué facultad; si es obvio, elegí la mejor coincidencia.\n` +
       `- Si no la encontrás, decílo y ofrecé buscar con otro nombre.\n` +
@@ -343,6 +362,30 @@ export class AiService {
         opiniones: opiniones.map((o) => ({ catedra: o.professor, texto: o.snippet })),
       };
     }
+    if (name === "catedras_materia") {
+      const id = Number(args?.subjectId);
+      if (!id) return { error: "subjectId inválido" };
+      const [subject, porCatedra] = await Promise.all([
+        this.subjectRepository.getById(id),
+        this.opinionRepository.getByProfessor(id, 5),
+      ]);
+      const catedras = Array.isArray(subject?.chairs)
+        ? subject.chairs.filter(
+            (c: string) =>
+              c &&
+              c.toLowerCase() !== "no especificado" &&
+              c.toLowerCase() !== "cátedra única" &&
+              !c.toLowerCase().includes("no estoy segur"),
+          )
+        : [];
+      return {
+        subjectId: id,
+        materia: subject?.name,
+        catedras,
+        opiniones_por_catedra: porCatedra,
+        nota: "Muy tiene cátedras y opiniones, pero no los días ni horarios de cursada.",
+      };
+    }
     return { error: "Función desconocida" };
   }
 
@@ -391,6 +434,19 @@ export class AiService {
       {
         type: "function",
         function: {
+          name: "catedras_materia",
+          description:
+            "Cátedras (profesores) de una materia por su id, con las opiniones agrupadas por cátedra. Usala cuando pregunte qué cátedra elegir o con qué profesor anotarse.",
+          parameters: {
+            type: "object",
+            properties: { subjectId: { type: "number" } },
+            required: ["subjectId"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
           name: "mis_companeros",
           description:
             "Devuelve, por materia que el alumno cursa, cuántos compañeros de Muy la están cursando (solo perfiles visibles y mayores de 18). Usala cuando pregunte con quién puede estudiar o conectarse.",
@@ -407,6 +463,7 @@ export class AiService {
       `- NUNCA inventes correlativas ni calificaciones. Si materias_habilitadas vuelve vacío y el alumno tiene carrera, puede ser que ya cursó casi todo o que le falta cargar materias; decílo así.\n` +
       `- Si mi_estado no trae carrera, pedile amablemente que cargue su carrera y sus materias en Muy para poder ayudarlo de verdad.\n` +
       `- Cuando hablés de compañeros, usá mis_companeros y ofrecé conectarlo por los grupos de la materia; nunca des datos personales de nadie.\n` +
+      `- Si pregunta qué CÁTEDRA elegir / con qué profesor anotarse, usá catedras_materia y recomendá según las opiniones de cada cátedra; si una no tiene opiniones, decílo. Muy no tiene días ni horarios de cursada: si los pide, aclaralo.\n` +
       `- Las calificaciones van de 1 a 5: explicalas en palabras. Tono de compañero: directo, concreto, en argentino.`;
 
     const messages: any[] = [
@@ -470,6 +527,9 @@ export class AiService {
     }
     if (name === "datos_materia") {
       return this.runPublicTool("datos_materia", args);
+    }
+    if (name === "catedras_materia") {
+      return this.runPublicTool("catedras_materia", args);
     }
     return { error: "Función desconocida" };
   }

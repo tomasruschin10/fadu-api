@@ -367,4 +367,40 @@ export class OpinionRepository {
         return Array.from(map.values()).flat();
     }
 
+    /**
+     * Opiniones de una materia agrupadas por cátedra/profesor.
+     * Sirve para que el asistente recomiende qué cátedra conviene según lo
+     * que escribieron otros alumnos. No hay rating numérico por cátedra:
+     * devolvemos los textos para que el modelo los lea y resuma.
+     */
+    async getByProfessor(
+        subjectId: number,
+        maxPerProfessor = 5,
+    ): Promise<{ catedra: string; cantidad: number; opiniones: { titulo: string; texto: string }[] }[]> {
+        const rows: any[] = await this.opinionRepository.manager.query(`
+            SELECT professor, title, SUBSTR(description, 1, 320) AS snippet
+            FROM opinions
+            WHERE subject_id = ${Number(subjectId)}
+              AND description IS NOT NULL AND description != ''
+            ORDER BY id DESC
+        `);
+
+        const groups = new Map<string, { catedra: string; cantidad: number; opiniones: { titulo: string; texto: string }[] }>();
+        for (const row of rows) {
+            const raw = (row.professor || '').toString().trim();
+            const key = raw && !/no estoy segur/i.test(raw) ? raw : 'Sin cátedra indicada';
+            if (!groups.has(key)) groups.set(key, { catedra: key, cantidad: 0, opiniones: [] });
+            const g = groups.get(key)!;
+            g.cantidad++;
+            if (g.opiniones.length < maxPerProfessor) {
+                g.opiniones.push({
+                    titulo: (row.title || '').toString().trim(),
+                    texto: (row.snippet || '').toString().trim(),
+                });
+            }
+        }
+
+        return Array.from(groups.values()).sort((a, b) => b.cantidad - a.cantidad);
+    }
+
 }
