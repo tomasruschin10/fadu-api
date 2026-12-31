@@ -10,6 +10,7 @@ import * as jwt from 'jsonwebtoken';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Opinion } from 'src/models/opinion.entity';
+import { publicOpinion } from 'src/common/privacy';
 
 @ApiTags('Opinion')
 @Controller('opinion')
@@ -129,7 +130,7 @@ export class OpinionController {
   @ApiResponse({ status: 404, description: 'Record not found' })
   @ApiResponse({ status: 200, description: 'Correct', type: OpinionDto })
   async getByIdWeb(@Param('id', ParseIntPipe) id: number) {
-    return await this.opinionService.getById(id);
+    return publicOpinion(await this.opinionService.getById(id));
   }
 
 

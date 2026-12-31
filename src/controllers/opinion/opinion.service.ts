@@ -19,6 +19,7 @@ import { OpinionQueryParams } from "./interfaces/opinion.interfaces";
 import { classToPlain, instanceToPlain, plainToClass, plainToInstance } from "class-transformer";
 import { OpinionDto } from "./dto/OpinionDto.dto";
 import { NotificationService } from "../notifications/notification.service";
+import { publicOpinion } from "src/common/privacy";
 
 const VALID_REPORT_REASONS = new Set([
   "spam",
@@ -226,7 +227,7 @@ export class OpinionService {
       opinions = opinions.map((o: any) => {
         const facultyName = o.subject?.subjectCategory?.name ?? null;
         return {
-          ...o,
+          ...publicOpinion(o, { keepIds: true, viewerId: userId }),
           usefulCount: counts.get(o.id) || 0,
           usefulByMe: liked.has(o.id),
           faculty_name: facultyName,
@@ -245,7 +246,7 @@ export class OpinionService {
     const facultadId = query.faculty_id || null;
     const { total, opinions } = await this.opinionRepository.getAllForWeb(query, subjectIds || null, facultadId ? +facultadId : null);
       return {
-        data: opinions.map(opinion => plainToInstance(OpinionDto, this.toDto(opinion))),
+        data: opinions.map(opinion => plainToInstance(OpinionDto, publicOpinion(this.toDto(opinion)))),
         meta: {
           total_elements: total,
           current_page: 1,

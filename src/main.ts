@@ -13,6 +13,7 @@ import * as http from 'http';
 import * as https from 'https';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
+import { StripSecretsInterceptor } from './common/privacy';
 
 const crPath = '/home/nodejs/public.crt';
 const pkPath = '/home/nodejs/private.key';
@@ -90,6 +91,8 @@ async function bootstrap() {
     whitelist: true,
     transform: true,
   }));
+
+  app.useGlobalInterceptors(new StripSecretsInterceptor());
 
   await app.init();
 
