@@ -51,6 +51,7 @@ import { JobOffersModule } from "src/controllers/jobOffers/jobOffers.module";
 import { LinkModule } from "src/controllers/link/link.module";
 import { AndroidWaitlistModule } from "src/controllers/androidWaitlist/androidWaitlist.module";
 import { UniversityWaitlistModule } from "src/controllers/universityWaitlist/universityWaitlist.module";
+import { GuestOpinionModule } from "src/controllers/guestOpinion/guestOpinion.module";
 import { HistoriaModule } from "src/controllers/historia/historia.module";
 import { NewsletterModule } from "src/controllers/newsletter/newsletter.module";
 import { BlogModule } from "src/controllers/blog/blog.module";
@@ -119,6 +120,7 @@ export const controllers = [
   LinkModule,
   AndroidWaitlistModule,
   UniversityWaitlistModule,
+  GuestOpinionModule,
   HistoriaModule,
   NewsletterModule,
   BlogModule,
