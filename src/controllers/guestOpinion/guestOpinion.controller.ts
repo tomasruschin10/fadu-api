@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Injectable, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
-import { AdminGuard } from '../auth/admin.guard';
+import { ReviewerGuard } from './reviewer.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { GuestOpinionDto } from './guestOpinion.dto';
 import { GuestOpinionService } from './guestOpinion.service';
@@ -27,26 +27,26 @@ export class GuestOpinionController {
     return this.service.create(dto);
   }
 
-  @UseGuards(JwtAuthGuard, AdminGuard)
+  @UseGuards(JwtAuthGuard, ReviewerGuard)
   @Get('totals')
   totals() {
     return this.service.totals();
   }
 
-  @UseGuards(JwtAuthGuard, AdminGuard)
+  @UseGuards(JwtAuthGuard, ReviewerGuard)
   @Get('pending')
   pending() {
     return this.service.listPending();
   }
 
-  @UseGuards(JwtAuthGuard, AdminGuard)
+  @UseGuards(JwtAuthGuard, ReviewerGuard)
   @HttpCode(200)
   @Post(':id/approve')
   approve(@Param('id', ParseIntPipe) id: number) {
     return this.service.approve(id);
   }
 
-  @UseGuards(JwtAuthGuard, AdminGuard)
+  @UseGuards(JwtAuthGuard, ReviewerGuard)
   @HttpCode(200)
   @Post(':id/reject')
   reject(@Param('id', ParseIntPipe) id: number) {

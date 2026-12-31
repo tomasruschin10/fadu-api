@@ -4,7 +4,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { GuestOpinion } from 'src/models/guestOpinion.entity';
 import { UserRole } from 'src/models/userRole.entity';
-import { AdminGuard } from '../auth/admin.guard';
+import { ReviewerGuard } from './reviewer.guard';
 import { GuestOpinionController } from './guestOpinion.controller';
 import { GuestOpinionService } from './guestOpinion.service';
 
@@ -15,6 +15,6 @@ import { GuestOpinionService } from './guestOpinion.service';
     TypeOrmModule.forFeature([GuestOpinion, UserRole]),
   ],
   controllers: [GuestOpinionController],
-  providers: [GuestOpinionService, AdminGuard],
+  providers: [GuestOpinionService, ReviewerGuard],
 })
 export class GuestOpinionModule {}
