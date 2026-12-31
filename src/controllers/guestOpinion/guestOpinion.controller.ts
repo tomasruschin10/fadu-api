@@ -28,6 +28,12 @@ export class GuestOpinionController {
   }
 
   @UseGuards(JwtAuthGuard, AdminGuard)
+  @Get('totals')
+  totals() {
+    return this.service.totals();
+  }
+
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @Get('pending')
   pending() {
     return this.service.listPending();

@@ -1,10 +1,11 @@
-import { HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { EntityManager, Repository } from 'typeorm';
 import { GuestOpinion } from 'src/models/guestOpinion.entity';
 import { GuestOpinionDto } from './guestOpinion.dto';
+import { textProblem } from './opinionText';
 
 /** Tope de seguridad: si se llena de spam, se frena en vez de seguir acumulando. */
 const MAX_PENDING = 2000;
@@ -24,6 +25,8 @@ export class GuestOpinionService {
 
   async create(dto: GuestOpinionDto) {
     if (dto.website) return { ok: true };
+    const problem = textProblem(dto.description);
+    if (problem) throw new BadRequestException(problem);
     const [subject] = await this.repo.manager.query('SELECT id FROM subjects WHERE id = ?', [dto.subject_id]);
     if (!subject) throw new NotFoundException('subject not found');
     const { subject_id, professor, description } = dto;
@@ -48,6 +51,16 @@ export class GuestOpinionService {
       ORDER BY g.id ASC
       LIMIT 200
     `);
+  }
+
+  /** Lo que cuenta para el test es lo publicado, no lo recibido. */
+  async totals() {
+    const rows = await this.repo.manager.query(
+      "SELECT status, COUNT(*) AS n FROM guest_opinions WHERE source IS NULL OR source <> 'prueba' GROUP BY status",
+    );
+    const out = { pending: 0, approved: 0, rejected: 0 };
+    for (const r of rows) out[r.status] = Number(r.n);
+    return out;
   }
 
   async reject(id: number) {
